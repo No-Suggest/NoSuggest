@@ -80,7 +80,7 @@
       "name": "How does Kids Mode work?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Kids Mode is a PIN-protected channel-curation control. When enabled, Search is hidden and channels can't be removed, so the person using the device can watch only from the channel list already configured on that device. It can be used by a parent, teacher, student, or adult who wants an extra layer of resistance against adding more channels. Kids Mode does not filter, classify, or certify videos or channels as suitable for children. To prevent accidental taps, sharing options and external links are also hidden — we don't want a child triggering an unintended share action on a parent's device. A 6-digit PIN is required to enable or disable Kids Mode, so children cannot change these restrictions themselves. The PIN is set by the parent when turning Kids Mode on every time. Parents can also choose an optional time limit (30 minutes by default). A countdown shows at the top of the screen, and when time is up the video pauses and the screen locks until the parent enters the PIN to add more time or exit Kids Mode."
+        "text": "Kids Mode is a PIN-protected channel-curation control. When enabled, channels can't be added or removed and video search is turned off, so the person using the device can watch only from the channel list already configured on that device. It can be used by a parent, teacher, student, or adult who wants an extra layer of resistance against adding more channels. Kids Mode does not filter, classify, or certify videos or channels as suitable for children. To prevent accidental taps, sharing options and external links are also hidden — we don't want a child triggering an unintended share action on a parent's device. A 6-digit PIN is required to enable or disable Kids Mode, so children cannot change these restrictions themselves. The PIN is set by the parent when turning Kids Mode on every time. Parents can also choose an optional time limit (30 minutes by default). A countdown shows at the top of the screen, and when time is up the video pauses and the screen locks until the parent enters the PIN to add more time or exit Kids Mode."
       }
     },
     {
@@ -812,16 +812,7 @@ body.show-install-strip .screen-body{padding-bottom:calc(116px + var(--safe-bot)
 .ch-pill:disabled{cursor:default;opacity:1;transform:none;background:transparent;color:var(--muted);border-color:var(--border2);}
 .ch-pill.is-busy{opacity:0.6;}
 .search-card-flag{display:inline-block;font-size:10px;font-family:'DM Mono',monospace;color:var(--muted);border:1px solid var(--border2);border-radius:5px;padding:1px 5px;margin-top:2px;align-self:flex-start;}
-.search-choice-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding:clamp(16px,4vw,32px);max-width:920px;width:100%;margin:0 auto}
-.search-choice-intro{color:var(--muted);font-size:13px;line-height:1.5;padding:0 2px 8px}.search-choice-intro strong{display:block;color:var(--text);font:500 clamp(22px,3vw,29px) 'Fraunces',serif;letter-spacing:-.03em;margin-bottom:5px}
-.search-choice-tile{--tone:var(--tone1);--glow:var(--tone1-glow);position:relative;overflow:hidden;width:100%;min-height:125px;display:grid;grid-template-columns:62px minmax(0,1fr) 34px;align-items:center;gap:clamp(12px,3vw,22px);padding:clamp(16px,3vw,24px);text-align:left;color:var(--text);background:linear-gradient(115deg,var(--glow),var(--tile-base) 60%);border:1px solid var(--border2);border-radius:20px;box-shadow:0 9px 30px var(--shadow-md),inset 0 1px var(--tile-inset);cursor:pointer;font-family:'Outfit',sans-serif;transition:transform .2s,border-color .2s,box-shadow .2s}
-/* Colours follow the tile, not its position: main action (Channels) gets the brand accent. */
-.search-choice-tile.tone-videos{--tone:var(--tone3);--glow:var(--tone3-glow)}
-.search-choice-tile::before{content:'';position:absolute;inset:0 auto 0 0;width:3px;background:var(--tone)}.search-choice-tile:hover{transform:translateY(-3px);border-color:var(--tone);box-shadow:0 18px 38px var(--shadow-lg)}.search-choice-tile:active{transform:scale(.99)}.search-choice-tile:focus-visible{outline:2px solid var(--tone);outline-offset:3px}
-.search-choice-tile-icon{width:62px;height:62px;display:grid;place-items:center;border:1px solid var(--border2);border-radius:17px;background:var(--glow);color:var(--tone)}.search-choice-tile-icon svg{width:29px;height:29px}.search-choice-tile-content{min-width:0}.search-choice-tile-kicker{display:block;font:500 10px 'DM Mono',monospace;letter-spacing:.13em;text-transform:uppercase;color:var(--tone);margin-bottom:6px}.search-choice-tile-title{display:block;font-size:clamp(17px,2.2vw,22px);font-weight:700;line-height:1.15;letter-spacing:-.025em;margin-bottom:6px}.search-choice-tile-sub{display:block;font-size:13px;line-height:1.45;color:var(--muted)}.search-choice-tile-arrow{display:grid;place-items:center;width:34px;height:34px;border:1px solid var(--border2);border-radius:50%;color:var(--tone);font-size:20px;transition:transform .2s}.search-choice-tile:hover .search-choice-tile-arrow{transform:translateX(3px)}
-@media(max-width:480px){.search-choice-grid{gap:10px;padding:16px}.search-choice-tile{grid-template-columns:50px minmax(0,1fr) 28px;gap:12px;min-height:116px;padding:15px;border-radius:17px}.search-choice-tile-icon{width:50px;height:50px;border-radius:13px}.search-choice-tile-icon svg{width:24px;height:24px}.search-choice-tile-arrow{width:28px;height:28px;font-size:18px}.search-choice-tile-sub{font-size:12px}}
-@media(max-width:360px){.search-choice-tile{grid-template-columns:44px minmax(0,1fr) 24px;gap:9px;padding:12px}.search-choice-tile-icon{width:44px;height:44px}.search-choice-tile-title{font-size:16px}.search-choice-tile-arrow{width:24px;height:24px}}
-/* Separate channel / video search (chooser restored from prod, beta-13 cards kept). */
+/* Channel / video search pages (opened from Library). */
 .search-title-wrap{display:flex;align-items:center;gap:8px;min-width:0}
 .search-title-wrap h2{margin-bottom:0}
 .search-header-top{margin-bottom:0}
@@ -829,8 +820,9 @@ body.show-install-strip .screen-body{padding-bottom:calc(116px + var(--safe-bot)
 .search-back-btn{flex-shrink:0;width:36px;height:36px;margin-left:-6px;display:grid;place-items:center;background:none;border:none;border-radius:50%;color:var(--text);cursor:pointer}
 .search-back-btn svg{width:22px;height:22px}
 .search-back-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.search-back-btn[hidden],#search-form[hidden],#search-chooser[hidden],#search-pane[hidden]{display:none!important}
+.search-back-btn[hidden],#search-form[hidden],#search-pane[hidden]{display:none!important}
 .lib-channels-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0.9rem 1.25rem 0.4rem}
+.lib-channels-bar[hidden]{display:none}
 .lib-channels-bar-text{font-size:12px;color:var(--muted);line-height:1.4;min-width:0}
 .search-alt-hint{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:0 0 14px;padding:0.7rem 0.85rem;border:1px dashed var(--border2);border-radius:var(--radius-sm);font-size:13px;color:var(--muted);}
 .search-alt-btn{background:none;border:none;padding:4px 0;color:var(--accent);font:600 13px 'Outfit',sans-serif;cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-align:left;}
@@ -1248,7 +1240,7 @@ body.show-install-strip .screen-body{padding-bottom:calc(116px + var(--safe-bot)
             </div>
             <div class="settings-row-text">
               <div class="settings-row-label">Kids Mode</div>
-              <div class="settings-row-sub" id="kids-mode-sub">Hides Search and locks your channel list. Optional time limit. Requires PIN to disable.</div>
+              <div class="settings-row-sub" id="kids-mode-sub">Turns off search and locks your channel list. Optional time limit. Requires PIN to disable.</div>
             </div>
             <div class="settings-row-action" id="kids-mode-status" style="font-size:12px;font-weight:600;color:var(--muted)">Off</div>
           </div>
@@ -1349,7 +1341,7 @@ body.show-install-strip .screen-body{padding-bottom:calc(116px + var(--safe-bot)
               <span>How does Kids Mode work?</span>
               <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
             </div>
-            <div class="faq-a">Kids Mode is a PIN-protected channel-curation control. When enabled, Search is hidden and channels can't be removed, so the person using the device can watch only from the channel list already configured on that device. It can be used by a parent, teacher, student, or adult who wants an extra layer of resistance against adding more channels. Kids Mode does not filter, classify, or certify videos or channels as suitable for children.<br><br>To prevent accidental taps, sharing options and external links are also hidden — we don't want a child triggering an unintended share action on a parent's device.<br><br>A 6-digit PIN is required to enable or disable Kids Mode, so children cannot change these restrictions themselves. The PIN is set by the parent when turning Kids Mode on every time.<br><br>Parents can also choose an optional time limit (30 minutes by default). A countdown shows at the top of the screen, and when time is up the video pauses and the screen locks until the parent enters the PIN to add more time or exit Kids Mode.</div>
+            <div class="faq-a">Kids Mode is a PIN-protected channel-curation control. When enabled, channels can't be added or removed and video search is turned off, so the person using the device can watch only from the channel list already configured on that device. It can be used by a parent, teacher, student, or adult who wants an extra layer of resistance against adding more channels. Kids Mode does not filter, classify, or certify videos or channels as suitable for children.<br><br>To prevent accidental taps, sharing options and external links are also hidden — we don't want a child triggering an unintended share action on a parent's device.<br><br>A 6-digit PIN is required to enable or disable Kids Mode, so children cannot change these restrictions themselves. The PIN is set by the parent when turning Kids Mode on every time.<br><br>Parents can also choose an optional time limit (30 minutes by default). A countdown shows at the top of the screen, and when time is up the video pauses and the screen locks until the parent enters the PIN to add more time or exit Kids Mode.</div>
           </div>
 
           <div class="faq-item" onclick="toggleFaq(this)" role="button" tabindex="0">
@@ -1491,14 +1483,14 @@ body.show-install-strip .screen-body{padding-bottom:calc(116px + var(--safe-bot)
     <div class="search-header">
       <div class="search-header-top" style="display:flex;align-items:center;justify-content:space-between;gap:12px">
         <div class="search-title-wrap">
-          <button type="button" class="search-back-btn" id="search-back-btn" onclick="searchGoBack()" aria-label="Back to search options" hidden>
+          <button type="button" class="search-back-btn" id="search-back-btn" onclick="searchGoBack()" aria-label="Back to Library">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
           </button>
           <h2 id="search-header-title">Search</h2>
         </div>
         <span class="yt-source">Results from YouTube</span>
       </div>
-      <form class="search-row" id="search-form" role="search" onsubmit="event.preventDefault();triggerSearch()" hidden>
+      <form class="search-row" id="search-form" role="search" onsubmit="event.preventDefault();triggerSearch()">
         <input class="text-input" id="search-input" type="search" enterkeyhint="search"
           placeholder="Search keyword or paste a link"
           aria-label="Search YouTube"
@@ -1509,22 +1501,7 @@ body.show-install-strip .screen-body{padding-bottom:calc(116px + var(--safe-bot)
       </form>
     </div>
     <div class="screen-body" id="search-body">
-      <div id="search-chooser">
-        <div class="search-choice-grid">
-          <div class="search-choice-intro"><strong>What would you like to search?</strong></div>
-          <button type="button" class="search-choice-tile" id="search-tile-channels" onclick="openSearchMode('channels')" aria-label="Search YouTube Channels: Find creators and add them to your feed.">
-            <span class="search-choice-tile-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="8" r="3.5"/><path d="M3.5 20v-1.5a6.5 6.5 0 0 1 13 0V20H3.5Z"/><path d="M18 7h4m-2-2v4"/></svg></span>
-            <span class="search-choice-tile-content"><span class="search-choice-tile-kicker">Make it yours</span><span class="search-choice-tile-title">Search YouTube Channels</span><span class="search-choice-tile-sub">Find creators and add them to your feed.</span></span>
-            <span class="search-choice-tile-arrow" aria-hidden="true">→</span>
-          </button>
-          <button type="button" class="search-choice-tile tone-videos" id="search-tile-videos" onclick="openSearchMode('videos')" aria-label="Search YouTube Videos: Find a video or paste a link to watch.">
-            <span class="search-choice-tile-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></span>
-            <span class="search-choice-tile-content"><span class="search-choice-tile-kicker">Explore</span><span class="search-choice-tile-title">Search YouTube Videos</span><span class="search-choice-tile-sub">Find a video or paste a link to watch.</span></span>
-            <span class="search-choice-tile-arrow" aria-hidden="true">→</span>
-          </button>
-        </div>
-      </div>
-      <div id="search-pane" hidden>
+      <div id="search-pane">
       <div class="search-empty-state" id="search-empty">
         <div class="big-icon">🔍</div>
         <p id="search-empty-text"></p>
@@ -1563,17 +1540,24 @@ body.show-install-strip .screen-body{padding-bottom:calc(116px + var(--safe-bot)
         <div class="library-title-side"><span class="kids-timer" role="timer" aria-label="Kids Mode time left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg><span class="kids-timer-text">--:--</span></span><span class="yt-source">Metadata from YouTube</span></div>
       </div>
       <div class="library-seg" role="tablist" aria-label="Library sections">
-        <button type="button" class="library-seg-btn" role="tab" id="lib-tab-saved" aria-controls="lib-pane-saved" aria-selected="true" onclick="setLibraryTab('saved')"><span class="library-seg-label"><span class="lib-long">Saved Videos</span><span class="lib-short">Saved</span></span><span class="library-seg-count" id="saved-count">0</span></button>
+        <button type="button" class="library-seg-btn" role="tab" id="lib-tab-channels" aria-controls="lib-pane-channels" aria-selected="true" onclick="setLibraryTab('channels')"><span class="library-seg-label">My Channels</span><span class="library-seg-count" id="ch-count">0/25</span></button>
+        <button type="button" class="library-seg-btn" role="tab" id="lib-tab-saved" aria-controls="lib-pane-saved" aria-selected="false" tabindex="-1" onclick="setLibraryTab('saved')"><span class="library-seg-label">Videos</span><span class="library-seg-count" id="saved-count">0</span></button>
         <button type="button" class="library-seg-btn" role="tab" id="lib-tab-continue" aria-controls="lib-pane-continue" aria-selected="false" tabindex="-1" onclick="setLibraryTab('continue')"><span class="library-seg-label"><span class="lib-long">Continue Watching</span><span class="lib-short">Continue</span></span><span class="library-seg-count" id="cw-count">0</span></button>
-        <button type="button" class="library-seg-btn" role="tab" id="lib-tab-channels" aria-controls="lib-pane-channels" aria-selected="false" tabindex="-1" onclick="setLibraryTab('channels')"><span class="library-seg-label">My Channels</span><span class="library-seg-count" id="ch-count">0/25</span></button>
       </div>
     </div>
     <div class="screen-body" id="saved-body">
-      <div id="lib-pane-saved" role="tabpanel" aria-labelledby="lib-tab-saved">
+      <div id="lib-pane-channels" role="tabpanel" aria-labelledby="lib-tab-channels">
+        <div id="channels-body"></div>
+      </div>
+      <div id="lib-pane-saved" role="tabpanel" aria-labelledby="lib-tab-saved" hidden>
+        <div class="lib-channels-bar" id="lib-videos-bar">
+          <span class="lib-channels-bar-text" id="lib-videos-bar-text">0 saved</span>
+          <button type="button" class="header-label-btn" id="lib-search-videos-btn" onclick="openVideoSearch()" aria-label="Search videos: open video search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" style="width:16px;height:16px;" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Search Videos</button>
+        </div>
         <div class="saved-empty-state" id="saved-empty">
           <div class="big-icon">🔖</div>
           <h3>Nothing saved yet</h3>
-          <p>Tap <b>+ Save</b> on any video<br/>to keep it here for later.</p>
+          <p>Videos you save appear here.</p>
         </div>
         <div id="saved-list"></div>
       </div>
@@ -1584,9 +1568,6 @@ body.show-install-strip .screen-body{padding-bottom:calc(116px + var(--safe-bot)
           <p><b>No videos in progress.</b><br/>If you start watching a video and leave mid-way,<br> it will appear here so you can pick up where you left off.</p>
         </div>
       </div>
-      <div id="lib-pane-channels" role="tabpanel" aria-labelledby="lib-tab-channels" hidden>
-        <div id="channels-body"></div>
-      </div>
     </div>
   </div>
 
@@ -1595,10 +1576,6 @@ body.show-install-strip .screen-body{padding-bottom:calc(116px + var(--safe-bot)
     <button class="nav-btn active" id="nav-feed" onclick="navigateMain('feed')">
       <svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
       <span>Feed</span>
-    </button>
-    <button class="nav-btn" id="nav-search" onclick="navigateMain('search')">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
-      <span>Search</span>
     </button>
     <button class="nav-btn" id="nav-saved" onclick="navigateMain('saved')">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="4.5" height="16" rx="1"/><rect x="9.5" y="4" width="4.5" height="16" rx="1"/><path d="M16.2 5.4l3.6-0.9 3 14.9-3.6 0.9z"/></svg>
@@ -2748,18 +2725,23 @@ function validateVideoUrl(input){
   return { ok:true };
 }
 
-/* "Add Channel" buttons (Library → My Channels, empty Feed) open Channel search with the box focused.
-   The back arrow returns to where the button was. */
+/* Search lives inside Library (there is no Search tab):
+     Library → My Channels → "+ Add Channel"  → channel search
+     Library → Videos      → "+ Search Videos" → video search
+   The empty Feed's "Add YouTube Channels" button also opens channel search.
+   The back arrow (and Android back) returns to where the button was. */
 function openAddChannelOnboarding(){
   if(STORE.kidsMode){ toast('Adding channels is turned off in Kids Mode.'); return; }
-  const from = currentScreen === 'saved' || currentScreen === 'feed' ? currentScreen : '';
-  showScreen('search');
-  openSearchMode('channels', { returnTo: from });
+  openSearchMode('channels', { returnTo: currentScreen === 'feed' ? 'feed' : 'saved' });
+}
+function openVideoSearch(){
+  if(STORE.kidsMode) return;
+  openSearchMode('videos', { returnTo: 'saved' });
 }
 
 function navigateMain(name){
-  /* The Search tab itself has no "return to" screen: its back arrow goes to the chooser. */
-  if(name === 'search') searchReturnTo = '';
+  /* The Library tab always opens on My Channels. */
+  if(name === 'saved') libraryTab = 'channels';
   showScreen(name);
 }
 
@@ -2802,7 +2784,7 @@ function showScreen(name, opts){
 
   /* The app always opens on Feed, so the last-open tab is no longer stored. Old keys are cleared. */
   try{ localStorage.removeItem('ns_add_return_tab'); localStorage.removeItem('ns_active_tab'); }catch(e){}
-  if(name === 'channels'){ try{ localStorage.setItem(LIBRARY_TAB_KEY, 'channels'); }catch(e){} name = 'saved'; }
+  if(name === 'channels'){ libraryTab = 'channels'; name = 'saved'; }
   closeMoreSheet(true);
 
   const activeScreenEl = document.getElementById('screen-' + name);
@@ -2813,9 +2795,10 @@ function showScreen(name, opts){
   const nav = document.getElementById('main-nav');
   nav.style.display = (name === 'setup') ? 'none' : 'flex';
 
-  const navMap = {feed:'nav-feed', search:'nav-search', saved:'nav-saved', settings:'nav-more', help:'nav-more'};
+  const navMap = {feed:'nav-feed', saved:'nav-saved', settings:'nav-more', help:'nav-more'};
   if(navMap[name]) document.getElementById(navMap[name]).classList.add('active');
   else if(name === 'channel-videos') document.getElementById(channelVideosFrom === 'library' ? 'nav-saved' : 'nav-feed').classList.add('active');
+  else if(name === 'search') document.getElementById(searchReturnTo === 'feed' ? 'nav-feed' : 'nav-saved').classList.add('active');
 
   if(name === 'feed'){
     // Only kick off a real load the first time Feed is shown this session,
@@ -3347,7 +3330,6 @@ function applyKidsMode(){
   const on = STORE.kidsMode;
   document.body.classList.toggle('kids-on', on);
   document.getElementById('kids-banner').classList.toggle('show', on);
-  document.getElementById('nav-search').style.display   = on ? 'none' : '';
   
   const kidsHide = ['settings-share-row','settings-vpc-row','settings-site-footer','nav-share-strip','share-strip-backdrop','desktop-share-backdrop'];
   kidsHide.forEach(id => {
@@ -3360,7 +3342,7 @@ function applyKidsMode(){
     const ch = STORE.channels.find(c => c.id === chId);
     if(ch && document.getElementById('videos-' + chId)) renderVideos(ch, list, false);
   });
-  if(currentScreen === 'saved' && getLibraryTab() === 'channels') initChannels();   // show/hide remove buttons
+  if(currentScreen === 'saved') applyLibraryTab();   // show/hide Add Channel, Search Videos and remove buttons
   refreshResultButtons();   // Library "+ Follow" pills are hidden in Kids Mode
   if(on && (currentScreen === 'search' || currentScreen === 'settings' || currentScreen === 'channel-videos')){
     showScreen('feed');
@@ -3942,7 +3924,7 @@ if(!feedOverlayHidden){ feedOverlayHidden = true; hideLoadingOverlay(feedOverlay
               body.appendChild(failEmpty);
               if(quotaFailures){
                 failEmpty.querySelector('h3').textContent = 'Daily YouTube limit reached';
-                failEmpty.querySelector('p').textContent  = 'Channel videos are temporarily unavailable because NoSuggest has reached its daily YouTube API quota. Please try again after the quota resets. Direct video links can still be opened from Search.';
+                failEmpty.querySelector('p').textContent  = 'Channel videos are temporarily unavailable because NoSuggest has reached its daily YouTube API quota. Please try again after the quota resets. You can still paste a YouTube video link in Library → Videos → Search Videos.';
               } else {
                 failEmpty.querySelector('h3').textContent = 'Connection failure';
                 failEmpty.querySelector('p').textContent  = 'Could not load any channels. Check your connection and refresh.';
@@ -4005,7 +3987,6 @@ function videoCardHtml(v, ch, highPriority){
         <div class="thumb-title">${escHtml(v.title)}</div>
         <div class="thumb-foot">
           <div class="thumb-meta" style="${isNew ? 'color:var(--accent)' : ''}">${timeAgo(v.publishedAt)}</div>
-          ${savePillHtml(v.id, 'feed', ch.id, v.title, true)}
         </div>
       </div>
     </div>`;
@@ -4075,7 +4056,8 @@ function closeChannelVideos(){
   channelVideosLoadGen++;
   channelVideosFrom = 'feed';
   if(from === 'library'){
-    showScreen('saved');            // Library reopens on My Channels (its last-used tab)
+    libraryTab = 'channels';        // back to Library → My Channels, where the button was
+    showScreen('saved');
     const btn = id && document.querySelector(`#channels-body [data-channel-id="${CSS.escape(id)}"] .cli-videos`);
     if(btn) btn.focus({preventScroll:true});
     return;
@@ -4574,7 +4556,7 @@ document.addEventListener('webkitpresentationmodechanged', (e) => {
 const MAX_CHANNELS = CHANNEL_LIMIT;
 
 /* My Channels lives in Library. Kids Mode shows the list read-only (no remove buttons).
-   Adding channels happens in Search; this pane only lists and removes. */
+   "+ Add Channel" opens channel search; this pane lists and removes. */
 function initChannels(){
   const channels = STORE.channels;
   const body     = document.getElementById('channels-body');
@@ -4715,7 +4697,7 @@ function isVideoSaved(id){ return STORE.savedVideos.some(v => v.id === id); }
 
 
 /* ── Search: separate Channels and Videos ──────────────────────────────────────────────
-   Search opens on a chooser. Nothing is sent while typing; a search runs on Enter / Search.
+   Opened from Library (My Channels / Videos). Nothing is sent while typing; a search runs on Enter / Search.
    Channels and videos stay separate so channel-name results can come from the Worker's 25-day KV cache
    (a mixed search could only be edge-cached for 30 minutes).
      Channels mode
@@ -4728,8 +4710,8 @@ function isVideoSaved(id){ return STORE.savedVideos.some(v => v.id === id); }
        • YouTube channel link   → /search?q=@handle|UC…   (1 unit) → channel card with + Add
        • playlist link          → message; nothing is sent
    Results are never cached on the device; the Worker caches them. */
-let searchMode = '';              // '' = chooser, 'channels' or 'videos'
-let searchReturnTo = '';          // screen the back arrow returns to ('saved' / 'feed'); '' = chooser
+let searchMode = '';              // 'channels' or 'videos' while the search page is open
+let searchReturnTo = '';          // where Back returns: 'saved' (Library) or 'feed'
 const SEARCH_MODES = {
   channels: {
     title: 'Search Channels',
@@ -4791,58 +4773,48 @@ function showSearchError(msg){
   searchShownKey = '';
 }
 
-/* Shows the chooser or the search pane for the current mode. */
+/* Sets the title, placeholder, empty text and back label for the current mode. */
 function applySearchMode(){
-  const m = SEARCH_MODES[searchMode];
+  const m = SEARCH_MODES[searchMode] || SEARCH_MODES.videos;
   const input = document.getElementById('search-input');
   const back  = document.getElementById('search-back-btn');
-  document.getElementById('search-chooser').hidden = !!m;
-  document.getElementById('search-pane').hidden    = !m;
-  document.getElementById('search-form').hidden    = !m;
-  back.hidden = !m;
-  back.setAttribute('aria-label', searchReturnTo === 'saved' ? 'Back to Library' : searchReturnTo === 'feed' ? 'Back to Feed' : 'Back to search options');
-  document.getElementById('search-header-title').textContent = m ? m.title : 'Search';
-  if(m){
-    input.placeholder = m.placeholder;
-    input.setAttribute('aria-label', m.aria);
-    document.getElementById('search-empty-text').innerHTML = m.empty;
-  }
+  back.setAttribute('aria-label', searchReturnTo === 'feed' ? 'Back to Feed' : 'Back to Library');
+  document.getElementById('search-header-title').textContent = m.title;
+  input.placeholder = m.placeholder;
+  input.setAttribute('aria-label', m.aria);
+  document.getElementById('search-empty-text').innerHTML = m.empty;
 }
-/* Opens Channels or Videos search. Switching mode clears the previous mode's results.
-   opts.returnTo: screen the back arrow goes to (e.g. 'saved' from Library → My Channels). */
+/* Opens Channels or Videos search with an empty box and no old results.
+   opts.returnTo: 'saved' (Library) or 'feed' — where Back goes. */
 function openSearchMode(mode, opts){
-  if(!SEARCH_MODES[mode]) return;
+  if(!SEARCH_MODES[mode] || STORE.kidsMode) return;
   const o = opts || {};
-  if(mode === 'channels' && STORE.kidsMode){ toast('Adding channels is turned off in Kids Mode.'); return; }
-  if(mode !== searchMode){
-    cancelVideoSearch();
-    document.getElementById('search-input').value = '';
-    resetSearchView(true);
-  }
+  cancelVideoSearch();
+  document.getElementById('search-input').value = '';
+  resetSearchView(true);
   searchMode = mode;
-  searchReturnTo = o.returnTo || '';
-  applySearchMode();
+  searchReturnTo = o.returnTo === 'feed' ? 'feed' : 'saved';
+  showScreen('search');
   if(o.focus !== false) setTimeout(() => { if(currentScreen === 'search' && searchMode === mode) document.getElementById('search-input').focus(); }, 120);
 }
-/* Back arrow: to where the user came from (Library / Feed), otherwise to the chooser. */
+/* Back arrow / Android back: results are cleared. From Library it returns to the tab that
+   opened the search (My Channels for channels, Videos for videos). */
 function searchGoBack(){
-  const ret = searchReturnTo;
+  const ret = searchReturnTo, mode = searchMode;
   cancelVideoSearch();
   document.getElementById('search-input').value = '';
   resetSearchView(true);
   searchMode = ''; searchReturnTo = '';
-  applySearchMode();
-  if(ret) showScreen(ret);
-  else { const t = document.getElementById('search-header-title'); if(t) t.focus({preventScroll:true}); }
+  if(ret === 'feed'){ showScreen('feed'); return; }
+  libraryTab = mode === 'videos' ? 'saved' : 'channels';
+  showScreen('saved');
+  const btn = document.getElementById(mode === 'videos' ? 'lib-search-videos-btn' : 'lib-add-channel-btn');
+  if(btn) btn.focus({preventScroll:true});
 }
 
 function initSearch(){
+  if(!searchMode || STORE.kidsMode){ setTimeout(() => showScreen('feed'), 0); return; }
   applySearchMode();
-  if(!searchMode) return;
-  const e = searchEls();
-  /* Results stay when you come back to Search; buttons are re-synced in case channels changed. */
-  const showing = e.wrap.style.display === 'block' || e.err.style.display === 'block';
-  if(!showing) resetSearchView(true);
   refreshResultButtons();
 }
 
@@ -5221,14 +5193,17 @@ async function followChannelFromResult(channelId, btn){
 }
 
 
-/* ── Library: Saved Videos | Continue Watching ─────────────────────────────────────────
-   Both sections are available in Kids Mode too. The last-used section is remembered. */
-const LIBRARY_TAB_KEY = 'ns_library_tab';
-const LIBRARY_TABS = ['saved', 'continue', 'channels'];
-function getLibraryTab(){ const t = localStorage.getItem(LIBRARY_TAB_KEY); return LIBRARY_TABS.includes(t) ? t : 'saved'; }
+/* ── Library: My Channels | Videos | Continue Watching ─────────────────────────────────
+   All sections are available in Kids Mode too (read-only, no search buttons).
+   The Library tab always opens on My Channels; the current section is kept in memory only,
+   so Back from video search or a channel page can return to the right one. */
+const LIBRARY_TABS = ['channels', 'saved', 'continue'];
+let libraryTab = 'channels';
+try{ localStorage.removeItem('ns_library_tab'); }catch(e){}   // older builds remembered the last tab
+function getLibraryTab(){ return LIBRARY_TABS.includes(libraryTab) ? libraryTab : 'channels'; }
 function isContinuePaneVisible(){ return currentScreen === 'saved' && getLibraryTab() === 'continue'; }
 function setLibraryTab(tab){
-  try{ localStorage.setItem(LIBRARY_TAB_KEY, LIBRARY_TABS.includes(tab) ? tab : 'saved'); }catch(e){}
+  libraryTab = LIBRARY_TABS.includes(tab) ? tab : 'channels';
   applyLibraryTab();
   const body = document.getElementById('saved-body');
   if(body) body.scrollTop = 0;
@@ -5254,7 +5229,7 @@ function updateLibraryCounts(){
   const ch = document.getElementById('ch-count');
   if(ch) ch.textContent = `${STORE.channels.length}/${MAX_CHANNELS}`;
 }
-/* Arrow keys move between the two Library tabs (standard tablist behaviour). */
+/* Arrow keys move between the Library tabs (standard tablist behaviour). */
 document.querySelector('.library-seg').addEventListener('keydown', e => {
   if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key)) return;
   e.preventDefault();
@@ -5274,6 +5249,10 @@ function renderSavedList(){
   const list    = document.getElementById('saved-list');
   const empty   = document.getElementById('saved-empty');
   updateLibraryCounts();
+  const bar = document.getElementById('lib-videos-bar');
+  if(bar) bar.hidden = STORE.kidsMode;
+  const barText = document.getElementById('lib-videos-bar-text');
+  if(barText) barText.textContent = `${videos.length} saved`;
 
   if(!videos.length){ list.innerHTML = ''; empty.style.display = 'flex'; return; }
   empty.style.display = 'none';
@@ -5993,8 +5972,49 @@ function readLinkFromHash(){
   return null;
 }
 
+/* ---- Android share menu (Web Share Target) ---------------------------------------
+   manifest.json → share_target sends shares to /?title=…&text=…&url=… (GET).
+   Android puts the link in "text" (sometimes "title"), rarely in "url", and the YouTube
+   app adds words around it, so the first YouTube link is pulled out of all three.
+   The parameters are removed from the address straight away, so a reload never repeats
+   the share. The link then waits in sessionStorage like an extension link: it runs after
+   setup, never on top of another dialog, and not at all in Kids Mode. */
+const SHARE_PARAMS = ['title', 'text', 'url'];
+const YOUTUBE_LINK_HOST_RE = /^(?:www\.|m\.|music\.)?(?:youtube\.com|youtu\.be)$/i;
+function isYouTubeShareUrl(value){
+  if(typeof value !== 'string' || value.length > 2048) return false;
+  try{
+    const u = new URL(value);
+    return (u.protocol === 'https:' || u.protocol === 'http:') && YOUTUBE_LINK_HOST_RE.test(u.hostname);
+  }catch(e){ return false; }
+}
+function findYouTubeLink(text){
+  const candidates = String(text || '').slice(0, 4000)
+    .match(/(?<![\w.@-])(?:https?:\/\/)?(?:www\.|m\.|music\.)?(?:youtube\.com|youtu\.be)\/[^\s<>"'`]+/gi) || [];
+  for(let c of candidates){
+    c = c.replace(/[)\]}.,;:!?]+$/, '');
+    if(!/^https?:\/\//i.test(c)) c = 'https://' + c;
+    if(isYouTubeShareUrl(c)) return c;
+  }
+  return '';
+}
+function readLinkFromShare(){
+  let url;
+  try{ url = new URL(location.href); }catch(e){ return null; }
+  if(!SHARE_PARAMS.some(k => url.searchParams.has(k))) return null;
+  const parts = SHARE_PARAMS.map(k => url.searchParams.get(k) || '');
+  SHARE_PARAMS.forEach(k => url.searchParams.delete(k));
+  url.searchParams.delete('share');
+  history.replaceState(null, '', url.pathname + url.search + url.hash);
+  /* url first, then text, then title: the first YouTube link found wins. */
+  const link = findYouTubeLink(parts[2]) || findYouTubeLink(parts[1]) || findYouTubeLink(parts[0]);
+  if(link) return { type:'share', value:link };
+  setTimeout(() => toast('NoSuggest can only open YouTube video and channel links.', 5000), 0);
+  return null;
+}
+
 function checkForIncomingLink(){
-  const link = readLinkFromHash();
+  const link = readLinkFromHash() || readLinkFromShare();
   if(link){
     try{ sessionStorage.setItem(PENDING_LINK_KEY, JSON.stringify(link)); }catch(e){}
   }
@@ -6007,6 +6027,8 @@ function validPendingLink(link){
   if(!link || typeof link !== 'object') return null;
   if(link.type === 'video' && typeof link.value === 'string' && YOUTUBE_VIDEO_ID_RE.test(link.value))
     return {type:'video', value:link.value};
+  if(link.type === 'share' && isYouTubeShareUrl(link.value))
+    return {type:'share', value:link.value};
   if(link.type === 'follow' && typeof link.value === 'string'){
     const value = link.value.trim();
     if(/^@[\p{L}\p{N}._-]+$/u.test(value) || YOUTUBE_CHANNEL_ID_RE.test(value))
@@ -6041,7 +6063,9 @@ async function runPendingLink(){
       return;
     }
     if(playerOpen) closePlayer();
-    if(link.type === 'video'){
+    if(link.type === 'share'){
+      openSharedLink(link.value);
+    } else if(link.type === 'video'){
       openPlayer(link.value, '', '', '', `https://i.ytimg.com/vi/${link.value}/mqdefault.jpg`);
     } else {
       await followFromLink(link.value);
@@ -6053,6 +6077,17 @@ async function runPendingLink(){
   }
 }
 window.addEventListener('hashchange', checkForIncomingLink);
+
+/* A shared link opens the matching search page and is handled exactly like a pasted link:
+   a video link shows its card (1 unit, never auto-plays); a channel link shows the channel
+   with + Add (1 unit). Back returns to Library. The keyboard is not opened. */
+function openSharedLink(link){
+  const mode = !extractYouTubeId(link) && extractChannelIdFromUrl(link) ? 'channels' : 'videos';
+  openSearchMode(mode, { returnTo: 'saved', focus: false });
+  if(currentScreen !== 'search') return;
+  document.getElementById('search-input').value = link;
+  triggerSearch();
+}
 
 async function followFromLink(value){
   const isId   = /^UC[A-Za-z0-9_-]{22}$/.test(value);
@@ -6191,12 +6226,20 @@ window.addEventListener('load', () => {
   }
 });
 
+/* Read and remove share parameters before the back-button history entry below is created,
+   so Back or a reload can never bring the shared link back. It runs from sessionStorage
+   once the page has loaded (checkForIncomingLink → runPendingLink). */
+(function captureSharedLinkEarly(){
+  const link = readLinkFromShare();
+  if(link){ try{ sessionStorage.setItem(PENDING_LINK_KEY, JSON.stringify(link)); }catch(e){} }
+})();
 history.pushState(null, '', location.href);
 window.addEventListener('popstate', () => {
   const overlay = document.getElementById('player-overlay');
   if(overlay.classList.contains('open')){ closePlayer(); }
   else if(isMoreSheetOpen()){ history.pushState(null, '', location.href); closeMoreSheet(); }
   else if(currentScreen === 'channel-videos'){ history.pushState(null, '', location.href); closeChannelVideos(); }
+  else if(currentScreen === 'search'){ history.pushState(null, '', location.href); searchGoBack(); }
   else{ history.pushState(null, '', location.href); }
 });
 
