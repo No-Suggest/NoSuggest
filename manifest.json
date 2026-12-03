@@ -94,5 +94,14 @@
       "form_factor": "wide",
       "label": "NoSuggest settings"
     }
-  ]
+  ],
+  "share_target": {
+    "action": "/",
+    "method": "GET",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "url": "url"
+    }
+  }
 }
