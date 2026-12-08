@@ -877,7 +877,10 @@ body.show-install-strip .screen-body{padding-bottom:calc(116px + var(--safe-bot)
 #desc-body:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;}
 .player-desc-btn[aria-expanded="true"]{background:rgba(var(--accent-rgb),0.12);border-color:var(--accent);color:var(--accent);}
 body.kids-on #player-desc-btn{display:none !important;}
-@media (min-width:900px) and (min-height:560px), (orientation:landscape) and (min-width:640px){
+/* YouTube RMF: the embedded player must never be smaller than 200x200px — panel open or closed. The side
+   layout only starts at 512px wide, where the video column (width - 280px panel - 32px padding) is still 200px. */
+.player-video-wrap iframe{min-height:200px;min-width:200px;}
+@media (min-width:900px) and (min-height:560px), (orientation:landscape) and (min-width:512px){
   #player-overlay.desc-open{flex-direction:row;}
   #player-overlay.desc-open .player-main{flex:1 1 auto;}
   #player-overlay.desc-open .player-video-wrap{flex:1 1 auto;padding:0 1rem 1rem;}
@@ -895,36 +898,32 @@ body.kids-on #player-desc-btn{display:none !important;}
 @keyframes descspin{to{transform:rotate(360deg);}}
 .desc-retry{padding:0.55rem 1.2rem;background:var(--bg3);border:1.5px solid var(--border2);border-radius:999px;color:var(--accent);font:600 13px 'Outfit',sans-serif;cursor:pointer;}
 
-/* ── Contact screen ─────────────────────────────────────────────────────── */
-.contact-header{display:flex;align-items:center;justify-content:flex-start !important;gap:10px;}
-.contact-header h2{flex:1;min-width:0;text-align:left;}
-.contact-back{width:36px;height:36px;flex-shrink:0;margin-left:-6px;background:none;border:none;border-radius:50%;display:grid;place-items:center;cursor:pointer;color:var(--text);}
-.contact-back svg{width:20px;height:20px;}
-.contact-back:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
-.contact-form{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem;}
-.contact-field{display:flex;flex-direction:column;gap:0.4rem;margin-bottom:1.1rem;}
-.contact-field label{font:600 11px 'DM Mono',monospace;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted);}
-.contact-field input,.contact-field textarea{width:100%;padding:0.75rem 0.9rem;background:var(--bg3);border:1.5px solid var(--border);border-radius:var(--radius-sm);color:var(--text);
-  font-family:'Outfit',sans-serif;font-size:16px;outline:none;transition:border-color .15s;-webkit-appearance:none;appearance:none;}
-.contact-field input:focus,.contact-field textarea:focus{border-color:var(--accent);}
-.contact-field input::placeholder,.contact-field textarea::placeholder{color:var(--faint);opacity:.75;}
-.contact-field textarea{resize:vertical;min-height:150px;line-height:1.6;}
-.contact-field input[aria-invalid="true"],.contact-field textarea[aria-invalid="true"]{border-color:var(--danger);}
-.contact-count{font:11px 'DM Mono',monospace;color:var(--muted);text-align:right;}
-.contact-submit{width:100%;min-height:46px;display:inline-flex;align-items:center;justify-content:center;gap:10px;background:var(--accent);color:var(--on-accent);border:none;border-radius:999px;
-  font:700 15px 'Outfit',sans-serif;cursor:pointer;box-shadow:0 6px 20px rgba(var(--accent-rgb),0.25);transition:opacity .15s,transform .1s;}
-.contact-submit:active{transform:scale(0.99);}
-.contact-submit:disabled{opacity:.55;cursor:not-allowed;}
-.contact-submit:focus-visible{outline:2px solid var(--accent);outline-offset:3px;}
-.contact-spinner{width:16px;height:16px;border:2px solid rgba(127,127,127,0.35);border-top-color:var(--on-accent);border-radius:50%;animation:descspin .7s linear infinite;display:none;}
-.contact-submit.sending .contact-spinner{display:inline-block;}
-.contact-status{margin-top:1rem;padding:0.85rem 1rem;border-radius:10px;font-size:13.5px;line-height:1.6;display:none;}
-.contact-status.show{display:block;}
-.contact-status.ok{background:rgba(var(--accent-rgb),0.10);border:1px solid rgba(var(--accent-rgb),0.35);color:var(--text);}
-.contact-status.err{background:rgba(255,68,68,0.08);border:1px solid rgba(255,68,68,0.3);color:var(--danger);}
-.contact-note{font-size:12px;color:var(--muted);line-height:1.6;margin-top:0.9rem;}
-.contact-hp{position:absolute !important;left:-9999px !important;width:1px;height:1px;overflow:hidden;}
-
+/* ── Contact pop-up: shows the support address only. Nothing is collected or sent by NoSuggest. ── */
+#contact-backdrop{position:fixed;inset:0;background:var(--scrim);z-index:500;display:none;align-items:center;justify-content:center;padding:1.5rem;}
+#contact-backdrop.show{display:flex;}
+#contact-modal{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--radius);padding:1.6rem 1.4rem 1.3rem;width:100%;max-width:360px;display:flex;flex-direction:column;gap:0.9rem;box-shadow:0 18px 60px var(--shadow-lg);animation:fadeUp .2s ease;}
+#contact-modal .em-icon{width:48px;height:48px;background:rgba(var(--accent-rgb),0.12);border-radius:12px;display:flex;align-items:center;justify-content:center;}
+#contact-modal .em-icon svg{width:24px;height:24px;stroke:var(--accent);}
+.cm-title{font-size:17px;font-weight:600;color:var(--text);}
+.cm-body{font-size:13.5px;color:var(--muted);line-height:1.6;}
+.cm-email-row{display:flex;align-items:stretch;gap:8px;}
+.cm-email{flex:1;min-width:0;display:flex;align-items:center;padding:0.7rem 0.9rem;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--radius-sm);
+  font-family:'DM Mono',monospace;font-size:14px;font-weight:500;color:var(--accent);overflow-wrap:anywhere;user-select:all;-webkit-user-select:all;}
+.cm-copy{flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:92px;min-height:44px;padding:0 0.9rem;background:var(--accent);color:var(--on-accent);border:none;
+  border-radius:var(--radius-sm);font-family:'Outfit',sans-serif;font-size:14px;font-weight:700;cursor:pointer;transition:opacity .15s;}
+.cm-copy svg{width:16px;height:16px;flex-shrink:0;}
+.cm-copy:active{opacity:.85;}
+.cm-actions{display:flex;gap:8px;margin-top:0.15rem;}
+.cm-actions a,.cm-actions button{flex:1;min-height:44px;display:inline-flex;align-items:center;justify-content:center;padding:0.7rem 0.9rem;border-radius:var(--radius-sm);
+  font-family:'Outfit',sans-serif;font-size:14px;font-weight:600;cursor:pointer;text-decoration:none;}
+.cm-mail{background:var(--bg3);color:var(--text);border:1.5px solid var(--border2);}
+.cm-mail:hover{border-color:var(--accent);}
+.cm-close{background:transparent;color:var(--muted);border:1.5px solid var(--border);}
+.cm-copy:focus-visible,.cm-actions a:focus-visible,.cm-actions button:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+.cm-note{font-size:11.5px;color:var(--faint);line-height:1.55;}
+@media(max-width:400px){.cm-email-row{flex-direction:column;}.cm-copy{width:100%;}}
+@media(max-width:340px){.cm-actions{flex-direction:column;}}
+.cm-actions a,.cm-actions button{white-space:nowrap;}
 /* More sheet (Settings / Help) */
 #more-backdrop{position:fixed;inset:0;background:var(--scrim);z-index:95;display:none;}
 #more-backdrop.show{display:block;}
@@ -1410,43 +1409,6 @@ body.kids-on #player-desc-btn{display:none !important;}
     </div>
   </div>
 
-    <div class="screen" id="screen-contact">
-    <div class="settings-header contact-header">
-      <button type="button" class="contact-back" id="contact-back" onclick="closeContact()" aria-label="Back">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
-      </button>
-      <h2>Contact</h2>
-    </div>
-    <div class="screen-body" id="contact-body">
-      <div class="settings-section" style="padding-bottom:0.5rem">
-        <p class="help-intro">Have a question, found a bug, or want to share feedback? We'd love to hear from you.</p>
-      </div>
-      <div class="settings-section" style="padding-top:0.5rem">
-        <form class="contact-form" id="contact-form" novalidate>
-          <div class="contact-field">
-            <label for="contact-name">Name</label>
-            <input type="text" id="contact-name" name="name" placeholder="Your name" autocomplete="name" maxlength="100" required/>
-          </div>
-          <div class="contact-field">
-            <label for="contact-email">Email</label>
-            <input type="email" id="contact-email" name="email" placeholder="you@example.com" autocomplete="email" inputmode="email" maxlength="200" required/>
-          </div>
-          <div class="contact-field">
-            <label for="contact-message">Message</label>
-            <textarea id="contact-message" name="message" placeholder="What's on your mind?" maxlength="5000" required aria-describedby="contact-count"></textarea>
-            <div class="contact-count" id="contact-count">0 / 5000</div>
-          </div>
-          <div class="contact-hp" aria-hidden="true"><label for="contact-botcheck">Leave empty</label><input type="checkbox" id="contact-botcheck" name="botcheck" tabindex="-1" autocomplete="off"/></div>
-          <button type="submit" class="contact-submit" id="contact-submit">
-            <span id="contact-submit-label">Send Message</span>
-            <span class="contact-spinner" aria-hidden="true"></span>
-          </button>
-          <div class="contact-status" id="contact-status" role="status" aria-live="polite"></div>
-        </form>
-      </div>
-    </div>
-  </div>
-
     <div class="screen" id="screen-help">
     <div class="settings-header"><h2>Help</h2><span class="kids-timer" role="timer" aria-label="Kids Mode time left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg><span class="kids-timer-text">--:--</span></span></div>
     <div class="screen-body" id="help-body">
@@ -1907,6 +1869,24 @@ body.kids-on #player-desc-btn{display:none !important;}
   </div>
 
   
+  <div id="contact-backdrop" onclick="if(event.target===this)closeContact()">
+    <div id="contact-modal" role="dialog" aria-modal="true" aria-labelledby="cm-title" aria-describedby="cm-body">
+      <div class="em-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></div>
+      <div class="cm-title" id="cm-title">Contact NoSuggest</div>
+      <div class="cm-body" id="cm-body">Questions, feedback or bug reports? Email us and we will get back to you soon.</div>
+      <div class="cm-email-row">
+        <div class="cm-email" id="cm-email" aria-label="Support email address">hello@nosuggest.com</div>
+        <button type="button" class="cm-copy" id="cm-copy-btn" onclick="copyContactEmail()" aria-label="Copy email address">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span id="cm-copy-label">Copy</span>
+        </button>
+      </div>
+      <div class="cm-actions">
+        <a class="cm-mail" id="cm-mail-link" href="mailto:hello@nosuggest.com?subject=NoSuggest%20feedback">Open email app</a>
+        <button type="button" class="cm-close" onclick="closeContact()">Close</button>
+      </div>
+    </div>
+  </div>
   <div id="remove-ch-backdrop" onclick="if(event.target===this)closeRemoveConfirm()">
     <div id="remove-ch-modal" role="alertdialog" aria-modal="true" aria-labelledby="remove-ch-title" aria-describedby="remove-ch-body">
       <div class="remove-ch-who">
@@ -2919,7 +2899,6 @@ function openMoreSheet(){
   if(isMoreSheetOpen()){ closeMoreSheet(); return; }
   document.getElementById('more-settings').classList.toggle('current', currentScreen === 'settings');
   document.getElementById('more-help').classList.toggle('current', currentScreen === 'help');
-  document.getElementById('more-contact').classList.toggle('current', currentScreen === 'contact');
   document.getElementById('more-backdrop').classList.add('show');
   document.getElementById('more-sheet').classList.add('show');
   document.getElementById('nav-more').setAttribute('aria-expanded', 'true');
@@ -2963,9 +2942,9 @@ function showScreen(name, opts){
   currentScreen = name;
 
   const nav = document.getElementById('main-nav');
-  nav.style.display = (name === 'setup' || (name === 'contact' && contactReturnTo === 'setup')) ? 'none' : 'flex';
+  nav.style.display = (name === 'setup') ? 'none' : 'flex';
 
-  const navMap = {feed:'nav-feed', saved:'nav-saved', settings:'nav-more', help:'nav-more', contact:'nav-more'};
+  const navMap = {feed:'nav-feed', saved:'nav-saved', settings:'nav-more', help:'nav-more'};
   if(navMap[name]) document.getElementById(navMap[name]).classList.add('active');
   else if(name === 'channel-videos') document.getElementById(channelVideosFrom === 'library' ? 'nav-saved' : 'nav-feed').classList.add('active');
   else if(name === 'search') document.getElementById(searchReturnTo === 'feed' ? 'nav-feed' : 'nav-saved').classList.add('active');
@@ -3506,7 +3485,7 @@ function applyKidsMode(){
     const el = document.getElementById(id);
     if(el) el.style.display = on ? 'none' : '';
   });
-  if(on){ closeMoreSheet(true); closeShareStrip(); closeDesktopShare(); closeDescription(true); }
+  if(on){ closeMoreSheet(true); closeShareStrip(); closeDesktopShare(); closeDescription(true); closeContact(); }
   /* Re-draw feed rows so "See more" buttons appear/disappear immediately. */
   FEED_RENDERED.forEach((list, chId) => {
     const ch = STORE.channels.find(c => c.id === chId);
@@ -3514,7 +3493,7 @@ function applyKidsMode(){
   });
   if(currentScreen === 'saved') applyLibraryTab();   // show/hide Add Channel, Search Videos and remove buttons
   refreshResultButtons();   // Library "+ Follow" pills are hidden in Kids Mode
-  if(on && (currentScreen === 'search' || currentScreen === 'settings' || currentScreen === 'channel-videos' || currentScreen === 'contact')){
+  if(on && (currentScreen === 'search' || currentScreen === 'settings' || currentScreen === 'channel-videos')){
     showScreen('feed');
   }
   const statusEl = document.getElementById('kids-mode-status');
@@ -3630,7 +3609,7 @@ function showKidsLock(){
     else if(document.webkitFullscreenElement && document.webkitExitFullscreen) document.webkitExitFullscreen();
   }catch(e){}
   /* Close anything else that is open so nothing sits on top of, or behind, the lock. */
-  ['pin-overlay','kids-limit-backdrop','vpc-backdrop','export-modal-backdrop','pack-modal-backdrop','pack-confirm-backdrop','remove-ch-backdrop','share-strip-backdrop','nav-share-strip','desktop-share-backdrop','more-backdrop','more-sheet']
+  ['pin-overlay','contact-backdrop','kids-limit-backdrop','vpc-backdrop','export-modal-backdrop','pack-modal-backdrop','pack-confirm-backdrop','remove-ch-backdrop','share-strip-backdrop','nav-share-strip','desktop-share-backdrop','more-backdrop','more-sheet']
     .forEach(id => { const el = document.getElementById(id); if(el) el.classList.remove('show'); });
   pinBuffer = ''; pinMode = ''; _removeChId = '';
   _a11yModalEl = null; _a11yCloseFn = null;
@@ -6542,104 +6521,49 @@ function renderDescription(text){
   document.getElementById('desc-body').innerHTML = `<div class="desc-text">${descriptionToHtml(clean)}</div>`;
 }
 
-/* ── Contact screen ──────────────────────────────────────────────────────────
-   Same Web3Forms delivery as the old standalone contact page. Back returns to wherever Contact
-   was opened from (More, or the setup screen footer). */
-const WEB3FORMS_ACCESS_KEY = 'b2da122b-7c42-4e44-8786-45dadfdc41d5';
-let contactReturnTo = 'feed';
-let contactSending = false;
-
+/* ── Contact pop-up ──────────────────────────────────────────────────────────
+   Shows the support address with Copy and "Open email app". NoSuggest sends nothing:
+   the user writes from their own email app, so no personal data passes through the app.
+   Hidden in Kids Mode. Escape, Close, a tap outside and Android Back all close it. */
+const CONTACT_EMAIL = 'hello@nosuggest.com';
+let contactCopyTimer = null;
+function isContactOpen(){ return document.getElementById('contact-backdrop').classList.contains('show'); }
 function openContact(){
-  if(STORE.kidsMode) return;
-  if(currentScreen !== 'contact'){
-    contactReturnTo = currentScreen === 'search' ? 'feed' : (currentScreen || 'feed');
-  }
-  showScreen('contact');
-  const st = document.getElementById('contact-status');
-  if(st.classList.contains('ok')){ st.className = 'contact-status'; st.textContent = ''; }
+  if(STORE.kidsMode || isContactOpen()) return;
+  resetContactCopyLabel();
+  document.getElementById('contact-backdrop').classList.add('show');
+  a11yOpenModal(document.getElementById('contact-modal'), closeContact);
 }
 function closeContact(){
-  const to = contactReturnTo || 'feed';
-  contactReturnTo = 'feed';
-  showScreen(to === 'contact' ? 'feed' : to);
+  if(!isContactOpen()) return;
+  document.getElementById('contact-backdrop').classList.remove('show');
+  clearTimeout(contactCopyTimer);
+  a11yCloseModal();
 }
-function contactStatus(kind, msg){
-  const st = document.getElementById('contact-status');
-  st.className = 'contact-status show ' + kind;
-  st.textContent = msg;
+function resetContactCopyLabel(){
+  clearTimeout(contactCopyTimer);
+  document.getElementById('cm-copy-label').textContent = 'Copy';
+  document.getElementById('cm-copy-btn').setAttribute('aria-label', 'Copy email address');
 }
-async function submitContactForm(){
-  if(contactSending) return;
-  const nameEl = document.getElementById('contact-name');
-  const emailEl = document.getElementById('contact-email');
-  const msgEl = document.getElementById('contact-message');
-  const name = nameEl.value.trim(), email = emailEl.value.trim(), message = msgEl.value.trim();
-  [nameEl, emailEl, msgEl].forEach(el => el.removeAttribute('aria-invalid'));
-  const missing = [!name && nameEl, !email && emailEl, !message && msgEl].filter(Boolean);
-  if(missing.length){
-    missing.forEach(el => el.setAttribute('aria-invalid', 'true'));
-    contactStatus('err', 'Please fill in your name, email and message.');
-    missing[0].focus(); return;
-  }
-  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
-    emailEl.setAttribute('aria-invalid', 'true');
-    contactStatus('err', 'Please enter a valid email address.');
-    emailEl.focus(); return;
-  }
-  if(document.getElementById('contact-botcheck').checked){ contactStatus('ok', 'Message sent! We\'ll get back to you as soon as possible.'); return; }
-  if(navigator.onLine === false){ contactStatus('err', 'You appear to be offline. Connect to the internet and try again.'); return; }
-
-  const btn = document.getElementById('contact-submit');
-  const label = document.getElementById('contact-submit-label');
-  contactSending = true; btn.disabled = true; btn.classList.add('sending'); label.textContent = 'Sending…';
-  document.getElementById('contact-status').className = 'contact-status';
-  const ctl = new AbortController();
-  const timer = setTimeout(() => ctl.abort(), 20000);
-  try{
-    const res = await fetch('https://api.web3forms.com/submit', {
-      method: 'POST', signal: ctl.signal,
-      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-      body: JSON.stringify({ access_key: WEB3FORMS_ACCESS_KEY, name, email, message,
-        subject: 'NoSuggest Contact Form', from_name: 'NoSuggest App', botcheck: false })
-    });
-    let data = null; try{ data = await res.json(); } catch(e){}
-    if(res.ok && data && data.success){
-      contactStatus('ok', 'Message sent! We\'ll get back to you as soon as possible.');
-      nameEl.value = ''; emailEl.value = ''; msgEl.value = ''; updateContactCount();
-    } else {
-      contactStatus('err', 'Something went wrong. Please try again.');
-    }
-  } catch(err){
-    contactStatus('err', err && err.name === 'AbortError' ? 'Sending timed out. Check your connection and try again.'
-      : 'Could not send message. Check your connection and try again.');
-  } finally {
-    clearTimeout(timer);
-    contactSending = false; btn.disabled = false; btn.classList.remove('sending'); label.textContent = 'Send Message';
-  }
+function copyContactEmail(){
+  copyToClipboard(CONTACT_EMAIL);
+  document.getElementById('cm-copy-label').textContent = 'Copied ✓';
+  document.getElementById('cm-copy-btn').setAttribute('aria-label', 'Email address copied');
+  toast('Email address copied ✓', 2500);
+  clearTimeout(contactCopyTimer);
+  contactCopyTimer = setTimeout(resetContactCopyLabel, 2000);
 }
-function updateContactCount(){
-  const m = document.getElementById('contact-message');
-  document.getElementById('contact-count').textContent = `${m.value.length} / 5000`;
-}
-(function initContactForm(){
-  const form = document.getElementById('contact-form');
-  if(!form) return;
-  form.addEventListener('submit', e => { e.preventDefault(); submitContactForm(); });
-  document.getElementById('contact-message').addEventListener('input', updateContactCount);
-  ['contact-name','contact-email','contact-message'].forEach(id =>
-    document.getElementById(id).addEventListener('input', e => e.target.removeAttribute('aria-invalid')));
-})();
 
 history.pushState(null, '', location.href);
 window.addEventListener('popstate', () => {
   const overlay = document.getElementById('player-overlay');
-  if(isDescriptionOpen()){ history.pushState(null, '', location.href); closeDescription(); }
+  if(isContactOpen()){ history.pushState(null, '', location.href); closeContact(); }
+  else if(isDescriptionOpen()){ history.pushState(null, '', location.href); closeDescription(); }
   else if(overlay.classList.contains('open')){ closePlayer(); }
   else if(isRemoveConfirmOpen()){ history.pushState(null, '', location.href); closeRemoveConfirm(); }
   else if(isMoreSheetOpen()){ history.pushState(null, '', location.href); closeMoreSheet(); }
   else if(currentScreen === 'channel-videos'){ history.pushState(null, '', location.href); closeChannelVideos(); }
   else if(currentScreen === 'search'){ history.pushState(null, '', location.href); searchGoBack(); }
-  else if(currentScreen === 'contact'){ history.pushState(null, '', location.href); closeContact(); }
   else{ history.pushState(null, '', location.href); }
 });
 
