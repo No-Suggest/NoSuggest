@@ -849,7 +849,7 @@ body.show-install-strip .screen-body{padding-bottom:calc(116px + var(--safe-bot)
 @media(max-width:319px){.library-seg-btn{flex:1 1 0;min-width:0;flex-wrap:wrap;white-space:normal;min-height:46px;}}
 .library-channels-note{padding:0.75rem 1.25rem;font-size:12px;color:var(--muted);font-family:'DM Mono',monospace;text-align:center;}
 .help-intro{font-size:13px;color:var(--muted);line-height:1.6;}
-/* ── Player: Description button + bottom sheet ───────────────────────────── */
+/* ── Player: Description button + panel ─────────────────────────────────── */
 .player-btns{display:flex;align-items:center;gap:8px;flex-shrink:0;}
 .player-desc-btn{flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:0 16px;
   background:transparent;color:var(--text);border:1.5px solid var(--border2);border-radius:999px;
@@ -859,31 +859,41 @@ body.show-install-strip .screen-body{padding-bottom:calc(116px + var(--safe-bot)
 .player-desc-btn:active{transform:scale(0.97);}
 .player-desc-btn:focus-visible{outline:2px solid var(--accent);outline-offset:3px;}
 @media(max-width:380px){.player-desc-btn{padding:0 12px;}.player-desc-btn .pdb-label{display:none;}.player-save-btn{min-width:0;padding:0 14px;}}
-#desc-backdrop{position:fixed;inset:0;background:var(--scrim);z-index:240;opacity:0;visibility:hidden;transition:opacity .2s ease,visibility 0s linear .2s;}
-#desc-backdrop.show{opacity:1;visibility:visible;transition:opacity .2s ease;}
-#desc-sheet{position:fixed;left:0;right:0;bottom:0;margin:0 auto;width:100%;max-width:640px;height:62vh;height:62dvh;z-index:241;display:flex;flex-direction:column;
-  background:var(--bg2);border:1px solid var(--border2);border-bottom:none;border-radius:20px 20px 0 0;box-shadow:0 -18px 50px var(--shadow-lg);
-  transform:translateY(105%);visibility:hidden;transition:transform .26s cubic-bezier(.32,.72,0,1),height .22s ease,visibility 0s linear .26s;}
-#desc-sheet.show{transform:translateY(0);visibility:visible;transition:transform .26s cubic-bezier(.32,.72,0,1),height .22s ease;}
-#desc-sheet.expanded{height:calc(100vh - var(--safe-top) - 24px);height:calc(100dvh - var(--safe-top) - 24px);}
-#desc-sheet.dragging{transition:none;}
-.desc-grab{flex-shrink:0;padding:8px 1rem 0;cursor:grab;touch-action:none;}
-.desc-handle{width:40px;height:4px;border-radius:2px;background:var(--border2);margin:0 auto 8px;}
-.desc-head{display:flex;align-items:center;gap:10px;padding:0 0.5rem 0.75rem 0.25rem;border-bottom:1px solid var(--border);}
-.desc-head-text{flex:1;min-width:0;}
-.desc-kicker{font:600 11px 'DM Mono',monospace;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);}
-.desc-title{font-family:'Fraunces',serif;font-size:1rem;font-weight:500;line-height:1.35;color:var(--text);margin-top:2px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;}
-.desc-icon-btn{width:36px;height:36px;flex-shrink:0;background:var(--bg3);border:1px solid var(--border);border-radius:50%;display:grid;place-items:center;cursor:pointer;color:var(--muted);}
-.desc-icon-btn svg{width:18px;height:18px;}
-.desc-icon-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
-#desc-body{flex:1;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:1rem 1.25rem calc(var(--safe-bot) + 1.25rem);}
+/* Description panel: never drawn over the player (YouTube RMF). Two layouts, chosen by screen size:
+   wide (desktop, laptop, tablet landscape, phone landscape) → panel on the right, video column on the left;
+   everything else → panel below the player. The video keeps playing in both. */
+.player-main{display:flex;flex-direction:column;flex:1 1 auto;min-width:0;min-height:0;}
+#desc-panel{display:none;flex-direction:column;min-height:0;min-width:0;background:var(--bg2);border-top:1px solid var(--border);}
+#player-overlay.desc-open #desc-panel{display:flex;flex:1 1 auto;}
+#player-overlay.desc-open .player-main{flex:0 0 auto;}
+#player-overlay.desc-open .player-video-wrap{flex:0 0 auto;padding-bottom:0.75rem;}
+#player-overlay.desc-open .player-info{padding-bottom:0.85rem;}
+.desc-head{display:flex;align-items:center;gap:10px;padding:0.7rem 0.75rem 0.7rem 1.25rem;border-bottom:1px solid var(--border);flex-shrink:0;}
+.desc-kicker{flex:1;font:600 11px 'DM Mono',monospace;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);}
+.desc-close{width:36px;height:36px;flex-shrink:0;background:var(--bg3);border:1px solid var(--border);border-radius:50%;display:grid;place-items:center;cursor:pointer;color:var(--muted);}
+.desc-close svg{width:18px;height:18px;}
+.desc-close:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+#desc-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:1rem 1.25rem calc(var(--safe-bot) + 1.25rem);}
+#desc-body:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;}
+.player-desc-btn[aria-expanded="true"]{background:rgba(var(--accent-rgb),0.12);border-color:var(--accent);color:var(--accent);}
+body.kids-on #player-desc-btn{display:none !important;}
+@media (min-width:900px) and (min-height:560px), (orientation:landscape) and (min-width:640px){
+  #player-overlay.desc-open{flex-direction:row;}
+  #player-overlay.desc-open .player-main{flex:1 1 auto;}
+  #player-overlay.desc-open .player-video-wrap{flex:1 1 auto;padding:0 1rem 1rem;}
+  #player-overlay.desc-open #desc-panel{flex:0 0 clamp(280px,32vw,440px);border-top:none;border-left:1px solid var(--border);padding-top:var(--safe-top);}
+}
+@media (orientation:landscape) and (max-height:559px){
+  #player-overlay.desc-open .player-top{padding-top:calc(var(--safe-top) + 0.4rem);padding-bottom:0.4rem;}
+  #player-overlay.desc-open .player-title{font-size:0.95rem;margin-bottom:0.25rem;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;}
+  #player-overlay.desc-open .player-actions{margin-top:0.35rem;}
+}
 .desc-text{font-family:'Outfit',sans-serif;font-size:14px;line-height:1.65;color:var(--text);white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;}
 .desc-text a{color:var(--accent);text-decoration:underline;text-underline-offset:2px;}
 .desc-state{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:2.5rem 1rem;color:var(--muted);font-size:13.5px;line-height:1.6;}
 .desc-spinner{width:22px;height:22px;border:2.5px solid var(--border2);border-top-color:var(--accent);border-radius:50%;animation:descspin .7s linear infinite;}
 @keyframes descspin{to{transform:rotate(360deg);}}
 .desc-retry{padding:0.55rem 1.2rem;background:var(--bg3);border:1.5px solid var(--border2);border-radius:999px;color:var(--accent);font:600 13px 'Outfit',sans-serif;cursor:pointer;}
-@media(prefers-reduced-motion:reduce){#desc-sheet,#desc-backdrop{transition:none !important;}}
 
 /* ── Contact screen ─────────────────────────────────────────────────────── */
 .contact-header{display:flex;align-items:center;justify-content:flex-start !important;gap:10px;}
@@ -1441,7 +1451,7 @@ body.show-install-strip .screen-body{padding-bottom:calc(116px + var(--safe-bot)
     <div class="settings-header"><h2>Help</h2><span class="kids-timer" role="timer" aria-label="Kids Mode time left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg><span class="kids-timer-text">--:--</span></span></div>
     <div class="screen-body" id="help-body">
       <div class="settings-section" style="padding-bottom:0.5rem">
-        <p class="help-intro">Answers to common questions, guides, and how to get in touch.</p>
+        <p class="help-intro">Answers to common questions, guides, privacy, statements, transparency.</p>
       </div>
       <div class="settings-section" style="padding-top:0" id="help-faq-section">
         <div class="settings-label">Frequently asked questions</div>
@@ -1592,6 +1602,7 @@ body.show-install-strip .screen-body{padding-bottom:calc(116px + var(--safe-bot)
         <div class="footer-bottom">
           <p>&copy; 2026 NoSuggest. A quiet act of resistance.</p>
           <p>NoSuggest is an independent app and is not affiliated with YouTube or Google. YouTube is a trademark of Google LLC.</p>
+          <p>YouTube features are subject to the <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener" style="color:var(--muted);text-decoration:underline">YouTube Terms of Service</a>.</p>
         </div>
       </div>
     
@@ -1796,6 +1807,7 @@ body.show-install-strip .screen-body{padding-bottom:calc(116px + var(--safe-bot)
 
   
   <div id="player-overlay">
+    <div class="player-main">
     <div class="player-top">
       <div class="player-channel" id="player-channel-name"></div>
       <span class="kids-timer" role="timer" aria-label="Kids Mode time left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg><span class="kids-timer-text">--:--</span></span>
@@ -1816,7 +1828,7 @@ body.show-install-strip .screen-body{padding-bottom:calc(116px + var(--safe-bot)
       <div class="player-actions">
         <div class="player-meta" id="player-meta"></div>
         <div class="player-btns">
-        <button type="button" id="player-desc-btn" class="player-desc-btn" onclick="openDescriptionSheet()" aria-label="Show video description" aria-haspopup="dialog" aria-controls="desc-sheet" aria-expanded="false">
+        <button type="button" id="player-desc-btn" class="player-desc-btn" onclick="toggleDescription()" aria-label="Show video description" aria-controls="desc-panel" aria-expanded="false">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
           <span class="pdb-label">Description</span>
         </button>
@@ -1827,30 +1839,20 @@ body.show-install-strip .screen-body{padding-bottom:calc(116px + var(--safe-bot)
         </div>
       </div>
     </div>
-  </div>
-
-  
-  
-
-  <div id="desc-backdrop" onclick="closeDescriptionSheet()"></div>
-  <div id="desc-sheet" role="dialog" aria-modal="true" aria-labelledby="desc-kicker desc-title" aria-hidden="true">
-    <div class="desc-grab" id="desc-grab">
-      <div class="desc-handle" aria-hidden="true"></div>
+    </div>
+    <section id="desc-panel" aria-labelledby="desc-kicker" hidden>
       <div class="desc-head">
-        <div class="desc-head-text">
-          <div class="desc-kicker" id="desc-kicker">Description</div>
-          <div class="desc-title" id="desc-title"></div>
-        </div>
-        <button type="button" class="desc-icon-btn" id="desc-expand-btn" onclick="toggleDescriptionExpand()" aria-label="Expand description" aria-pressed="false">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>
-        </button>
-        <button type="button" class="desc-icon-btn" onclick="closeDescriptionSheet()" aria-label="Close description">
+        <h3 class="desc-kicker" id="desc-kicker">Description</h3>
+        <button type="button" class="desc-close" onclick="closeDescription()" aria-label="Close description">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
         </button>
       </div>
-    </div>
-    <div id="desc-body" aria-live="polite"></div>
+      <div id="desc-body" tabindex="0" aria-live="polite"></div>
+    </section>
   </div>
+
+  
+  
 
   <div id="export-modal-backdrop">
     <div id="export-modal">
@@ -2933,7 +2935,7 @@ function closeMoreSheet(silent){
 }
 function pickMore(name){
   closeMoreSheet(true);
-  if(name === 'contact'){ openContact(); return; }
+  if(name === 'contact'){ if(!STORE.kidsMode) openContact(); return; }
   showScreen(name);
 }
 
@@ -3499,12 +3501,12 @@ function applyKidsMode(){
   document.body.classList.toggle('kids-on', on);
   document.getElementById('kids-banner').classList.toggle('show', on);
   
-  const kidsHide = ['settings-share-row','settings-vpc-row','settings-site-footer','nav-share-strip','share-strip-backdrop','desktop-share-backdrop'];
+  const kidsHide = ['settings-share-row','settings-vpc-row','settings-site-footer','more-contact','nav-share-strip','share-strip-backdrop','desktop-share-backdrop'];
   kidsHide.forEach(id => {
     const el = document.getElementById(id);
     if(el) el.style.display = on ? 'none' : '';
   });
-  if(on){ closeMoreSheet(true); closeShareStrip(); closeDesktopShare(); }
+  if(on){ closeMoreSheet(true); closeShareStrip(); closeDesktopShare(); closeDescription(true); }
   /* Re-draw feed rows so "See more" buttons appear/disappear immediately. */
   FEED_RENDERED.forEach((list, chId) => {
     const ch = STORE.channels.find(c => c.id === chId);
@@ -3512,7 +3514,7 @@ function applyKidsMode(){
   });
   if(currentScreen === 'saved') applyLibraryTab();   // show/hide Add Channel, Search Videos and remove buttons
   refreshResultButtons();   // Library "+ Follow" pills are hidden in Kids Mode
-  if(on && (currentScreen === 'search' || currentScreen === 'settings' || currentScreen === 'channel-videos')){
+  if(on && (currentScreen === 'search' || currentScreen === 'settings' || currentScreen === 'channel-videos' || currentScreen === 'contact')){
     showScreen('feed');
   }
   const statusEl = document.getElementById('kids-mode-status');
@@ -4427,7 +4429,7 @@ function decodeVideoTitle(value){
 }
 function openPlayer(videoId, title, channelName, publishedAt, thumb){
   if(kidsLocked()) return;
-  closeDescriptionSheet(true);
+  closeDescription(true);
   const myPlayerGeneration = ++playerGeneration;
   const displayTitle = decodeVideoTitle(title);
   const knownChannelId = validChannelId(VIDEO_DATA[videoId]?.channelId) || validChannelId(RESUME_DATA[videoId]?.chId)
@@ -4462,7 +4464,7 @@ function openPlayer(videoId, title, channelName, publishedAt, thumb){
   requestAnimationFrame(() => {
     if(myPlayerGeneration !== playerGeneration) return;
     overlay.classList.add('open');
-    a11yOpenModal(overlay, closePlayer);
+    a11yOpenModal(overlay, () => isDescriptionOpen() ? closeDescription() : closePlayer());
   });
 
   function isCurrentPlayer(){
@@ -4678,7 +4680,7 @@ function toggleSaveFromPlayer(){
   if(currentScreen === 'saved') initSaved();
 }
 function closePlayer(){
-  closeDescriptionSheet(true);
+  closeDescription(true);
   // Invalidate all callbacks and pending initialization before touching iframe.
   playerGeneration++;
   clearPlayerReadyTimer();
@@ -6440,78 +6442,46 @@ window.addEventListener('load', () => {
    Fetched only when the user taps Description: /videos?ids=<id>&desc=1 (1 YouTube quota unit,
    edge-cached by the Worker). Descriptions are API-derived, so they are kept in memory for this
    session only — never written to localStorage — and dropped after DESC_MEMORY_TTL_MS.
-   Opening pauses playback; closing never auto-resumes (the user presses Play). */
+   The panel never covers the player, so playback continues while it is open. */
 const DESC_MEMORY_TTL_MS = 6 * 60 * 60 * 1000;
 const DESC_TIMEOUT_MS    = 20000;
 const DESC_MAX_CACHE     = 40;
 const descCache = new Map();            // videoId -> {text, at}
 let descRequestGen = 0;
-let descPrevModal = null;               // the player's focus-trap, restored on close
 let descVideoId = '';
 
-function isDescriptionSheetOpen(){
-  const el = document.getElementById('desc-sheet');
-  return !!el && el.classList.contains('show');
+function isDescriptionOpen(){
+  return document.getElementById('player-overlay').classList.contains('desc-open');
 }
-function pauseVideoForDescription(){
-  if(!ytPlayer) return;
-  try{
-    const st = ytPlayer.getPlayerState();
-    if(st === YT.PlayerState.PLAYING || st === YT.PlayerState.BUFFERING) ytPlayer.pauseVideo();
-  } catch(e){}
-}
-function openDescriptionSheet(){
-  if(!currentVideoData || !currentVideoData.id) return;
+function toggleDescription(){ isDescriptionOpen() ? closeDescription() : openDescription(); }
+/* Opens beside (wide screens) or below (narrow screens) the player. Playback is not touched. */
+function openDescription(){
+  if(STORE.kidsMode || !currentVideoData || !currentVideoData.id) return;
   const overlay = document.getElementById('player-overlay');
-  if(!overlay.classList.contains('open') || isDescriptionSheetOpen()) return;
-  pauseVideoForDescription();
-  const sheet = document.getElementById('desc-sheet');
+  if(!overlay.classList.contains('open') || isDescriptionOpen()) return;
   descVideoId = currentVideoData.id;
-  document.getElementById('desc-title').textContent = currentVideoData.title || '';
-  sheet.classList.remove('expanded', 'dragging');
-  sheet.style.transform = '';
-  setDescExpandUi(false);
-  document.getElementById('desc-body').scrollTop = 0;
-  document.getElementById('desc-backdrop').classList.add('show');
-  sheet.classList.add('show');
-  sheet.setAttribute('aria-hidden', 'false');
+  const panel = document.getElementById('desc-panel');
+  panel.hidden = false;
+  overlay.classList.add('desc-open');
   document.getElementById('player-desc-btn').setAttribute('aria-expanded', 'true');
-  descPrevModal = { el:_a11yModalEl, fn:_a11yCloseFn, last:_a11yLastFocused };
-  a11yOpenModal(sheet, () => closeDescriptionSheet());
+  document.getElementById('player-desc-btn').setAttribute('aria-label', 'Hide video description');
+  document.getElementById('desc-body').scrollTop = 0;
   loadDescription(descVideoId);
 }
-function closeDescriptionSheet(silent){
-  if(!isDescriptionSheetOpen()) return;
+function closeDescription(silent){
+  if(!isDescriptionOpen()) return;
   descRequestGen++;                     // ignore any in-flight response
-  const sheet = document.getElementById('desc-sheet');
-  sheet.classList.remove('show', 'dragging');
-  sheet.style.transform = '';
-  sheet.setAttribute('aria-hidden', 'true');
-  document.getElementById('desc-backdrop').classList.remove('show');
-  document.getElementById('player-desc-btn').setAttribute('aria-expanded', 'false');
-  const prev = descPrevModal; descPrevModal = null;
-  if(silent){ _a11yModalEl = null; _a11yCloseFn = null; _a11yLastFocused = null; return; }
+  document.getElementById('player-overlay').classList.remove('desc-open');
+  document.getElementById('desc-panel').hidden = true;
   const btn = document.getElementById('player-desc-btn');
-  _a11yModalEl = prev ? prev.el : null;
-  _a11yCloseFn = prev ? prev.fn : null;
-  _a11yLastFocused = prev ? prev.last : null;
-  try{ btn.focus({preventScroll:true}); } catch(e){}
-}
-function setDescExpandUi(expanded){
-  const b = document.getElementById('desc-expand-btn');
-  b.setAttribute('aria-pressed', expanded ? 'true' : 'false');
-  b.setAttribute('aria-label', expanded ? 'Collapse description' : 'Expand description');
-  b.querySelector('svg').style.transform = expanded ? 'rotate(180deg)' : '';
-}
-function toggleDescriptionExpand(){
-  const sheet = document.getElementById('desc-sheet');
-  const on = !sheet.classList.contains('expanded');
-  sheet.classList.toggle('expanded', on);
-  setDescExpandUi(on);
+  btn.setAttribute('aria-expanded', 'false');
+  btn.setAttribute('aria-label', 'Show video description');
+  if(!silent){ try{ btn.focus({preventScroll:true}); } catch(e){} }
 }
 function descState(html){ document.getElementById('desc-body').innerHTML = `<div class="desc-state">${html}</div>`; }
 
 async function loadDescription(videoId){
+  if(STORE.kidsMode) return;
   const gen = ++descRequestGen;
   const now = Date.now();
   for(const [k, v] of descCache) if(now - v.at > DESC_MEMORY_TTL_MS) descCache.delete(k);
@@ -6545,8 +6515,8 @@ async function loadDescription(videoId){
   } finally { clearTimeout(timer); }
 }
 
-/* Text is escaped first; only http(s) URLs become links (new tab, noopener). In Kids Mode
-   links stay plain text so children can't leave the app from a description. */
+/* Text is escaped first; http(s) URLs become links (new tab, noopener). Links are never altered
+   or removed (Developer Policy III.I.4); in Kids Mode the Description button is hidden instead. */
 const descEsc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 function descriptionToHtml(text){
   const urlRe = /\bhttps?:\/\/[^\s<>"']+/gi;
@@ -6558,7 +6528,7 @@ function descriptionToHtml(text){
     out += descEsc(text.slice(last, m.index));
     let safe = null;
     try{ const u = new URL(url); if(u.protocol === 'http:' || u.protocol === 'https:') safe = u.href; } catch(e){}
-    out += (safe && !STORE.kidsMode)
+    out += safe
       ? `<a href="${descEsc(safe)}" target="_blank" rel="noopener noreferrer nofollow">${descEsc(url)}</a>`
       : descEsc(url);
     last = m.index + url.length;
@@ -6572,37 +6542,6 @@ function renderDescription(text){
   document.getElementById('desc-body').innerHTML = `<div class="desc-text">${descriptionToHtml(clean)}</div>`;
 }
 
-/* Swipe down on the header to close (or up to expand). */
-(function initDescriptionDrag(){
-  const grab = document.getElementById('desc-grab');
-  const sheet = document.getElementById('desc-sheet');
-  if(!grab || !sheet) return;
-  let startY = 0, dy = 0, active = false;
-  grab.addEventListener('pointerdown', e => {
-    if(e.target.closest('button') || !isDescriptionSheetOpen()) return;
-    active = true; startY = e.clientY; dy = 0;
-    sheet.classList.add('dragging');
-    try{ grab.setPointerCapture(e.pointerId); } catch(err){}
-  });
-  grab.addEventListener('pointermove', e => {
-    if(!active) return;
-    dy = e.clientY - startY;
-    sheet.style.transform = `translateY(${Math.max(0, dy)}px)`;
-  });
-  const end = () => {
-    if(!active) return;
-    active = false;
-    sheet.classList.remove('dragging');
-    sheet.style.transform = '';
-    if(dy > 90){
-      if(sheet.classList.contains('expanded')){ sheet.classList.remove('expanded'); setDescExpandUi(false); }
-      else closeDescriptionSheet();
-    } else if(dy < -60 && !sheet.classList.contains('expanded')){ sheet.classList.add('expanded'); setDescExpandUi(true); }
-  };
-  grab.addEventListener('pointerup', end);
-  grab.addEventListener('pointercancel', end);
-})();
-
 /* ── Contact screen ──────────────────────────────────────────────────────────
    Same Web3Forms delivery as the old standalone contact page. Back returns to wherever Contact
    was opened from (More, or the setup screen footer). */
@@ -6611,6 +6550,7 @@ let contactReturnTo = 'feed';
 let contactSending = false;
 
 function openContact(){
+  if(STORE.kidsMode) return;
   if(currentScreen !== 'contact'){
     contactReturnTo = currentScreen === 'search' ? 'feed' : (currentScreen || 'feed');
   }
@@ -6693,7 +6633,7 @@ function updateContactCount(){
 history.pushState(null, '', location.href);
 window.addEventListener('popstate', () => {
   const overlay = document.getElementById('player-overlay');
-  if(isDescriptionSheetOpen()){ history.pushState(null, '', location.href); closeDescriptionSheet(); }
+  if(isDescriptionOpen()){ history.pushState(null, '', location.href); closeDescription(); }
   else if(overlay.classList.contains('open')){ closePlayer(); }
   else if(isRemoveConfirmOpen()){ history.pushState(null, '', location.href); closeRemoveConfirm(); }
   else if(isMoreSheetOpen()){ history.pushState(null, '', location.href); closeMoreSheet(); }
