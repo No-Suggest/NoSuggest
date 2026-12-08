@@ -4,11 +4,11 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>Contact NoSuggest — Get Support & Feedback</title>
-<meta name="description" content="Have a question, found a bug, or just want to say hello? Contact the NoSuggest today for support, feedback, or general inquiries. We're here to help!"/>
+<meta name="description" content="Questions, bug reports or feedback about NoSuggest? Email hello@nosuggest.com — no forms, no tracking, just a reply from the person who builds it."/>
 <link rel="canonical" href="https://www.nosuggest.com/contact"/>
 <!-- Open Graph -->
 <meta property="og:title" content="Contact NoSuggest — Get Support & Feedback"/>
-<meta property="og:description" content="Have a question, found a bug, or just want to say hello? Contact the NoSuggest today for support, feedback, or general inquiries. We're here to help!"/>
+<meta property="og:description" content="Questions, bug reports or feedback about NoSuggest? Email hello@nosuggest.com — no forms, no tracking, just a reply from the person who builds it."/>
 <meta property="og:url" content="https://www.nosuggest.com/contact"/>
 <meta property="og:type" content="website"/>
 <meta property="og:site_name" content="NoSuggest"/>
@@ -16,7 +16,7 @@
 <!-- Twitter Card -->
 <meta name="twitter:card" content="summary_large_image"/>
 <meta name="twitter:title" content="Contact NoSuggest — Get Support & Feedback"/>
-<meta name="twitter:description" content="Have a question, found a bug, or just want to say hello? Contact the NoSuggest today for support, feedback, or general inquiries. We're here to help!"/>
+<meta name="twitter:description" content="Questions, bug reports or feedback about NoSuggest? Email hello@nosuggest.com — no forms, no tracking, just a reply from the person who builds it."/>
 <link rel="icon" href="/favicon.ico" sizes="any"/>
 <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32"/>
 <link rel="icon" href="/favicon-16.png" type="image/png" sizes="16x16"/>
@@ -58,60 +58,24 @@ nav{position:sticky;top:0;z-index:100;background:rgba(10,10,10,0.92);backdrop-fi
 .subtitle{font-size:15px;color:var(--muted);margin-bottom:2.5rem;padding-bottom:2rem;border-bottom:1px solid var(--border);line-height:1.7;}
 /* ── CONTENT ── */
 .content-wrap{max-width:760px;margin:0 auto;padding:0 1.5rem 4rem;}
-/* ── FORM CARD ── */
-.form-card{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:2rem;}
-.form-row{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;}
-@media(max-width:560px){.form-row{grid-template-columns:1fr;}}
-.field{display:flex;flex-direction:column;gap:0.4rem;margin-bottom:1.25rem;}
-.field:last-child{margin-bottom:0;}
-label{font-size:12px;font-weight:600;letter-spacing:0.05em;text-transform:uppercase;color:var(--muted);}
-input,textarea{
-  background:var(--bg3);
-  border:1px solid var(--border);
-  border-radius:8px;
-  padding:0.75rem 1rem;
-  font-size:15px;
-  font-family:'Outfit',sans-serif;
-  color:var(--text);
-  width:100%;
-  transition:border-color 0.15s ease,box-shadow 0.15s ease;
-  outline:none;
-  -webkit-appearance:none;
-}
-input:focus,textarea:focus{
-  border-color:var(--accent);
-  box-shadow:0 0 0 3px rgba(232,255,90,0.08);
-}
-input::placeholder,textarea::placeholder{color:var(--faint);}
-textarea{resize:vertical;min-height:140px;line-height:1.6;}
-.submit-btn{
-  margin-top:1.5rem;
-  width:100%;
-  background:var(--accent);
-  color:#0a0a0a;
-  border:none;
-  border-radius:8px;
-  padding:0.9rem 1.5rem;
-  font-size:15px;
-  font-weight:700;
-  font-family:'Outfit',sans-serif;
-  cursor:pointer;
-  transition:opacity 0.15s ease,transform 0.1s ease;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  gap:8px;
-}
-.submit-btn:hover{opacity:0.88;}
-.submit-btn:active{transform:scale(0.99);}
-.submit-btn:disabled{opacity:0.5;cursor:not-allowed;}
-/* Spinner */
-.spinner{width:16px;height:16px;border:2px solid rgba(10,10,10,0.3);border-top-color:#0a0a0a;border-radius:50%;animation:spin 0.7s linear infinite;display:none;}
-@keyframes spin{to{transform:rotate(360deg);}}
-/* Status messages */
-.status{margin-top:1.25rem;padding:1rem 1.25rem;border-radius:8px;font-size:14px;line-height:1.6;display:none;}
-.status.success{background:rgba(74,222,128,0.08);border:1px solid rgba(74,222,128,0.25);color:var(--success);}
-.status.error{background:rgba(255,68,68,0.08);border:1px solid rgba(255,68,68,0.25);color:var(--danger);}
+/* ── EMAIL CARD ── */
+.form-card{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:2rem;text-align:center;}
+.mail-icon{width:52px;height:52px;margin:0 auto 1rem;border-radius:14px;background:rgba(232,255,90,0.08);display:flex;align-items:center;justify-content:center;}
+.mail-icon svg{width:26px;height:26px;stroke:var(--accent);}
+.card-lead{font-size:14px;color:var(--muted);margin-bottom:1.1rem;}
+.email-row{display:flex;gap:10px;justify-content:center;align-items:stretch;flex-wrap:wrap;}
+.email-addr{font-family:'DM Mono',monospace;font-size:17px;font-weight:500;color:var(--accent);background:var(--bg3);border:1px solid var(--border2);border-radius:8px;padding:0.75rem 1.1rem;user-select:all;-webkit-user-select:all;overflow-wrap:anywhere;}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0.75rem 1.25rem;border-radius:8px;font-size:15px;font-weight:700;font-family:'Outfit',sans-serif;cursor:pointer;text-decoration:none;transition:opacity 0.15s;}
+.btn svg{width:16px;height:16px;}
+.btn-copy{background:var(--accent);color:#0a0a0a;border:none;}
+.btn-mail{background:transparent;color:var(--text);border:1px solid var(--border2);}
+.btn:hover{opacity:0.88;text-decoration:none;}
+.btn:focus-visible{outline:2px solid var(--accent);outline-offset:3px;}
+.actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:1rem;}
+.copy-status{min-height:1.4em;margin-top:0.75rem;font-size:13px;color:var(--success);}
+.note{margin-top:1.5rem;padding-top:1.25rem;border-top:1px solid var(--border);font-size:13px;color:var(--muted);line-height:1.7;text-align:left;}
+.note ul{padding-left:1.2rem;margin-top:0.4rem;}
+.note li{margin-bottom:0.3rem;}
 a{color:var(--accent);text-decoration:none;}
 a:hover{text-decoration:underline;}
 strong{color:var(--text);}
@@ -153,39 +117,28 @@ footer{border-top:1px solid var(--border);padding:3rem 1.5rem 2rem;}
   <div class="section-label">Get in Touch</div>
   <h1>Contact</h1>
   <p class="subtitle">
-    Have a question, found a bug, or just want to say hello? Send a message and we'll get back to you.
+    Have a question, found a bug, or just want to say hello? Email us and we will get back to you soon.
   </p>
 </div>
 <!-- CONTENT -->
 <div class="content-wrap">
   <div class="form-card">
-    <div class="form-row">
-      <div class="field">
-        <label for="name">Name</label>
-        <input type="text" id="name" name="name" placeholder="Your name" required autocomplete="name"/>
+      <div class="mail-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></div>
+      <p class="card-lead">The best way to reach us is by email:</p>
+      <div class="email-row">
+        <span class="email-addr" id="email-addr">hello@nosuggest.com</span>
+        <button type="button" class="btn btn-copy" id="copy-btn" aria-label="Copy email address">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span id="copy-label">Copy</span>
+        </button>
       </div>
-      <div class="field">
-        <label for="email">Email</label>
-        <input type="email" id="email" name="email" placeholder="you@example.com" required autocomplete="email"/>
+      <div class="actions">
+        <a class="btn btn-mail" href="mailto:hello@nosuggest.com?subject=NoSuggest%20feedback">Open email app</a>
       </div>
-    </div>
-    <div class="field">
-      <label for="message">Message</label>
-      <textarea id="message" name="message" placeholder="What's on your mind?" required></textarea>
-    </div>
-    <button class="submit-btn" id="submit-btn" onclick="submitForm()">
-      <span id="btn-label">Send Message</span>
-      <div class="spinner" id="spinner"></div>
-    </button>
-    <div class="status success" id="status-success">
-      ✓ &nbsp;Message sent! We'll get back to you as soon as possible.
-    </div>
-    <div class="status error" id="status-error">
-      Something went wrong. Please try again or reach out via GitHub Issues.
+      <div class="copy-status" id="copy-status" role="status" aria-live="polite"></div>
     </div>
   </div>
-</div>
-<hr class="divider"/>
+  <hr class="divider"/>
 <!-- FOOTER -->
 <footer>
   <div class="footer-grid">
@@ -204,11 +157,11 @@ footer{border-top:1px solid var(--border);padding:3rem 1.5rem 2rem;}
       <a href="https://www.nosuggest.com/terms">Terms</a>
     </div>
     <div class="footer-col">
-      <div class="footer-col-title">Connect</div>
-      <a href="https://www.nosuggest.com/contact" style="color:var(--text)">Get in touch</a>
-      <a href="https://github.com/No-Suggest/NoSuggest" target="_blank" rel="noopener">GitHub</a>
-      <a href="https://www.nosuggest.com/featured">Featured</a>
-      <a href="https://www.nosuggest.com/creators">Creators</a>
+      <div class="footer-col-title">Transparency</div>
+        <a href="https://github.com/No-Suggest/NoSuggest" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://www.nosuggest.com/featured">Featured</a>
+        <a href="https://www.nosuggest.com/creators">Creators</a>
+        <a href="https://www.nosuggest.com/NoSuggest_DPIA.pdf" target="_blank" rel="noopener">Data Protection</a>
     </div>
   </div>
   <div class="footer-bottom">
@@ -216,70 +169,29 @@ footer{border-top:1px solid var(--border);padding:3rem 1.5rem 2rem;}
   </div>
 </footer>
 <script>
-async function submitForm(){
-  const name    = document.getElementById('name').value.trim();
-  const email   = document.getElementById('email').value.trim();
-  const message = document.getElementById('message').value.trim();
-  const successEl = document.getElementById('status-success');
-  const errorEl   = document.getElementById('status-error');
-  const btn       = document.getElementById('submit-btn');
-  const spinner   = document.getElementById('spinner');
-  const btnLabel  = document.getElementById('btn-label');
-  // Reset status
-  successEl.style.display = 'none';
-  errorEl.style.display   = 'none';
-  // Basic validation
-  if(!name || !email || !message){
-    errorEl.textContent = 'Please fill in your name, email, and message.';
-    errorEl.style.display = 'block';
-    return;
-  }
-  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
-    errorEl.textContent = 'Please enter a valid email address.';
-    errorEl.style.display = 'block';
-    return;
-  }
-  // Loading state
-  btn.disabled          = true;
-  spinner.style.display = 'block';
-  btnLabel.textContent  = 'Sending…';
-  try{
-    const res = await fetch('https://api.web3forms.com/submit', {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json', 'Accept': 'application/json'},
-      body: JSON.stringify({
-        access_key: 'b2da122b-7c42-4e44-8786-45dadfdc41d5',
-        name,
-        email,
-        message,
-        subject: 'NoSuggest Contact Form',
-      }),
-    });
-    const data = await res.json();
-    if(data.success){
-      successEl.style.display = 'block';
-      // Clear form
-      document.getElementById('name').value    = '';
-      document.getElementById('email').value   = '';
-      document.getElementById('message').value = '';
-    } else {
-      errorEl.textContent = 'Something went wrong. Please try again.';
-      errorEl.style.display = 'block';
+  (function(){
+    var EMAIL = 'hello@nosuggest.com';
+    var btn = document.getElementById('copy-btn'), label = document.getElementById('copy-label'),
+        status = document.getElementById('copy-status'), timer = null;
+    function fallbackCopy(){
+      var r = document.createRange(), sel = window.getSelection();
+      r.selectNodeContents(document.getElementById('email-addr'));
+      sel.removeAllRanges(); sel.addRange(r);
+      var ok = false; try{ ok = document.execCommand('copy'); }catch(e){}
+      return ok;
     }
-  } catch(err){
-    errorEl.textContent = 'Could not send message. Check your connection and try again.';
-    errorEl.style.display = 'block';
-  }
-  btn.disabled          = false;
-  spinner.style.display = 'none';
-  btnLabel.textContent  = 'Send Message';
-}
-// Allow Enter in inputs to submit (but not textarea — users need newlines there)
-document.querySelectorAll('input').forEach(input => {
-  input.addEventListener('keydown', e => {
-    if(e.key === 'Enter') submitForm();
-  });
-});
-</script>
+    function done(ok){
+      label.textContent = ok ? 'Copied ✓' : 'Copy';
+      status.textContent = ok ? 'Email address copied.' : 'Select the address above and copy it.';
+      clearTimeout(timer);
+      timer = setTimeout(function(){ label.textContent = 'Copy'; status.textContent = ''; }, 2500);
+    }
+    btn.addEventListener('click', function(){
+      if(navigator.clipboard && window.isSecureContext){
+        navigator.clipboard.writeText(EMAIL).then(function(){ done(true); }, function(){ done(fallbackCopy()); });
+      } else { done(fallbackCopy()); }
+    });
+  })();
+  </script>
 </body>
 </html>
