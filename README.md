@@ -74,7 +74,7 @@ The backend worker that handles API requests is kept private to protect service 
 
 You may not redistribute, rebrand, or redeploy this application commercially or publicly without explicit permission.
 
-&copy; 2026 NoSuggest — [nosuggest.com/contact](https://nosuggest.com/contact)
+&copy; 2026 NoSuggest — Email hello@nosuggest.com
 
 ---
 
