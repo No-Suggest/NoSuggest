@@ -96,7 +96,7 @@
     }
   ],
   "share_target": {
-    "action": "/",
+    "action": "https://www.nosuggest.com/",
     "method": "GET",
     "params": {
       "title": "title",
