@@ -2448,7 +2448,7 @@ let feedAbortController = null;
    call it. */
 let releaseFeedLoadOverlays = null;
 
-const CACHE_TTL = 30 * 60 * 1000;   /* 30 min: older channel lists are shown, then refetched in the background */
+const CACHE_TTL = 60 * 60 * 1000;   /* 60 min: older channel lists are shown, then refetched in the background */
 
 /* Reads a channel's cached list. The wrapper timestamp must be a real past time inside maxAge,
    and every video is checked against its own original metadata age (falling back to the
@@ -6664,7 +6664,7 @@ function restoreFeedScroll(top){
     requestAnimationFrame(step);
   })();
 }
-const FEED_RESUME_REFRESH_MS = 30 * 60 * 1000;
+const FEED_RESUME_REFRESH_MS = 60 * 60 * 1000;
 setInterval(() => { expireStaleApiMetadata(); purgeExpiredResume(); }, 60 * 60 * 1000);
 document.addEventListener('visibilitychange', () => {
   const overlay = document.getElementById('player-overlay');
