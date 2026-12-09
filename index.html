@@ -534,6 +534,32 @@ body.show-install-strip .screen-body{padding-bottom:calc(116px + var(--safe-bot)
 .see-more-btn:hover{background:rgba(var(--accent-rgb),0.16);border-color:var(--accent);}
 .see-more-btn:active{transform:scale(0.96);}
 .see-more-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+/* Feed channel management: X (remove) in a circle beside "See more", and an Add Channel bar. */
+.feed-remove-btn{flex-shrink:0;position:relative;width:30px;height:30px;margin-left:14px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;border:1.5px solid var(--border2);background:var(--bg2);color:var(--muted);cursor:pointer;transition:background-color .15s,border-color .15s,color .15s,transform .1s;}
+.feed-remove-btn::after{content:'';position:absolute;inset:-8.5px;}   /* 44px tap area (measured from inside the 1.5px border) */
+.feed-remove-btn svg{width:14px;height:14px;}
+.feed-remove-btn:hover{border-color:rgba(var(--danger-rgb),0.55);color:var(--danger);background:rgba(var(--danger-rgb),0.08);}
+.feed-remove-btn:active{transform:scale(0.94);}
+.feed-remove-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+body.kids-on .feed-remove-btn,body.kids-on #feed-add-bar{display:none !important;}
+#feed-add-bar{padding:0.9rem 1.25rem 0.2rem;}
+#feed-add-bar.at-limit .lib-channels-bar-text{color:var(--warn);}
+/* A channel whose videos could not load: compact row, so it can still be removed. */
+.channel-section.is-failed{padding-bottom:0.35rem;}
+.channel-section.is-failed .channel-label{margin-bottom:0.4rem;}
+.ch-name-wrap{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;}
+.ch-name-wrap .ch-name{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ch-fail-text{font-size:11.5px;color:var(--muted);line-height:1.35;}
+.feed-fail-notice{margin:0.75rem 1.25rem 0;padding:1rem 1.1rem;background:var(--bg2);border:1px solid var(--border2);border-radius:var(--radius-sm);text-align:center;display:flex;flex-direction:column;align-items:center;gap:0.5rem;}
+.feed-fail-notice h3{font-family:'Fraunces',serif;font-size:1.1rem;font-weight:500;color:var(--text);}
+.feed-fail-notice p{font-size:13px;color:var(--muted);line-height:1.55;}
+.feed-fail-notice .btn{width:auto;margin-top:0.25rem;padding:0.6rem 1.4rem;}
+/* Very small screens: "See more" becomes an arrow in a circle. */
+@media(max-width:359px){
+  .see-more-btn{width:30px;height:30px;min-height:30px;padding:0;gap:0;justify-content:center;}
+  .see-more-btn .see-more-label{display:none;}
+  .feed-remove-btn{margin-left:12px;}
+}
 /* Channel "all videos" page */
 .chv-header{padding:calc(var(--safe-top) + 1rem) 1.25rem 1rem;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;background:var(--bg);position:sticky;top:0;z-index:10;}
 .chv-header .ch-avatar{width:34px;height:34px;}
@@ -842,7 +868,7 @@ body.show-install-strip .screen-body{padding-bottom:calc(116px + var(--safe-bot)
 .library-seg-btn[aria-selected="true"] .library-seg-count{background:rgba(0,0,0,0.18);}
 .library-title-side{display:flex;flex-direction:column;align-items:flex-end;gap:6px;min-width:0;}
 .lib-short{display:none;}
-@media(max-width:560px){.lib-long{display:none;}.lib-short{display:inline;}}
+@media(max-width:359px){.lib-long{display:none;}.lib-short{display:inline;}}
 @media(max-width:380px){.library-seg-btn{font-size:12.5px;padding:4px 5px;gap:4px;}.library-seg-count{min-width:18px;padding:0 4px;font-size:10.5px;}}
 @media(max-width:330px){.library-seg{gap:2px;padding:3px;}.library-seg-btn{font-size:12px;padding:4px 3px;gap:3px;}}
 /* Fold cover screens: let the count drop under the label rather than overflow. */
@@ -998,7 +1024,7 @@ body.kids-on #player-desc-btn{display:none !important;}
 .pack-channel-list{display:flex;flex-direction:column;gap:6px;max-height:180px;overflow-y:auto;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--radius-sm);padding:0.6rem 0.75rem;}
 .pack-channel-item{font-size:13px;color:var(--text);font-family:'Outfit',sans-serif;display:flex;align-items:center;gap:6px;}
 .pack-channel-item::before{content:'✓';color:var(--accent);font-weight:700;flex-shrink:0;}
-/* Remove-channel confirmation (Library > My Channels > X). Cancel comes first in the DOM so focus starts on the safe choice. */
+/* Remove-channel confirmation (Feed > channel row > X). Cancel comes first in the DOM so focus starts on the safe choice. */
 #remove-ch-backdrop{position:fixed;inset:0;background:var(--scrim);z-index:500;display:none;align-items:center;justify-content:center;padding:1.5rem;}
 #remove-ch-backdrop.show{display:flex;}
 #remove-ch-modal{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--radius);padding:1.5rem 1.4rem 1.3rem;width:100%;max-width:340px;display:flex;flex-direction:column;gap:0.9rem;}
@@ -1632,16 +1658,12 @@ body.kids-on #player-desc-btn{display:none !important;}
         <div class="library-title-side"><span class="kids-timer" role="timer" aria-label="Kids Mode time left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg><span class="kids-timer-text">--:--</span></span><span class="yt-source">Metadata from YouTube</span></div>
       </div>
       <div class="library-seg" role="tablist" aria-label="Library sections">
-        <button type="button" class="library-seg-btn" role="tab" id="lib-tab-channels" aria-controls="lib-pane-channels" aria-selected="true" onclick="setLibraryTab('channels')"><span class="library-seg-label">My Channels</span><span class="library-seg-count" id="ch-count">0/25</span></button>
-        <button type="button" class="library-seg-btn" role="tab" id="lib-tab-saved" aria-controls="lib-pane-saved" aria-selected="false" tabindex="-1" onclick="setLibraryTab('saved')"><span class="library-seg-label">Videos</span><span class="library-seg-count" id="saved-count">0</span></button>
+        <button type="button" class="library-seg-btn" role="tab" id="lib-tab-saved" aria-controls="lib-pane-saved" aria-selected="true" onclick="setLibraryTab('saved')"><span class="library-seg-label">Videos</span><span class="library-seg-count" id="saved-count">0</span></button>
         <button type="button" class="library-seg-btn" role="tab" id="lib-tab-continue" aria-controls="lib-pane-continue" aria-selected="false" tabindex="-1" onclick="setLibraryTab('continue')"><span class="library-seg-label"><span class="lib-long">Continue Watching</span><span class="lib-short">Continue</span></span><span class="library-seg-count" id="cw-count">0</span></button>
       </div>
     </div>
     <div class="screen-body" id="saved-body">
-      <div id="lib-pane-channels" role="tabpanel" aria-labelledby="lib-tab-channels">
-        <div id="channels-body"></div>
-      </div>
-      <div id="lib-pane-saved" role="tabpanel" aria-labelledby="lib-tab-saved" hidden>
+      <div id="lib-pane-saved" role="tabpanel" aria-labelledby="lib-tab-saved">
         <div class="lib-channels-bar" id="lib-videos-bar">
           <span class="lib-channels-bar-text" id="lib-videos-bar-text">0 saved</span>
           <button type="button" class="header-label-btn" id="lib-search-videos-btn" onclick="openVideoSearch()" aria-label="Search videos: open video search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" style="width:16px;height:16px;" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Search Videos</button>
@@ -2086,6 +2108,17 @@ function clearApiSession(failedToken){
   }catch(e){try{localStorage.removeItem(API_SESSION_STORAGE_KEY);}catch(ignore){}}
 }
 restoreApiSession();
+/* Fix 2: start verification early, only when the user is about to need it:
+   - they tap or type in the channel/video search box
+   - the app returns from the background
+   Never on page navigation or when the player closes. Does nothing if a live
+   5-minute session exists or a verification is already running. */
+function prewarmApiSession(){
+  if(!STORE.hasLaunched || !STORE.policyAccepted || STORE.kidsMode) return;
+  if(document.hidden || hasLiveApiSession() || apiSessionPending) return;
+  allowVerificationRetry();
+  ensureApiSession().catch(() => {});
+}
 function verificationStatus(show){ /* Screen-local loader is the single passive status UI. */ }
 function closeVerification(){
   document.getElementById('api-verify-backdrop').classList.remove('interactive');
@@ -2406,6 +2439,7 @@ let currentScreen  = '';
 let feedGeneration = 0;
 
 let feedEverInitialized = false;
+let feedRefreshOnShow = false;   /* Fix 3: set after a long absence while away from Feed */
 let feedAbortController = null;
 /* Releases the overlay entries owned by the current full feed load (its "Securing request…"
    loader and any silent-refresh verification loader). Called when a newer full load
@@ -2414,7 +2448,7 @@ let feedAbortController = null;
    call it. */
 let releaseFeedLoadOverlays = null;
 
-const CACHE_TTL = 3 * 60 * 60 * 1000;
+const CACHE_TTL = 30 * 60 * 1000;   /* 30 min: older channel lists are shown, then refetched in the background */
 
 /* Reads a channel's cached list. The wrapper timestamp must be a real past time inside maxAge,
    and every video is checked against its own original metadata age (falling back to the
@@ -2873,14 +2907,13 @@ function validateVideoUrl(input){
   return { ok:true };
 }
 
-/* Search lives inside Library (there is no Search tab):
-     Library → My Channels → "+ Add Channel"  → channel search
-     Library → Videos      → "+ Search Videos" → video search
-   The empty Feed's "Add YouTube Channels" button also opens channel search.
+/* There is no Search tab:
+     Feed    → "+ Add Channel" (or the empty Feed's button) → channel search
+     Library → Videos → "+ Search Videos"                    → video search
    The back arrow (and Android back) returns to where the button was. */
 function openAddChannelOnboarding(){
   if(STORE.kidsMode){ toast('Adding channels is turned off in Kids Mode.'); return; }
-  openSearchMode('channels', { returnTo: currentScreen === 'feed' ? 'feed' : 'saved' });
+  openSearchMode('channels', { returnTo: 'feed' });
 }
 function openVideoSearch(){
   if(STORE.kidsMode) return;
@@ -2888,8 +2921,8 @@ function openVideoSearch(){
 }
 
 function navigateMain(name){
-  /* The Library tab always opens on My Channels. */
-  if(name === 'saved') libraryTab = 'channels';
+  /* The Library tab always opens on Videos, where Search Videos is. */
+  if(name === 'saved') libraryTab = 'saved';
   showScreen(name);
 }
 
@@ -2933,7 +2966,7 @@ function showScreen(name, opts){
 
   /* The app always opens on Feed, so the last-open tab is no longer stored. Old keys are cleared. */
   try{ localStorage.removeItem('ns_add_return_tab'); localStorage.removeItem('ns_active_tab'); }catch(e){}
-  if(name === 'channels'){ libraryTab = 'channels'; name = 'saved'; }
+  if(name === 'channels') name = 'feed';   /* channel management now lives in the Feed */
   closeMoreSheet(true);
 
   const activeScreenEl = document.getElementById('screen-' + name);
@@ -2946,15 +2979,16 @@ function showScreen(name, opts){
 
   const navMap = {feed:'nav-feed', saved:'nav-saved', settings:'nav-more', help:'nav-more'};
   if(navMap[name]) document.getElementById(navMap[name]).classList.add('active');
-  else if(name === 'channel-videos') document.getElementById(channelVideosFrom === 'library' ? 'nav-saved' : 'nav-feed').classList.add('active');
+  else if(name === 'channel-videos') document.getElementById('nav-feed').classList.add('active');
   else if(name === 'search') document.getElementById(searchReturnTo === 'feed' ? 'nav-feed' : 'nav-saved').classList.add('active');
 
   if(name === 'feed'){
     // Only kick off a real load the first time Feed is shown this session,
     // or when explicitly asked to (opts truthy). Later tab switches just
     // re-reveal the existing DOM — in-progress loads continue uninterrupted.
-    if(opts || !feedEverInitialized){
+    if(opts || !feedEverInitialized || feedRefreshOnShow){
       feedEverInitialized = true;
+      feedRefreshOnShow = false;
       initFeed(opts);
     }
   }
@@ -3809,20 +3843,34 @@ async function fetchVideosCVWithRetry(channelId, handle, externalSignal) {
   throw lastError;
 }
 
-function appendChannelToFeed(ch, videos, body){
+/* failReason set → compact row ("Couldn't load videos") that still has the X, so a channel
+   that never loads (deleted, quota, offline) can be removed from the Feed. */
+function appendChannelToFeed(ch, videos, body, failReason){
   if(!STORE.channels.some(c => c.id === ch.id)) return;
+  if(document.getElementById('feed-ch-' + ch.id)) return;   // already shown
+  const failed = failReason !== undefined;
   const hasSections = body.querySelectorAll('.channel-section').length > 0;
   if(hasSections){
     const div = document.createElement('div');
     div.className = 'section-divider';
     body.appendChild(div);
   }
-  const html = `<div class="channel-section" id="feed-ch-${ch.id}" data-channel-id="${esc(ch.id)}">
+  const html = failed
+    ? `<div class="channel-section is-failed" id="feed-ch-${ch.id}" data-channel-id="${esc(ch.id)}">
+    <button type="button" class="skip-channel-link" onclick="skipChannelSection('${esc(ch.id)}')">Skip ${escHtml(ch.name)}, go to next channel</button>
+    <div class="channel-label" tabindex="-1">
+      <div class="ch-avatar">${channelAvatarMarkup(ch)}</div>
+      <span class="ch-name-wrap"><span class="ch-name">${escHtml(ch.name)}</span><span class="ch-fail-text">${esc(failReason)}</span></span>
+      ${feedRemoveBtnHtml(ch)}
+    </div>
+  </div>`
+    : `<div class="channel-section" id="feed-ch-${ch.id}" data-channel-id="${esc(ch.id)}">
     <button type="button" class="skip-channel-link" onclick="skipChannelSection('${esc(ch.id)}')">Skip ${escHtml(ch.name)}'s videos, go to next channel</button>
     <div class="channel-label" tabindex="-1">
       <div class="ch-avatar">${channelAvatarMarkup(ch)}</div>
       <span class="ch-name">${escHtml(ch.name)}</span>
-      <button type="button" class="see-more-btn" hidden onclick="openChannelVideos('${esc(ch.id)}')" aria-label="See more videos from ${escHtml(ch.name || 'this channel')}">See more<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      <button type="button" class="see-more-btn" hidden onclick="openChannelVideos('${esc(ch.id)}')" aria-label="See more videos from ${escHtml(ch.name || 'this channel')}"><span class="see-more-label">See more</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      ${feedRemoveBtnHtml(ch)}
     </div>
     <div class="videos-scroll" id="videos-${ch.id}"></div>
   </div>`;
@@ -3831,6 +3879,7 @@ function appendChannelToFeed(ch, videos, body){
   const block = wrapper.firstElementChild;
   block.style.animation = 'fadeUp 0.35s ease both';
   body.appendChild(block);
+  if(failed) return;
   renderVideos(ch, videos, !hasSections);
   
   const el = document.getElementById('videos-' + ch.id);
@@ -3849,8 +3898,14 @@ async function loadChannelVideos(ch, gen, body){
   } catch(e){
     
     console.warn(`[NoSuggest] ${ch.id} not shown after all retries:`, e.message);
-    if(isListQuotaError(e) && feedGeneration === gen) toast(LIST_QUOTA_FEED_MESSAGE, 7000);
+    if(feedGeneration !== gen) return;
+    requestAnimationFrame(() => { appendChannelToFeed(ch, null, body, feedFailReason(e)); });
+    if(isListQuotaError(e)) toast(LIST_QUOTA_FEED_MESSAGE, 7000);
   }
+}
+
+function feedFailReason(e){
+  return isListQuotaError(e) ? "Couldn't load videos: YouTube daily limit reached." : "Couldn't load videos. Tap Reload to try again.";
 }
 
 function ensureFeedEmptyEl(){
@@ -3888,6 +3943,8 @@ async function initFeed(newChannelId){
     return;
   }
   empty.style.display = 'none';
+  if(empty.parentNode === body) empty.remove();
+  ensureFeedAddBar(body);
 
   
   
@@ -3913,6 +3970,7 @@ const myGen = ++feedGeneration;
   const myAbortSignal  = myAbortController.signal;
 
   body.innerHTML = '';
+  ensureFeedAddBar(body);
 
   
   let completed = 0;
@@ -3951,7 +4009,7 @@ const feedOverlay = feedOverlayHidden ? 0 : showLoadingOverlay('Securing request
   // A channel that is still pending after STRAGGLER_MS no longer holds the rest
   // back; it is appended when it arrives.
   const STRAGGLER_MS = 1500;
-  const ready = new Map(), failed = new Set();
+  const ready = new Map(), failed = new Map();   // index → reason text
   let quotaFailures = 0;
   let nextIdx = 0, straggleTimer = null;
   function afterDrain(){
@@ -3962,8 +4020,8 @@ const feedOverlay = feedOverlayHidden ? 0 : showLoadingOverlay('Securing request
   function drain(force){
     for(;;){
       if(ready.has(nextIdx)){ appendChannelToFeed(channels[nextIdx], ready.get(nextIdx), body); ready.delete(nextIdx); nextIdx++; }
-      else if(failed.has(nextIdx)){ nextIdx++; }
-      else if(force && ready.size){ nextIdx = Math.min(...ready.keys()); }
+      else if(failed.has(nextIdx)){ appendChannelToFeed(channels[nextIdx], null, body, failed.get(nextIdx)); failed.delete(nextIdx); nextIdx++; }
+      else if(force && (ready.size || failed.size)){ nextIdx = Math.min(...ready.keys(), ...failed.keys()); }
       else break;
     }
   }
@@ -3972,7 +4030,7 @@ const feedOverlay = feedOverlayHidden ? 0 : showLoadingOverlay('Securing request
       if(feedGeneration !== myGen) return;
       drain(false);
       clearTimeout(straggleTimer); straggleTimer = null;
-      if(ready.size) straggleTimer = setTimeout(() => {
+      if(ready.size || failed.size) straggleTimer = setTimeout(() => {
         straggleTimer = null;
         if(feedGeneration !== myGen) return;
         drain(true); afterDrain();
@@ -4056,7 +4114,13 @@ if(!feedOverlayHidden){ feedOverlayHidden = true; hideLoadingOverlay(feedOverlay
         arrive(i, videos);
       } catch(e){
         console.warn(`[NoSuggest] ${ch.id} failed silently:`, e.message);
-        if(feedGeneration === myGen){ if(isListQuotaError(e)) quotaFailures++; failed.add(i); scheduleDrain(); }
+        if(feedGeneration === myGen){
+          if(isListQuotaError(e)) quotaFailures++;
+          const reason = feedFailReason(e);
+          if(i < nextIdx){
+            requestAnimationFrame(() => { if(feedGeneration !== myGen) return; appendChannelToFeed(channels[i], null, body, reason); afterDrain(); });
+          } else { failed.set(i, reason); scheduleDrain(); }
+        }
       } finally {
         if(feedGeneration !== myGen) return;
         completed++;
@@ -4067,20 +4131,23 @@ if(!feedOverlayHidden){ feedOverlayHidden = true; hideLoadingOverlay(feedOverlay
             
             const s = document.getElementById('feed-loading-sentinel');
             if(s) s.remove();
-            if(!body.querySelector('.channel-section')){
-              body.innerHTML = '';
-              const failEmpty = ensureFeedEmptyEl();
-              body.appendChild(failEmpty);
-              if(quotaFailures){
-                failEmpty.querySelector('h3').textContent = 'Daily YouTube limit reached';
-                failEmpty.querySelector('p').textContent  = 'Channel videos are temporarily unavailable because NoSuggest has reached its daily YouTube API quota. Please try again after the quota resets. You can still paste a YouTube video link in Library → Videos → Search Videos.';
-              } else {
-                failEmpty.querySelector('h3').textContent = 'Connection failure';
-                failEmpty.querySelector('p').textContent  = 'Could not load any channels. Check your connection and refresh.';
-              }
-              const failBtn = failEmpty.querySelector('.btn');
-              if(failBtn){ failBtn.textContent = '↺ Refresh'; failBtn.removeAttribute('onclick'); failBtn.onclick = () => { clearVideoCache(); location.reload(); }; }
-              failEmpty.style.display = 'flex';
+            if(!body.querySelector('.channel-section:not(.is-failed)')){
+              /* Nothing loaded. The failed rows stay below, so channels can still be removed. */
+              const old = document.getElementById('feed-fail-notice');
+              if(old) old.remove();
+              const notice = document.createElement('div');
+              notice.className = 'feed-fail-notice';
+              notice.id = 'feed-fail-notice';
+              notice.setAttribute('role', 'alert');
+              notice.innerHTML = quotaFailures
+                ? `<h3>Daily YouTube limit reached</h3><p>Channel videos are temporarily unavailable because NoSuggest has reached its daily YouTube API quota. Please try again after the quota resets. You can still paste a YouTube video link in Library → Videos → Search Videos.</p>`
+                : `<h3>Connection failure</h3><p>Could not load any channels. Check your connection and refresh.</p>`;
+              const btn = document.createElement('button');
+              btn.type = 'button'; btn.className = 'btn'; btn.textContent = '↺ Refresh';
+              btn.onclick = () => { clearVideoCache(); location.reload(); };
+              notice.appendChild(btn);
+              const bar = document.getElementById('feed-add-bar');
+              body.insertBefore(notice, bar ? bar.nextSibling : body.firstChild);
             } else if(quotaFailures){
               // Partial feed: say why some channels are missing instead of failing silently.
               toast(LIST_QUOTA_FEED_MESSAGE, 7000);
@@ -4144,20 +4211,16 @@ function videoCardHtml(v, ch, highPriority){
 /* ── Channel "all videos" page ─────────────────────────────────────────────
    Uses the list already fetched for the feed (no extra API call). */
 let channelVideosId = '';
-let channelVideosFrom = 'feed';     // 'feed' | 'library' — where Back returns to
 let channelVideosLoadGen = 0;
-/* Opened from the Feed's "See more" or from Library → My Channels → "See videos".
+/* Opened from the Feed's "See more".
    Uses the list the Feed already loaded, then this device's cached list. Only if neither
    exists (e.g. Library opened before the Feed finished) is the channel's list fetched once:
    the same request the Feed itself makes for that channel. */
-function openChannelVideos(chId, from){
+function openChannelVideos(chId){
   if(STORE.kidsMode) return;
   const ch = STORE.channels.find(c => c.id === chId);
   if(!ch) return;
   channelVideosId = chId;
-  channelVideosFrom = from === 'library' ? 'library' : 'feed';
-  const back = document.querySelector('#screen-channel-videos .back-btn');
-  if(back) back.setAttribute('aria-label', channelVideosFrom === 'library' ? 'Back to My Channels' : 'Back to Feed');
   showScreen('channel-videos');
   renderChannelVideosPage(true);
   if(!channelVideosList(ch.id)) loadChannelVideosForPage(ch);
@@ -4201,16 +4264,8 @@ function renderChannelVideosPage(resetScroll){
   if(resetScroll){ const body = document.getElementById('chv-body'); if(body) body.scrollTop = 0; }
 }
 function closeChannelVideos(){
-  const id = channelVideosId, from = channelVideosFrom;
+  const id = channelVideosId;
   channelVideosLoadGen++;
-  channelVideosFrom = 'feed';
-  if(from === 'library'){
-    libraryTab = 'channels';        // back to Library → My Channels, where the button was
-    showScreen('saved');
-    const btn = id && document.querySelector(`#channels-body [data-channel-id="${CSS.escape(id)}"] .cli-videos`);
-    if(btn) btn.focus({preventScroll:true});
-    return;
-  }
   showScreen('feed');
   /* Return keyboard focus to the channel row the user came from. */
   const btn = id && document.querySelector(`#feed-ch-${CSS.escape(id)} .see-more-btn`);
@@ -4681,6 +4736,9 @@ function closePlayer(){
     // Refresh Continue Watching so updated entries appear/disappear immediately
     if(isContinuePaneVisible()) initContinueWatching();
     updateLibraryCounts();
+    /* A long absence happened while the video was open: refresh the Feed now. */
+    if(feedRefreshOnShow && currentScreen === 'feed' && !document.hidden
+       && !overlay.classList.contains('open')) refreshFeedKeepingScroll();
   }, 220);
   
   a11yCloseModal();
@@ -4706,46 +4764,44 @@ document.addEventListener('webkitpresentationmodechanged', (e) => {
 
 const MAX_CHANNELS = CHANNEL_LIMIT;
 
-/* My Channels lives in Library. Kids Mode shows the list read-only (no remove buttons).
-   "+ Add Channel" opens channel search; this pane lists and removes. */
-function initChannels(){
-  const channels = STORE.channels;
-  const body     = document.getElementById('channels-body');
-  const atLimit  = channels.length >= MAX_CHANNELS;
-  const canEdit  = !STORE.kidsMode;
-  updateLibraryCounts();
+/* Channel management lives in the Feed: "+ Add Channel" bar at the top (with the count)
+   and an X on every channel row. Both are hidden in Kids Mode (CSS: body.kids-on). */
+function feedAddBarHtml(){
+  return `<div class="lib-channels-bar" id="feed-add-bar">
+      <span class="lib-channels-bar-text" id="feed-add-bar-text"></span>
+      <button type="button" class="header-label-btn" id="feed-add-channel-btn" onclick="openAddChannelOnboarding()" aria-label="Add a channel: open channel search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" style="width:16px;height:16px;" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add Channel</button>
+    </div>`;
+}
+/* Puts the bar at the top of the Feed body if it is not there yet. */
+function ensureFeedAddBar(body){
+  body = body || document.getElementById('feed-body');
   if(!body) return;
-  if(!channels.length){
-    body.innerHTML = `<div class="empty-feed no-channels" id="no-channels">
-        <div class="big-icon">📺</div>
-        <h3>No channels yet</h3>
-        <p>Add YouTube channels to start watching without distractions.</p>
-        ${canEdit ? `<button type="button" class="btn" id="lib-add-channel-btn" style="width:auto;padding:0.75rem 1.75rem" onclick="openAddChannelOnboarding()">Add YouTube Channels</button>` : ''}
-      </div>`;
-    return;
+  let bar = document.getElementById('feed-add-bar');
+  if(!bar){
+    const w = document.createElement('div');
+    w.innerHTML = feedAddBarHtml();
+    bar = w.firstElementChild;
   }
-  const addBar = canEdit ? `<div class="lib-channels-bar">
-      <span class="lib-channels-bar-text">${channels.length} of ${MAX_CHANNELS} channels</span>
-      <button type="button" class="header-label-btn" id="lib-add-channel-btn" onclick="openAddChannelOnboarding()" aria-label="Add a channel: open channel search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" style="width:16px;height:16px;" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add Channel</button>
-    </div>` : '';
-  body.innerHTML = addBar + channels.map((ch, i) => `
-    <div class="channel-list-item" data-channel-id="${esc(ch.id)}" style="animation-delay:${i*40}ms">
-      <div class="cli-avatar">${channelAvatarMarkup(ch)}</div>
-      <div class="cli-info">
-        <div class="cli-name">${escHtml(ch.name)}</div>
-        <div class="cli-handle">${esc(ch.subs || '')}</div>
-      </div>
-      ${canEdit ? `<button type="button" class="cli-videos" onclick="openChannelVideos('${esc(ch.id)}','library')" aria-label="See videos from ${escHtml(ch.name || 'this channel')}"><span class="cli-videos-long">See videos</span><span class="cli-videos-short">Videos</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
-      <button type="button" class="cli-remove" onclick="confirmRemoveChannel('${esc(ch.id)}')" aria-haspopup="dialog" title="Remove" aria-label="Remove ${escHtml(ch.name || 'channel')}">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
-      </button>` : ''}
-    </div>`).join('') +
-    (STORE.kidsMode
-      ? `<div class="library-channels-note">Channels can't be changed in Kids Mode.</div>`
-      : atLimit ? `<div class="library-channels-note">Channel limit reached (${MAX_CHANNELS}). Remove a channel to add another.</div>` : '');
+  if(body.firstElementChild !== bar) body.insertBefore(bar, body.firstChild);
+  updateFeedAddBar();
+}
+function updateFeedAddBar(){
+  const bar = document.getElementById('feed-add-bar'), text = document.getElementById('feed-add-bar-text');
+  if(!bar || !text) return;
+  const n = STORE.channels.length, atLimit = n >= MAX_CHANNELS;
+  text.textContent = atLimit ? `${n} of ${MAX_CHANNELS} channels · limit reached` : `${n} of ${MAX_CHANNELS} channels`;
+  bar.classList.toggle('at-limit', atLimit);
+}
+function feedRemoveBtnHtml(ch){
+  return `<button type="button" class="feed-remove-btn" onclick="confirmRemoveChannel('${esc(ch.id)}')" aria-haspopup="dialog" title="Remove channel" aria-label="Remove ${escHtml(ch.name || 'channel')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg></button>`;
+}
+/* Kept under its old name: every place that changes the channel list calls it. */
+function initChannels(){
+  updateFeedAddBar();
+  updateLibraryCounts();
 }
 
-/* The X in My Channels asks first: one mis-tap next to "See videos" should not delete a channel.
+/* The X on a Feed channel row asks first: one mis-tap next to "See more" should not delete a channel.
    Cancel is the first button, so keyboard and screen-reader focus starts on the safe choice.
    Esc, a tap outside the card and Android Back all cancel. */
 let _removeChId = '';
@@ -4773,8 +4829,8 @@ function confirmRemoveChannelYes(){
   if(!id) return;
   removeChannel(id);
   /* The tapped X no longer exists, so put focus somewhere sensible instead of dropping it on the page. */
-  const next = document.getElementById('lib-add-channel-btn');
-  if(next && currentScreen === 'saved') next.focus({preventScroll:true});
+  const next = document.getElementById('feed-add-channel-btn');
+  if(next && currentScreen === 'feed') next.focus({preventScroll:true});
 }
 
 /* Removes a channel in place: list, Feed row, cached videos and Search buttons. No page reload. */
@@ -4793,6 +4849,11 @@ function removeChannel(id){
     section.remove();
   }
   if(!STORE.channels.length && feedEverInitialized) initFeed();   // shows the empty Feed state
+  else{
+    const body = document.getElementById('feed-body');
+    const notice = document.getElementById('feed-fail-notice');
+    if(notice && body && !body.querySelector('.channel-section.is-failed')) notice.remove();
+  }
   initChannels();
   refreshResultButtons();
   toast(`Removed ${ch.name || 'channel'}`);
@@ -4880,7 +4941,7 @@ function isVideoSaved(id){ return STORE.savedVideos.some(v => v.id === id); }
 
 
 /* ── Search: separate Channels and Videos ──────────────────────────────────────────────
-   Opened from Library (My Channels / Videos). Nothing is sent while typing; a search runs on Enter / Search.
+   Opened from the Feed (channels) or Library → Videos (videos). Nothing is sent while typing; a search runs on Enter / Search.
    Channels and videos stay separate so channel-name results can come from the Worker's 25-day KV cache
    (a mixed search could only be edge-cached for 30 minutes).
      Channels mode
@@ -4980,18 +5041,23 @@ function openSearchMode(mode, opts){
   showScreen('search');
   if(o.focus !== false) setTimeout(() => { if(currentScreen === 'search' && searchMode === mode) document.getElementById('search-input').focus(); }, 120);
 }
-/* Back arrow / Android back: results are cleared. From Library it returns to the tab that
-   opened the search (My Channels for channels, Videos for videos). */
+/* Back arrow / Android back: results are cleared. Channel search returns to the Feed's
+   Add Channel button; video search returns to Library → Videos. */
 function searchGoBack(){
   const ret = searchReturnTo, mode = searchMode;
   cancelVideoSearch();
   document.getElementById('search-input').value = '';
   resetSearchView(true);
   searchMode = ''; searchReturnTo = '';
-  if(ret === 'feed'){ showScreen('feed'); return; }
-  libraryTab = mode === 'videos' ? 'saved' : 'channels';
+  if(ret === 'feed' || mode === 'channels'){
+    showScreen('feed');
+    const add = document.getElementById('feed-add-channel-btn');
+    if(add && mode === 'channels') add.focus({preventScroll:true});
+    return;
+  }
+  libraryTab = 'saved';
   showScreen('saved');
-  const btn = document.getElementById(mode === 'videos' ? 'lib-search-videos-btn' : 'lib-add-channel-btn');
+  const btn = document.getElementById('lib-search-videos-btn');
   if(btn) btn.focus({preventScroll:true});
 }
 
@@ -5001,7 +5067,9 @@ function initSearch(){
   refreshResultButtons();
 }
 
+document.getElementById('search-input').addEventListener('pointerdown', prewarmApiSession);
 document.getElementById('search-input').addEventListener('input', e => {
+  prewarmApiSession();
   /* Any edit makes an in-flight search stale, so its late result, error or quota
      notice can never appear against different text. */
   cancelVideoSearch();
@@ -5012,6 +5080,7 @@ document.getElementById('search-input').addEventListener('input', e => {
   if(/^insertFrom(Paste|Drop)/.test(e.inputType || '') && looksLikeYouTubeLink(q)) triggerSearch();
 });
 document.getElementById('search-input').addEventListener('search', () => {
+  prewarmApiSession();   /* the box's clear (x) button */
   if(!document.getElementById('search-input').value.trim()){ cancelVideoSearch(); resetSearchView(true); }
 });
 
@@ -5370,23 +5439,23 @@ async function followChannelFromResult(channelId, btn){
   channels.push({ id: ch.id, name: ch.name, avatar: ch.avatar || '', subs: ch.subs || '', handle: ch.handle || '', metadataFetchedAt: ch.metadataFetchedAt || 0 });
   STORE.channels = channels;
   refreshResultButtons();
-  initChannels();                              // Channels tab re-renders even while Search is open
+  initChannels();                              // Feed Add Channel bar count, even while Search is open
   if(feedEverInitialized) initFeed(ch.id);     // append just this channel to the Feed, no reload
   toast(`Following ${ch.name} ✓ Its latest videos are now in your Feed.`);
 }
 
 
-/* ── Library: My Channels | Videos | Continue Watching ─────────────────────────────────
-   All sections are available in Kids Mode too (read-only, no search buttons).
-   The Library tab always opens on My Channels; the current section is kept in memory only,
-   so Back from video search or a channel page can return to the right one. */
-const LIBRARY_TABS = ['channels', 'saved', 'continue'];
-let libraryTab = 'channels';
+/* ── Library: Videos | Continue Watching ───────────────────────────────────────────────
+   Channels are managed in the Feed (X on each channel row, + Add Channel at the top).
+   Both sections are available in Kids Mode too (read-only, no search button).
+   The Library tab always opens on Videos; the current section is kept in memory only. */
+const LIBRARY_TABS = ['saved', 'continue'];
+let libraryTab = 'saved';
 try{ localStorage.removeItem('ns_library_tab'); }catch(e){}   // older builds remembered the last tab
-function getLibraryTab(){ return LIBRARY_TABS.includes(libraryTab) ? libraryTab : 'channels'; }
+function getLibraryTab(){ return LIBRARY_TABS.includes(libraryTab) ? libraryTab : 'saved'; }
 function isContinuePaneVisible(){ return currentScreen === 'saved' && getLibraryTab() === 'continue'; }
 function setLibraryTab(tab){
-  libraryTab = LIBRARY_TABS.includes(tab) ? tab : 'channels';
+  libraryTab = LIBRARY_TABS.includes(tab) ? tab : 'saved';
   applyLibraryTab();
   const body = document.getElementById('saved-body');
   if(body) body.scrollTop = 0;
@@ -5401,7 +5470,6 @@ function applyLibraryTab(){
     p.hidden = !on;
   });
   if(tab === 'continue') initContinueWatching();
-  else if(tab === 'channels') initChannels();
   else renderSavedList();
   updateLibraryCounts();
 }
@@ -5409,8 +5477,6 @@ function updateLibraryCounts(){
   const s = document.getElementById('saved-count'), c = document.getElementById('cw-count');
   if(s) s.textContent = String(STORE.savedVideos.length);
   if(c) c.textContent = String(Object.keys(getResumeStore()).length);
-  const ch = document.getElementById('ch-count');
-  if(ch) ch.textContent = `${STORE.channels.length}/${MAX_CHANNELS}`;
 }
 /* Arrow keys move between the Library tabs (standard tablist behaviour). */
 document.querySelector('.library-seg').addEventListener('keydown', e => {
@@ -6263,10 +6329,11 @@ window.addEventListener('hashchange', checkForIncomingLink);
 
 /* A shared link opens the matching search page and is handled exactly like a pasted link:
    a video link shows its card (1 unit, never auto-plays); a channel link shows the channel
-   with + Add (1 unit). Back returns to Library. The keyboard is not opened. */
+   with + Add (1 unit). Back returns to Feed (channels) or Library → Videos (videos).
+   The keyboard is not opened. */
 function openSharedLink(link){
   const mode = !extractYouTubeId(link) && extractChannelIdFromUrl(link) ? 'channels' : 'videos';
-  openSearchMode(mode, { returnTo: 'saved', focus: false });
+  openSearchMode(mode, { returnTo: mode === 'channels' ? 'feed' : 'saved', focus: false });
   if(currentScreen !== 'search') return;
   document.getElementById('search-input').value = link;
   triggerSearch();
@@ -6571,6 +6638,33 @@ window.addEventListener('popstate', () => {
    browser to auto-release any held lock when the document goes hidden. */
 /* Track when the app was last hidden so we can detect long absences on resume. */
 let _lastHiddenAt = 0;
+/* Refresh the Feed in place, keeping the reader's scroll position. */
+function refreshFeedKeepingScroll(){
+  feedRefreshOnShow = false;
+  const fb = document.getElementById('feed-body');
+  const top = fb ? fb.scrollTop : 0;
+  initFeed();
+  restoreFeedScroll(top);
+}
+/* initFeed() rebuilds the Feed from the top. Put the reader back where they were once the
+   cached rows are tall enough again (gives up after 2 s, or as soon as the user scrolls). */
+function restoreFeedScroll(top){
+  if(!(top > 0)) return;
+  const fb = document.getElementById('feed-body');
+  if(!fb) return;
+  let done = false;
+  const stop = () => { done = true; fb.removeEventListener('wheel', stop); fb.removeEventListener('touchstart', stop); };
+  fb.addEventListener('wheel', stop, { passive:true });
+  fb.addEventListener('touchstart', stop, { passive:true });
+  const t0 = Date.now();
+  (function step(){
+    if(done) return;
+    if(currentScreen !== 'feed' || Date.now() - t0 > 2000){ stop(); return; }
+    if(fb.scrollHeight - fb.clientHeight >= top){ fb.scrollTop = top; stop(); return; }
+    requestAnimationFrame(step);
+  })();
+}
+const FEED_RESUME_REFRESH_MS = 30 * 60 * 1000;
 setInterval(() => { expireStaleApiMetadata(); purgeExpiredResume(); }, 60 * 60 * 1000);
 document.addEventListener('visibilitychange', () => {
   const overlay = document.getElementById('player-overlay');
@@ -6587,6 +6681,23 @@ document.addEventListener('visibilitychange', () => {
         if(ytPlayer.getPlayerState() === YT.PlayerState.PLAYING) requestScreenWakeLock();
       } catch(e){}
     }
+    /* Fix 3: back after 30+ minutes away. Re-run the feed load: it shows the cached
+       videos straight away and silently refetches only channels whose cache is older
+       than CACHE_TTL (30 min). The Worker edge-caches each channel for 10 min, so
+       repeat requests from many users still reuse one YouTube call. If the user is on another
+       screen, the refresh runs when they next open Feed. */
+    const awayMs = _lastHiddenAt ? Date.now() - _lastHiddenAt : 0;
+    const playerOpen = !!(overlay && overlay.classList.contains('open'));
+    if(awayMs >= FEED_RESUME_REFRESH_MS && feedEverInitialized && STORE.hasLaunched && STORE.policyAccepted){
+      /* Never refresh behind an open video: it would spend API calls and could show the
+         Turnstile checkbox over the player. It runs when Feed is next shown instead. */
+      if(currentScreen === 'feed' && !playerOpen) refreshFeedKeepingScroll();
+      else feedRefreshOnShow = true;   /* runs when the player closes, or when Feed is next shown */
+    }
+    /* Back from the background with no live session: start Turnstile now, so the next
+       search or feed refresh does not wait. Skipped while a video is open, so the
+       checkbox never appears over the YouTube player. */
+    if(!playerOpen && !kidsLocked()) prewarmApiSession();
     /* Run foreground maintenance on resume. This covers the critical case
        where a PWA is minimised for days/weeks without reloading (e.g. a user
        who plays music all day and never closes the app). The 3-hour throttle
