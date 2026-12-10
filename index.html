@@ -871,6 +871,8 @@ body.kids-on .feed-remove-btn,body.kids-on #feed-add-bar{display:none !important
 .library-seg-btn[aria-selected="true"] .library-seg-count{background:rgba(0,0,0,0.18);}
 .library-title-side{display:flex;flex-direction:column;align-items:flex-end;gap:6px;min-width:0;}
 .lib-short{display:none;}
+  body.kids-on #lib-search-videos-btn{display:none !important;}
+  .library-title-side{flex-direction:row;align-items:center;gap:8px;}
 @media(max-width:359px){.lib-long{display:none;}.lib-short{display:inline;}}
 @media(max-width:380px){.library-seg-btn{font-size:12.5px;padding:4px 5px;gap:4px;}.library-seg-count{min-width:18px;padding:0 4px;font-size:10.5px;}}
 @media(max-width:330px){.library-seg{gap:2px;padding:3px;}.library-seg-btn{font-size:12px;padding:4px 3px;gap:3px;}}
@@ -1658,19 +1660,15 @@ body.kids-on #player-desc-btn{display:none !important;}
     <div class="saved-header library-header">
       <div class="library-title-row">
         <h2>Library</h2>
-        <div class="library-title-side"><span class="kids-timer" role="timer" aria-label="Kids Mode time left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg><span class="kids-timer-text">--:--</span></span><span class="yt-source">Metadata from YouTube</span></div>
+        <div class="library-title-side"><span class="kids-timer" role="timer" aria-label="Kids Mode time left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg><span class="kids-timer-text">--:--</span></span><button type="button" class="header-label-btn" id="lib-search-videos-btn" onclick="openVideoSearch()" aria-label="Search videos: open video search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" style="width:16px;height:16px;" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Search Videos</button></div>
       </div>
       <div class="library-seg" role="tablist" aria-label="Library sections">
-        <button type="button" class="library-seg-btn" role="tab" id="lib-tab-saved" aria-controls="lib-pane-saved" aria-selected="true" onclick="setLibraryTab('saved')"><span class="library-seg-label">Videos</span><span class="library-seg-count" id="saved-count">0</span></button>
+        <button type="button" class="library-seg-btn" role="tab" id="lib-tab-saved" aria-controls="lib-pane-saved" aria-selected="true" onclick="setLibraryTab('saved')"><span class="library-seg-label"><span class="lib-long">Saved Videos</span><span class="lib-short">Saved</span></span><span class="library-seg-count" id="saved-count">0</span></button>
         <button type="button" class="library-seg-btn" role="tab" id="lib-tab-continue" aria-controls="lib-pane-continue" aria-selected="false" tabindex="-1" onclick="setLibraryTab('continue')"><span class="library-seg-label"><span class="lib-long">Continue Watching</span><span class="lib-short">Continue</span></span><span class="library-seg-count" id="cw-count">0</span></button>
       </div>
     </div>
     <div class="screen-body" id="saved-body">
       <div id="lib-pane-saved" role="tabpanel" aria-labelledby="lib-tab-saved">
-        <div class="lib-channels-bar" id="lib-videos-bar">
-          <span class="lib-channels-bar-text" id="lib-videos-bar-text">0 saved</span>
-          <button type="button" class="header-label-btn" id="lib-search-videos-btn" onclick="openVideoSearch()" aria-label="Search videos: open video search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" style="width:16px;height:16px;" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Search Videos</button>
-        </div>
         <div class="saved-empty-state" id="saved-empty">
           <div class="big-icon">🔖</div>
           <h3>Nothing saved yet</h3>
@@ -4227,7 +4225,7 @@ if(!feedOverlayHidden){ feedOverlayHidden = true; hideLoadingOverlay(feedOverlay
               notice.id = 'feed-fail-notice';
               notice.setAttribute('role', 'alert');
               notice.innerHTML = quotaFailures
-                ? `<h3>Daily YouTube limit reached</h3><p>Channel videos are temporarily unavailable because NoSuggest has reached its daily YouTube API quota. Please try again after the quota resets. You can still paste a YouTube video link in Library → Videos → Search Videos.</p>`
+                ? `<h3>Daily YouTube limit reached</h3><p>Channel videos are temporarily unavailable because NoSuggest has reached its daily YouTube API quota. Please try again after the quota resets. You can still paste a YouTube video link in Library → Search Videos.</p>`
                 : `<h3>Connection failure</h3><p>Could not load any channels. Check your connection and refresh.</p>`;
               const btn = document.createElement('button');
               btn.type = 'button'; btn.className = 'btn'; btn.textContent = '↺ Refresh';
