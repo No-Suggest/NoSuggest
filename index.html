@@ -543,7 +543,9 @@ body.show-install-strip .screen-body{padding-bottom:calc(116px + var(--safe-bot)
 .feed-remove-btn:active{transform:scale(0.94);}
 .feed-remove-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
 body.kids-on .feed-remove-btn,body.kids-on #feed-add-bar{display:none !important;}
-#feed-add-bar{padding:0.9rem 1.25rem 0.2rem;}
+/* Stays pinned under the Feed header while the channel list scrolls beneath it. */
+#feed-add-bar{position:sticky;top:0;z-index:5;padding:0.7rem 1.25rem;background:var(--bg);border-bottom:1px solid var(--border);}
+#feed-body{scroll-padding-top:64px;}   /* keyboard focus is never hidden under the pinned bar */
 #feed-add-bar.at-limit .lib-channels-bar-text{color:var(--warn);}
 /* A channel whose videos could not load: compact row, so it can still be removed. */
 .channel-section.is-failed{padding-bottom:0.35rem;}
@@ -2543,16 +2545,10 @@ function feedFreshAge(){
   }
   return oldest;
 }
-/* Reload after the fresh window: drop only lists older than FEED_FRESH_MS, so channels fetched in
-   the last 10 minutes (the backend's edge cache would return the same) are not requested again. */
-function clearOldVideoCache(){
-  const now = Date.now();
-  Object.keys(localStorage).filter(k => k.startsWith('ft_vc_')).forEach(k => {
-    let ts = null;
-    try{ ts = JSON.parse(localStorage.getItem(k) || 'null')?.ts; }catch(e){}
-    if(!Number.isFinite(ts) || ts > now || now - ts >= FEED_FRESH_MS) localStorage.removeItem(k);
-  });
-}
+/* Reload after the fresh window no longer deletes anything. The reloaded page (ns_user_reload)
+   shows every usable cached list straight away and refetches only lists older than FEED_FRESH_MS
+   in the background. A cached list is replaced only after a successful response, so a failed
+   refresh keeps the videos on screen. */
 
 const RESUME_TTL = 25 * 24 * 60 * 60 * 1000;
 
@@ -4133,6 +4129,7 @@ releaseFeedLoadOverlays = () => {
 if(silentOverlayShown){ silentOverlayShown = false; hideLoadingOverlay(silentOverlay); }
     if(--silentPending <= 0){ silentPending = 0; verificationInteractiveHooks.delete(onSilentInteractive); }
   }
+  let reloadRefreshPending = 0, reloadRefreshFailed = 0, reloadRefreshQuota = false;
   async function revalidate(ch, i, stale){
     try{
       const fresh = await fetchVideosCVWithRetry(ch.id, resolveHandle(ch), myAbortSignal);
@@ -4149,15 +4146,29 @@ if(silentOverlayShown){ silentOverlayShown = false; hideLoadingOverlay(silentOve
       });
     } catch(e){
       console.warn(`[NoSuggest] ${ch.id} background refresh failed, keeping cached list:`, e.message);
+      if(userReload && feedGeneration === myGen){
+        reloadRefreshFailed++;
+        if(isListQuotaError(e)) reloadRefreshQuota = true;
+      }
     } finally {
       feedNetDone(myGen);
       silentSettled();
+      if(userReload && --reloadRefreshPending === 0 && reloadRefreshFailed && feedGeneration === myGen){
+        toast(reloadRefreshQuota ? LIST_QUOTA_FEED_MESSAGE
+          : `Couldn't refresh ${reloadRefreshFailed} channel${reloadRefreshFailed === 1 ? '' : 's'}. Showing the videos already on this device.`, 6000);
+      }
     }
   }
   let revalidateCount = 0;
 
   channels.forEach((ch, i) => {
-    const fresh = getCachedVideos(ch.id);
+    let fresh = getCachedVideos(ch.id);
+    /* In-app Reload: a list 10+ minutes old is shown, then refetched in the background.
+       It is replaced only if the refetch succeeds. */
+    if(fresh && userReload){
+      const ts = videoCacheTs(ch.id);
+      if(ts === null || Date.now() - ts >= FEED_FRESH_MS) fresh = null;
+    }
     const stale = fresh ? null : getStaleCachedVideos(ch.id);
     const cached = fresh || stale;
     const jitter = Math.floor(Math.random() * 80);
@@ -4166,6 +4177,7 @@ if(silentOverlayShown){ silentOverlayShown = false; hideLoadingOverlay(silentOve
     if(!cached) feedNetStart(myGen);   // this channel will be fetched from the backend
     if(stale){
       feedNetStart(myGen);             // background refresh of an older list
+      if(userReload) reloadRefreshPending++;   // counted up front so the failure toast waits for every refresh
       if(silentPending++ === 0) verificationInteractiveHooks.add(onSilentInteractive);
       // Same five-request wave stagger as uncached fetches, so backend load is unchanged.
       const rDelay = 150 + Math.floor(revalidateCount++ / 5) * 120 + jitter;
@@ -4444,7 +4456,7 @@ document.getElementById('feed-refresh-btn').onclick = async () => {
     showLoadingOverlay('Securing request…', 'Verifying with Cloudflare Turnstile');
     try{ await apiSessionPending; }catch(e){}
   }
-  clearOldVideoCache(); location.reload();
+  location.reload();
 };
 
 let currentVideoData    = null;
