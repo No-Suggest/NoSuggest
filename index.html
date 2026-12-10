@@ -3940,6 +3940,7 @@ async function initFeed(newChannelId){
     body.innerHTML = '';
     body.appendChild(empty);
     empty.style.display = 'flex';
+    prewarmApiSession();   /* empty Feed: the user's next step is Add Channel */
     return;
   }
   empty.style.display = 'none';
