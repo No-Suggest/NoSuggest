@@ -430,6 +430,7 @@ body.show-install-strip .screen-body{padding-bottom:calc(116px + var(--safe-bot)
 .header-label-btn:hover{opacity:0.88;}
 .header-label-btn:active{transform:scale(0.97);opacity:0.85;}
 .header-label-btn svg{flex-shrink:0;stroke:currentColor;}
+#feed-refresh-btn.is-loading,#feed-refresh-btn.is-loading:hover,#feed-refresh-btn.is-loading:active{background:var(--bg3);color:var(--muted);cursor:not-allowed;opacity:1;transform:none;}
 .channel-section{padding:1.25rem 1.25rem 0.5rem;animation:fadeUp 0.35s ease both;}
 @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 .channel-label{display:flex;align-items:center;gap:8px;margin-bottom:0.9rem;}
@@ -2485,6 +2486,74 @@ function clearVideoCache(){
   Object.keys(localStorage).filter(k => k.startsWith('ft_vc_')).forEach(k => localStorage.removeItem(k));
 }
 
+/* ── Feed Reload: "Wait, loading…" and a 10-minute fresh window ─────────────────────────
+   While a full Feed load is fetching from the backend (Turnstile + channel requests, including
+   background refreshes of older lists), Reload is replaced by a greyed, non-clickable
+   "Wait, loading…" button, so users don't cancel requests that are already being paid for.
+   It switches back when every request has finished (success or failure), or after
+   FEED_LOADING_MAX_MS at the latest so a stuck request can never hide Reload for good.
+   If every channel's list was fetched less than FEED_FRESH_MS ago, Reload redraws the Feed
+   from the device and calls nothing on the backend. Browser reload is unchanged. */
+const FEED_FRESH_MS = 10 * 60 * 1000;
+const FEED_LOADING_MAX_MS = 30 * 1000;
+let feedNetGen = 0, feedNetPending = 0, feedLoadingTimer = null, feedReloadBtnHtml = null;
+function setFeedReloadLoading(on){
+  const btn = document.getElementById('feed-refresh-btn');
+  if(!btn) return;
+  if(feedReloadBtnHtml === null) feedReloadBtnHtml = btn.innerHTML;
+  clearTimeout(feedLoadingTimer); feedLoadingTimer = null;
+  if(on){
+    if(!btn.classList.contains('is-loading')){
+      btn.classList.add('is-loading');
+      btn.disabled = true;
+      btn.title = 'Loading your feed';
+      btn.textContent = 'Wait, loading…';
+    }
+    feedLoadingTimer = setTimeout(() => setFeedReloadLoading(false), FEED_LOADING_MAX_MS);
+  } else if(btn.classList.contains('is-loading')){
+    btn.classList.remove('is-loading');
+    btn.disabled = false;
+    btn.title = 'Reload feed';
+    btn.innerHTML = feedReloadBtnHtml;
+  }
+}
+function feedNetReset(gen){ feedNetGen = gen; feedNetPending = 0; setFeedReloadLoading(false); }
+function feedNetStart(gen){
+  if(gen !== feedNetGen) return;
+  if(feedNetPending++ === 0) setFeedReloadLoading(true);
+}
+function feedNetDone(gen){
+  if(gen !== feedNetGen || feedNetPending <= 0) return;
+  if(--feedNetPending === 0) setFeedReloadLoading(false);
+}
+function videoCacheTs(channelId){
+  try{ const ts = JSON.parse(localStorage.getItem('ft_vc_v2_' + channelId) || 'null')?.ts; return Number.isFinite(ts) ? ts : null; }
+  catch(e){ return null; }
+}
+/* Age in ms of the OLDEST channel list if every channel was fetched within FEED_FRESH_MS, else null.
+   A failed channel has no usable list, so it makes the Feed "not fresh" and Reload fetches it. */
+function feedFreshAge(){
+  const channels = STORE.channels, now = Date.now();
+  if(!channels.length) return null;
+  let oldest = 0;
+  for(const ch of channels){
+    const ts = videoCacheTs(ch.id);
+    if(ts === null || ts > now || now - ts >= FEED_FRESH_MS || !getCachedVideos(ch.id)) return null;
+    oldest = Math.max(oldest, now - ts);
+  }
+  return oldest;
+}
+/* Reload after the fresh window: drop only lists older than FEED_FRESH_MS, so channels fetched in
+   the last 10 minutes (the backend's edge cache would return the same) are not requested again. */
+function clearOldVideoCache(){
+  const now = Date.now();
+  Object.keys(localStorage).filter(k => k.startsWith('ft_vc_')).forEach(k => {
+    let ts = null;
+    try{ ts = JSON.parse(localStorage.getItem(k) || 'null')?.ts; }catch(e){}
+    if(!Number.isFinite(ts) || ts > now || now - ts >= FEED_FRESH_MS) localStorage.removeItem(k);
+  });
+}
+
 const RESUME_TTL = 25 * 24 * 60 * 60 * 1000;
 
 function getResumeStore(){
@@ -3964,6 +4033,7 @@ async function initFeed(newChannelId){
   }
 
 const myGen = ++feedGeneration;
+    feedNetReset(myGen);
     if(feedAbortController) feedAbortController.abort();
     if(releaseFeedLoadOverlays){ const release = releaseFeedLoadOverlays; releaseFeedLoadOverlays = null; release(); }
   const myAbortController = new AbortController();
@@ -4080,6 +4150,7 @@ if(silentOverlayShown){ silentOverlayShown = false; hideLoadingOverlay(silentOve
     } catch(e){
       console.warn(`[NoSuggest] ${ch.id} background refresh failed, keeping cached list:`, e.message);
     } finally {
+      feedNetDone(myGen);
       silentSettled();
     }
   }
@@ -4092,11 +4163,13 @@ if(silentOverlayShown){ silentOverlayShown = false; hideLoadingOverlay(silentOve
     const jitter = Math.floor(Math.random() * 80);
       // Prompt start with a light five-request wave stagger for uncached channels.
       const delay = cached ? jitter : Math.floor(i / 5) * 120 + jitter;
+    if(!cached) feedNetStart(myGen);   // this channel will be fetched from the backend
     if(stale){
+      feedNetStart(myGen);             // background refresh of an older list
       if(silentPending++ === 0) verificationInteractiveHooks.add(onSilentInteractive);
       // Same five-request wave stagger as uncached fetches, so backend load is unchanged.
       const rDelay = 150 + Math.floor(revalidateCount++ / 5) * 120 + jitter;
-      setTimeout(() => { if(feedGeneration === myGen) revalidate(ch, i, stale); else silentSettled(); }, rDelay);
+      setTimeout(() => { if(feedGeneration === myGen) revalidate(ch, i, stale); else { feedNetDone(myGen); silentSettled(); } }, rDelay);
     }
     setTimeout(async () => {
       // Guard: if a newer load started while this fetch was in flight,
@@ -4123,6 +4196,7 @@ if(!feedOverlayHidden){ feedOverlayHidden = true; hideLoadingOverlay(feedOverlay
           } else { failed.set(i, reason); scheduleDrain(); }
         }
       } finally {
+        if(!cached) feedNetDone(myGen);
         if(feedGeneration !== myGen) return;
         completed++;
         if(completed === total){
@@ -4352,13 +4426,25 @@ function skipChannelSection(fromChannelId){
 let feedReloadPending = false;
 document.getElementById('feed-refresh-btn').onclick = async () => {
   if(feedReloadPending) return;
+  const reloadBtn = document.getElementById('feed-refresh-btn');
+  if(reloadBtn && reloadBtn.disabled) return;   // "Wait, loading…"
+  /* Every channel fetched in the last 10 minutes: redraw from the device, no backend call. */
+  const age = feedFreshAge();
+  if(age !== null){
+    initFeed();
+    const fb = document.getElementById('feed-body');
+    if(fb) fb.scrollTop = 0;
+    const min = Math.floor(age / 60000);
+    toast(`Feed is up to date · refreshed ${min < 1 ? 'just now' : min + ' min ago'}`, 4000);
+    return;
+  }
   feedReloadPending = true;
   try{ sessionStorage.setItem('ns_user_reload', '1'); }catch(e){}
   if(apiSessionPending){
     showLoadingOverlay('Securing request…', 'Verifying with Cloudflare Turnstile');
     try{ await apiSessionPending; }catch(e){}
   }
-  clearVideoCache(); location.reload();
+  clearOldVideoCache(); location.reload();
 };
 
 let currentVideoData    = null;
