@@ -2444,7 +2444,21 @@ let currentScreen  = '';
 let feedGeneration = 0;
 
   let feedEverInitialized = false;
-  const feedAddedPins = new Map(); // ephemeral, newest addition first; cleared by a full load
+  const feedAddedPins = new Map(); // ephemeral, newest addition first
+  /* Pin lifetime: a pin survives automatic loads (hourly refresh, return from background,
+     See more / Library / player) until the user has actually seen it on the Feed. The next
+     automatic load after that drops it. Explicit Reload and a fresh app launch drop all pins. */
+  const feedPinsSeen = new Set();
+  let feedExplicitReload = false;
+  function markFeedPinsSeen(){
+    if(document.hidden || currentScreen !== 'feed') return;
+    feedAddedPins.forEach((_, id) => feedPinsSeen.add(id));
+  }
+  function pruneFeedPinsForLoad(){
+    if(feedExplicitReload){ feedAddedPins.clear(); feedPinsSeen.clear(); }
+    else{ feedPinsSeen.forEach(id => feedAddedPins.delete(id)); feedPinsSeen.clear(); }
+    feedExplicitReload = false;
+  }
   let feedSortPending = false, feedSortTimer = null, feedLastInteraction = 0;
   const feedBodyEl = document.getElementById('feed-body');
   ['touchstart','touchmove','wheel','pointerdown','keydown','scroll'].forEach(type => feedBodyEl.addEventListener(type, () => { feedLastInteraction = Date.now(); }, {passive:true}));
@@ -2471,6 +2485,28 @@ let feedGeneration = 0;
   function feedHasBlockingOverlay(){
     return document.getElementById('player-overlay').classList.contains('open') ||
       !!document.querySelector('#remove-ch-backdrop.show,#pack-confirm-backdrop.show,#kids-gate.show,#pin-overlay.show');
+  }
+  /* Moves pinned rows to the top (newest addition first) without re-sorting anything else,
+     so rows still streaming in during a load keep their places. */
+  function movePinnedToTop(){
+    const body = document.getElementById('feed-body');
+    if(!body || !feedAddedPins.size) return false;
+    const sections = [...body.querySelectorAll(':scope > .channel-section')];
+    if(!sections.length) return false;
+    const pinned = [...feedAddedPins.entries()].sort((a,b) => b[1]-a[1])
+      .map(([id]) => sections.find(el => el.dataset.channelId === id)).filter(Boolean);
+    if(!pinned.length) return false;
+    const target = pinned.concat(sections.filter(el => !pinned.includes(el)));
+    if(target.every((el,i) => el === sections[i])) return false;
+    const marker = document.createComment('pin');
+    body.insertBefore(marker, sections[0]);
+    body.querySelectorAll(':scope > .section-divider').forEach(el => el.remove());
+    target.forEach((el,i) => {
+      if(i){ const d = document.createElement('div'); d.className = 'section-divider'; body.insertBefore(d, marker); }
+      body.insertBefore(el, marker);
+    });
+    marker.remove();
+    return true;
   }
   function applyFeedOrder(pullTop){
     const body = document.getElementById('feed-body');
@@ -2534,6 +2570,7 @@ let feedGeneration = 0;
     else feedPendingChipFades.add(block);   // timer starts once the Feed is actually visible
   }
   function onFeedShown(){
+    markFeedPinsSeen();
     if(feedPullTopOnShow){ feedPullTopOnShow = false; const b = document.getElementById('feed-body'); if(b) b.scrollTop = 0; }
     feedPendingChipFades.forEach(b => { if(b.isConnected) startAddedChipFade(b); });
     feedPendingChipFades.clear();
@@ -2541,6 +2578,23 @@ let feedGeneration = 0;
   document.addEventListener('visibilitychange', () => { if(!document.hidden && currentScreen === 'feed') onFeedShown(); });
 
 let feedRefreshOnShow = false;   /* Fix 3: set after a long absence while away from Feed */
+/* Hourly Feed refresh on return (See more, Library, Settings, Help, the player, or the
+   background): true when any channel list shown in the Feed is 1 hour old or more.
+   Failed channels (no list) are ignored, nothing runs while a load is still fetching,
+   and a refresh that could not update (offline) is retried at most every 10 minutes,
+   so moving between screens never loops requests. */
+let feedLastFullLoadAt = 0;
+const FEED_HOURLY_RETRY_MS = 10 * 60 * 1000;
+function feedNeedsHourlyRefresh(){
+  if(!feedEverInitialized || feedNetPending > 0) return false;
+  if(!STORE.hasLaunched || !STORE.policyAccepted) return false;
+  const now = Date.now();
+  if(feedLastFullLoadAt && now - feedLastFullLoadAt < FEED_HOURLY_RETRY_MS) return false;
+  return STORE.channels.some(ch => {
+    const ts = videoCacheTs(ch.id);
+    return ts !== null && ts <= now && now - ts >= CACHE_TTL;
+  });
+}
 let feedAbortController = null;
 /* Releases the overlay entries owned by the current full feed load (its "Securing request…"
    loader and any silent-refresh verification loader). Called when a newer full load
@@ -2600,6 +2654,11 @@ let feedNetGen = 0, feedNetPending = 0, feedLoadingTimer = null, feedReloadBtnHt
 function setFeedReloadLoading(on){
   const btn = document.getElementById('feed-refresh-btn');
   if(!btn) return;
+  /* A pending channel add also holds Reload: reloading would abandon its request and the new
+     page would ask again. Add requests always settle (per-attempt timeout, 3 tries), so the
+     30 s safety cap is not applied while one is pending. */
+  const addPending = CHANNEL_ADD_REQUESTS.size > 0;
+  if(addPending) on = true;
   if(feedReloadBtnHtml === null) feedReloadBtnHtml = btn.innerHTML;
   clearTimeout(feedLoadingTimer); feedLoadingTimer = null;
   if(on){
@@ -2609,7 +2668,7 @@ function setFeedReloadLoading(on){
       btn.title = 'Loading your feed';
       btn.textContent = 'Wait, loading…';
     }
-    feedLoadingTimer = setTimeout(() => setFeedReloadLoading(false), FEED_LOADING_MAX_MS);
+    if(!addPending) feedLoadingTimer = setTimeout(() => setFeedReloadLoading(false), FEED_LOADING_MAX_MS);
   } else if(btn.classList.contains('is-loading')){
     btn.classList.remove('is-loading');
     btn.disabled = false;
@@ -3149,11 +3208,12 @@ function showScreen(name, opts){
     // Only kick off a real load the first time Feed is shown this session,
     // or when explicitly asked to (opts truthy). Later tab switches just
     // re-reveal the existing DOM — in-progress loads continue uninterrupted.
-    if(opts || !feedEverInitialized || feedRefreshOnShow){
+    if(opts || !feedEverInitialized || feedRefreshOnShow || feedNeedsHourlyRefresh()){
       feedEverInitialized = true;
       feedRefreshOnShow = false;
       initFeed(opts);
     } else onFeedShown();
+    markFeedPinsSeen();   // after any load, so the pin is kept for this first look
   }
   if(name === 'settings') initSettings();
   if(name === 'search')   initSearch();
@@ -4048,21 +4108,43 @@ function appendChannelToFeed(ch, videos, body, failReason){
       if(label){ const chip=document.createElement('span'); chip.className='added-chip'; chip.textContent='Added'; label.insertBefore(chip,label.querySelector('.see-more-btn,.feed-remove-btn')); }
       scheduleAddedChipFade(block);
     }
-    if(failed){ if(feedAddedPins.size) applyFeedOrder(false); return; }
+    if(failed){ if(feedAddedPins.size) movePinnedToTop(); return; }
     renderVideos(ch, videos, !hasSections);
-    if(feedAddedPins.size) applyFeedOrder(false);
+    if(feedAddedPins.size) movePinnedToTop();
   
   const el = document.getElementById('videos-' + ch.id);
   if(el){ el.style.transform = 'translateZ(0)'; void el.offsetHeight; }
 }
 
+/* One video-list request per newly added channel. The add flow starts it (no abort signal, so a
+   full load cannot cancel it); an automatic or explicit load that starts while it is still in
+   flight awaits the same promise instead of sending a second request. */
+const CHANNEL_ADD_REQUESTS = new Map();   // channelId -> Promise<videos>
+function sharedAddFetch(ch){
+  let p = CHANNEL_ADD_REQUESTS.get(ch.id);
+  if(p) return p;
+  p = fetchVideosCVWithRetry(ch.id, resolveHandle(ch)).then(videos => {
+    if(STORE.channels.some(c => c.id === ch.id)) setCachedVideos(ch.id, videos);
+    return videos;
+  });
+  CHANNEL_ADD_REQUESTS.set(ch.id, p);
+  setFeedReloadLoading(true);   // "Wait, loading…" until this add's request settles
+  const clear = () => {
+    if(CHANNEL_ADD_REQUESTS.get(ch.id) === p) CHANNEL_ADD_REQUESTS.delete(ch.id);
+    if(!CHANNEL_ADD_REQUESTS.size) setFeedReloadLoading(feedNetPending > 0);
+  };
+  p.then(clear, clear);
+  return p;
+}
+function feedFetchVideos(ch, signal){
+  const shared = CHANNEL_ADD_REQUESTS.get(ch.id);
+  return shared || fetchVideosCVWithRetry(ch.id, resolveHandle(ch), signal);
+}
+
 async function loadChannelVideos(ch, gen, body){
   try{
     let videos = getCachedVideos(ch.id);
-    if(!videos){
-      videos = await fetchVideosCVWithRetry(ch.id, resolveHandle(ch));
-      setCachedVideos(ch.id, videos);
-    }
+    if(!videos) videos = await sharedAddFetch(ch);
     if(feedGeneration !== gen) return;
     requestAnimationFrame(() => { appendChannelToFeed(ch, videos, body); });
   } catch(e){
@@ -4136,7 +4218,8 @@ async function initFeed(newChannelId){
   }
 
   feedPullTopOnShow = false; feedPendingChipFades.clear();
-  feedAddedPins.clear(); // a full load, including cache-only Reload, unpins additions
+  pruneFeedPinsForLoad(); // automatic loads keep unseen pins; explicit Reload clears all
+  feedLastFullLoadAt = Date.now();
   const myGen = ++feedGeneration;
     feedNetReset(myGen);
     if(feedAbortController) feedAbortController.abort();
@@ -4155,7 +4238,7 @@ async function initFeed(newChannelId){
   let loaded    = 0;   
     const total   = channels.length;
     // Cached rows arrive in the already-sorted order; network arrivals still stream freely.
-    const sortedChannels = feedOrderedChannels(channels, false);
+    const sortedChannels = feedOrderedChannels(channels, true);
     const displayIndex = new Map(sortedChannels.map((ch,i) => [ch.id,i]));
   const sentinel = document.createElement('div');
   sentinel.id = 'feed-loading-sentinel';
@@ -4246,7 +4329,7 @@ if(silentOverlayShown){ silentOverlayShown = false; hideLoadingOverlay(silentOve
   let reloadRefreshPending = 0, reloadRefreshFailed = 0, reloadRefreshQuota = false;
   async function revalidate(ch, i, stale){
     try{
-      const fresh = await fetchVideosCVWithRetry(ch.id, resolveHandle(ch), myAbortSignal);
+      const fresh = await feedFetchVideos(ch, myAbortSignal);
       if(feedGeneration !== myGen || !Array.isArray(fresh)) return;
       setCachedVideos(ch.id, fresh);
       /* Compare the whole list: the "See more" page and button depend on all of it. */
@@ -4306,7 +4389,7 @@ if(silentOverlayShown){ silentOverlayShown = false; hideLoadingOverlay(silentOve
       try{
         let videos = cached;
         if(!videos){
-          videos = await fetchVideosCVWithRetry(ch.id, resolveHandle(ch), myAbortSignal);
+          videos = await feedFetchVideos(ch, myAbortSignal);   // reuses the add flow's request if in flight
           setCachedVideos(ch.id, videos);
         }
         if(feedGeneration !== myGen) return;
@@ -4560,9 +4643,11 @@ document.getElementById('feed-refresh-btn').onclick = async () => {
   if(feedReloadPending) return;
   const reloadBtn = document.getElementById('feed-refresh-btn');
   if(reloadBtn && reloadBtn.disabled) return;   // "Wait, loading…"
+  if(CHANNEL_ADD_REQUESTS.size) return;         // a channel add is still fetching its videos
   /* Every channel fetched in the last 10 minutes: redraw from the device, no backend call. */
   const age = feedFreshAge();
   if(age !== null){
+    feedExplicitReload = true;   // explicit Reload drops every pin, seen or not
     initFeed();
     const fb = document.getElementById('feed-body');
     if(fb) fb.scrollTop = 0;
@@ -4575,6 +4660,11 @@ document.getElementById('feed-refresh-btn').onclick = async () => {
   if(apiSessionPending){
     showLoadingOverlay('Securing request…', 'Verifying with Cloudflare Turnstile');
     try{ await apiSessionPending; }catch(e){}
+  }
+  /* A channel added while Reload waited for verification: let its request finish (and save
+     to the cache) first, so the reloaded page does not request that channel again. */
+  while(CHANNEL_ADD_REQUESTS.size){
+    await Promise.allSettled([...CHANNEL_ADD_REQUESTS.values()]);
   }
   location.reload();
 };
@@ -4956,7 +5046,7 @@ function closePlayer(){
     if(isContinuePaneVisible()) initContinueWatching();
     updateLibraryCounts();
     /* A long absence happened while the video was open: refresh the Feed now. */
-    if(feedRefreshOnShow && currentScreen === 'feed' && !document.hidden
+    if((feedRefreshOnShow || feedNeedsHourlyRefresh()) && currentScreen === 'feed' && !document.hidden
        && !overlay.classList.contains('open')) refreshFeedKeepingScroll();
   }, 220);
   
@@ -5061,6 +5151,7 @@ function removeChannel(id){
   localStorage.removeItem('ft_vc_v2_' + id);
     FEED_RENDERED.delete(id);
     feedAddedPins.delete(id);
+    feedPinsSeen.delete(id);
   const section = document.getElementById('feed-ch-' + id);
   if(section){
     const prev = section.previousElementSibling, next = section.nextElementSibling;
@@ -6914,6 +7005,8 @@ document.addEventListener('visibilitychange', () => {
          Turnstile checkbox over the player. It runs when Feed is next shown instead. */
       if(currentScreen === 'feed' && !playerOpen) refreshFeedKeepingScroll();
       else feedRefreshOnShow = true;   /* runs when the player closes, or when Feed is next shown */
+    } else if(currentScreen === 'feed' && !playerOpen && feedNeedsHourlyRefresh()){
+      refreshFeedKeepingScroll();      /* short absence, but the Feed itself is an hour old */
     }
     /* Back from the background with no live session: start Turnstile now, so the next
        search or feed refresh does not wait. Skipped while a video is open, so the
