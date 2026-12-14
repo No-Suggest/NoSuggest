@@ -1809,7 +1809,7 @@ body.kids-on #player-desc-btn{display:none !important;}
     </div>
     <div class="player-embed-blocked" id="player-embed-blocked">
       <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
-      <p>This video can't be played here — the channel has disabled external playback.</p>
+      <p>This video can't be played here.</p>
       <a id="player-watch-yt-link" href="#" target="_blank" rel="noopener">Watch on YouTube</a>
     </div>
     <div class="player-info">
@@ -4912,18 +4912,18 @@ currentVideoData.title = d.title;
             if(!isCurrentPlayer()) return;
             clearPlayerReadyTimer();
             const code = Number(e.data);
-            // Codes 2,100,101,150 are video/policy errors, not host errors.
-            // Switching domains cannot make an embed-blocked video playable.
-            if(code === 2 || code === 100 || code === 101 || code === 150){
-              const message = (code === 101 || code === 150)
-                ? "This video can't be played here — the channel has disabled external playback."
-                : "This video isn't available in the embedded player.";
-              showPlayerFailure(message);
-              return;
-            }
-            // Error 5 (HTML5 playback) and others can be host-specific — retry once.
-              if(tryStandardHost('YouTube player error ' + code)) return;
-            showPlayerFailure("This video couldn't be played here. You can still open it on YouTube.");
+            /* Any error from the privacy-enhanced (nocookie) player gets one retry on the
+               standard youtube.com player, whatever the code. Some networks (school, work,
+               DNS filters) block or restrict youtube-nocookie.com and the player then reports
+               101/150 even for videos that embed fine. tryStandardHost() runs once per video
+               and never from the standard player, so a real block cannot loop. */
+            if(tryStandardHost('YouTube player error ' + code)) return;
+            const message = (code === 101 || code === 150)
+              ? "This video can't be played here. The channel may have turned off playback on other sites, or your network may be restricting YouTube."
+              : (code === 2 || code === 100)
+                ? "This video isn't available in the embedded player."
+                : "This video couldn't be played here. You can still open it on YouTube.";
+            showPlayerFailure(message);
           }
         }
       });
