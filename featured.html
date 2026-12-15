@@ -92,6 +92,19 @@ nav{position:sticky;top:0;z-index:100;background:rgba(10,10,10,0.92);backdrop-fi
 .group-heading{font-size:11px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted);margin:2.5rem 0 1rem;}
 .group-heading:first-of-type{margin-top:0;}
 
+/* Compact masonry-like featured badges: tall EdTech card spans three short rows. */
+.featured-badges-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;grid-auto-flow:row;}
+.featured-badges-grid .badge-cell{min-width:0;min-height:64px;padding:10px 8px;}
+.featured-badges-grid .badge-cell img{max-width:100%;max-height:54px;width:auto;height:auto;}
+.featured-badges-grid .badge-cell-tall{grid-column:1/-1;min-height:175px;}
+.featured-badges-grid .badge-cell-tall img{max-height:160px;}
+@media(min-width:640px){
+ .featured-badges-grid{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:72px;gap:12px;}
+ .featured-badges-grid .badge-cell-tall{grid-column:1;grid-row:span 3;min-height:0;}
+ .featured-badges-grid .badge-cell-tall img{max-height:190px;}
+}
+@media(min-width:960px){.featured-badges-grid{grid-template-columns:repeat(5,minmax(0,1fr));}}
+
 /* ── FOLLOW US ── */
 .follow-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1rem;}
 .follow-card{display:flex;flex-direction:column;align-items:center;text-align:center;gap:0.7rem;background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:1.75rem 1rem;text-decoration:none;color:var(--text);transition:border-color 0.15s,transform 0.15s;}
@@ -235,61 +248,65 @@ footer{border-top:1px solid var(--border);padding:3rem 1.5rem 2rem;}
   <p class="section-sub">Places NoSuggest has been listed, launched, or written about — updated as new ones come in.</p>
 
   <div class="group-heading">Featured Badges</div>
-  <div class="featured-grid">
+  <div class="featured-grid featured-badges-grid">
+<div class="badge-cell badge-cell-tall">
+<a aria-label="ISTE EdTech Index" href="https://edtechindex.org/product/ultid/PE8E-1F91-D7CA-4DB3-B5/" rel="noopener" target="_blank">
+<img alt="NoSuggest listed on the ISTE EdTech Index" loading="lazy" src="https://www.nosuggest.com/EdTech_Badge_FindUs_800w.png"/>
+</a>
+</div>
+<div class="badge-cell">
+<a aria-label="TinyLaunch" href="https://tinylaunch.com" rel="noopener noreferrer" target="_blank">
+<img alt="TinyLaunch Badge" loading="lazy" src="https://tinylaunch.com/tinylaunch_badge_featured_on.svg" style="width:202px;height:auto;"/>
+</a>
+</div>
+<div class="badge-cell">
+<a aria-label="SaaSearch" href="https://saasearch.io/product/nosuggest?utm_source=badge&amp;utm_medium=referral&amp;utm_campaign=verified_badge&amp;ref=saasearch" rel="noopener noreferrer" target="_blank">
+<img alt="Verified on SaaSearch" loading="lazy" src="https://saasearch.io/api/badge/nosuggest?theme=light&amp;variant=verified" style="height:48px;width:auto;"/>
+</a>
+</div>
+<div class="badge-cell">
+<a aria-label="Twelve Tools" href="https://twelve.tools" rel="noopener noreferrer" target="_blank">
+<img alt="Featured on Twelve Tools" height="40" loading="lazy" src="https://twelve.tools/badge2-dark.svg" width="148"/>
+</a>
+</div>
+<div class="badge-cell">
+<a aria-label="What’s New Today" href="https://whatisnew.today/p/nosuggest?ref=badge" rel="noopener noreferrer" target="_blank">
+<img alt="NoSuggest on What’s New Today" height="40" loading="lazy" src="https://whatisnew.today/badge/nosuggest.svg?theme=dark" width="172"/>
+</a>
+</div>
+<div class="badge-cell">
+<a aria-label="NoSuggest launched on Fazier" href="https://fazier.com/launches/nosuggest.com" rel="noopener noreferrer" target="_blank">
+<img alt="Fazier badge" loading="lazy" src="https://fazier.com/api/v1//public/badges/launch_badges.svg?badge_type=launched&amp;theme=light" width="120"/>
+</a>
+</div>
+<div class="badge-cell">
+<a aria-label="Product Hunt" href="https://www.producthunt.com/products/nosuggest" rel="noopener" target="_blank">
+<img alt="NoSuggest on Product Hunt" loading="lazy" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=nosuggest&amp;theme=dark"/>
+</a>
+</div>
+<div class="badge-cell">
+<a aria-label="Smol Launch" href="https://smollaunch.com/products/nosuggest" rel="noopener" target="_blank">
+<img alt="Featured on Smol Launch" loading="lazy" src="https://smollaunch.com/badges/featured-dark.svg"/>
+</a>
+</div>
+<div class="badge-cell">
+<a aria-label="Findly Tools" href="https://findly.tools/nosuggest" rel="noopener" target="_blank">
+<img alt="Featured on Findly Tools" loading="lazy" src="https://findly.tools/badges/findly-tools-badge-dark.svg"/>
+</a>
+</div>
+<div class="badge-cell">
+<a aria-label="Turbo0" href="https://turbo0.com/item/nosuggest" rel="noopener noreferrer" target="_blank">
+<img alt="Listed on Turbo0" loading="lazy" src="https://img.turbo0.com/badge-listed-dark.svg"/>
+</a>
+</div>
     <div class="badge-cell">
-      <a href="https://tinylaunch.com" target="_blank" rel="noopener noreferrer" aria-label="TinyLaunch">
-        <img src="https://tinylaunch.com/tinylaunch_badge_featured_on.svg" alt="TinyLaunch Badge" style="width:202px;height:auto;" loading="lazy"/>
+      <a href="https://saascity.io" target="_blank" rel="noopener noreferrer" aria-label="SaaSCity">
+        <img src="https://saascity.io/badges/featured-dark.svg" alt="Featured on SaaSCity" width="150" height="54" loading="lazy"/>
       </a>
     </div>
     <div class="badge-cell">
-      <a href="https://saasearch.io/product/nosuggest?utm_source=badge&amp;utm_medium=referral&amp;utm_campaign=verified_badge&amp;ref=saasearch" target="_blank" rel="noopener noreferrer" aria-label="SaaSearch">
-        <img src="https://saasearch.io/api/badge/nosuggest?theme=light&amp;variant=verified" alt="Verified on SaaSearch" style="height:48px;width:auto;" loading="lazy"/>
-      </a>
-    </div>
-    <div class="badge-cell">
-      <a href="https://twelve.tools" target="_blank" rel="noopener noreferrer" aria-label="Twelve Tools">
-        <img src="https://twelve.tools/badge2-dark.svg" alt="Featured on Twelve Tools" width="148" height="40" loading="lazy"/>
-      </a>
-    </div>
-    <div class="badge-cell">
-      <a href="https://whatisnew.today/p/nosuggest?ref=badge" target="_blank" rel="noopener noreferrer" aria-label="What’s New Today">
-        <img src="https://whatisnew.today/badge/nosuggest.svg?theme=dark" alt="NoSuggest on What’s New Today" width="172" height="40" loading="lazy"/>
-      </a>
-    </div>
-
-    <div class="badge-cell">
-      <a href="https://fazier.com/launches/nosuggest.com" target="_blank" rel="noopener noreferrer" aria-label="NoSuggest launched on Fazier">
-        <img src="https://fazier.com/api/v1//public/badges/launch_badges.svg?badge_type=launched&theme=light" width="120" alt="Fazier badge" loading="lazy"/>
-      </a>
-    </div>
-
-    <div class="badge-cell badge-cell-tall">
-      <a href="https://edtechindex.org/product/ultid/PE8E-1F91-D7CA-4DB3-B5/" target="_blank" rel="noopener" aria-label="ISTE EdTech Index">
-        <img src="https://www.nosuggest.com/EdTech_Badge_FindUs_800w.png" alt="NoSuggest listed on the ISTE EdTech Index" loading="lazy"/>
-      </a>
-    </div>
-
-    <div class="badge-cell">
-      <a href="https://www.producthunt.com/products/nosuggest" target="_blank" rel="noopener" aria-label="Product Hunt">
-        <img src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=nosuggest&theme=dark" alt="NoSuggest on Product Hunt" loading="lazy"/>
-      </a>
-    </div>
-
-    <div class="badge-cell">
-      <a href="https://smollaunch.com/products/nosuggest" target="_blank" rel="noopener" aria-label="Smol Launch">
-        <img src="https://smollaunch.com/badges/featured-dark.svg" alt="Featured on Smol Launch" loading="lazy"/>
-      </a>
-    </div>
-
-    <div class="badge-cell">
-      <a href="https://findly.tools/nosuggest" target="_blank" rel="noopener" aria-label="Findly Tools">
-        <img src="https://findly.tools/badges/findly-tools-badge-dark.svg" alt="Featured on Findly Tools" loading="lazy"/>
-      </a>
-    </div>
-
-    <div class="badge-cell">
-      <a href="https://turbo0.com/item/nosuggest" target="_blank" rel="noopener noreferrer" aria-label="Turbo0">
-        <img src="https://img.turbo0.com/badge-listed-dark.svg" alt="Listed on Turbo0" loading="lazy"/>
+      <a href="https://www.saasbottle.com/products/nosuggest-ae8610" target="_blank" rel="noopener noreferrer" aria-label="SaaSBottle">
+        <img src="https://www.saasbottle.com/badges/featured-light.svg" alt="Featured on SaaSBottle" width="220" height="54" loading="lazy"/>
       </a>
     </div>
   </div>
