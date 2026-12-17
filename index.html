@@ -364,25 +364,10 @@ body.show-install-strip .screen-body{padding-bottom:calc(116px + var(--safe-bot)
 #nav-install-strip span{font-size:12px;font-weight:600;color:var(--accent);letter-spacing:0.02em;}
 #nav-install-strip .strip-dismiss{margin-left:auto;background:none;border:none;color:var(--faint);font-size:16px;cursor:pointer;padding:0 2px;line-height:1;}
 
-#share-strip-backdrop{position:fixed;inset:0;background:var(--scrim);z-index:500;display:none;}
-#share-strip-backdrop.show{display:block;}
-#nav-share-strip{position:fixed;left:0;right:0;bottom:0;z-index:501;height:40vh;max-height:360px;min-height:280px;background:var(--bg2);border-top:1px solid var(--border2);border-radius:20px 20px 0 0;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:12px;padding:2rem 1.75rem calc(1.75rem + var(--safe-bot));box-shadow:0 -12px 40px var(--shadow-lg);}
-#nav-share-strip.show{display:flex;}
-#nav-share-strip .ss-icon{width:48px;height:48px;background:rgba(var(--accent-rgb),0.12);border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
-#nav-share-strip .ss-icon svg{width:24px;height:24px;stroke:var(--accent);}
-#nav-share-strip .ss-title{font-size:18px;font-weight:600;color:var(--text);}
-#nav-share-strip .ss-body{font-size:13px;color:var(--muted);font-family:'DM Mono',monospace;line-height:1.6;max-width:400px;}
-#nav-share-strip .ss-actions{display:flex;gap:10px;margin-top:0.5rem;width:100%;max-width:320px;}
-#nav-share-strip .ss-actions button{flex:1;}
-#nav-share-strip.with-ext{height:auto;max-height:92vh;overflow-y:auto;justify-content:flex-start;}
-#nav-share-strip .ss-extra{flex-direction:column;margin-top:0;}
-#nav-share-strip .ss-extra[hidden]{display:none;}
-#nav-share-strip .ss-extra button{flex:none;width:100%;padding:0.75rem;border:none;border-radius:var(--radius-sm);font-family:'Outfit',sans-serif;font-size:14px;font-weight:600;cursor:pointer;transition:opacity 0.15s;color:var(--on-accent);}
-#nav-share-strip .ss-extra button:active{opacity:0.85;}
-#nav-share-strip .ss-btn-ext{background:var(--info);}
-#nav-share-strip .ss-btn-review{background:var(--accent2);}
 #desktop-share-backdrop{position:fixed;inset:0;background:var(--scrim);z-index:520;display:none;align-items:center;justify-content:center;padding:1.5rem}#desktop-share-backdrop.show{display:flex}#desktop-share-modal{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--radius);padding:1.6rem 1.4rem;width:100%;max-width:410px;display:flex;flex-direction:column;gap:1rem;box-shadow:0 18px 60px var(--shadow-lg)}.dsm-title{font-size:18px;font-weight:600}.dsm-body{font-size:13px;color:var(--muted);font-family:'DM Mono',monospace;line-height:1.55}.dsm-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}.dsm-btn,.dsm-close{min-height:44px;padding:.7rem .8rem;background:var(--bg3);color:var(--text);border:1.5px solid var(--border2);border-radius:var(--radius-sm);font-family:'Outfit',sans-serif;font-size:14px;font-weight:600;cursor:pointer}.dsm-btn:hover{border-color:var(--accent)}.dsm-primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}.dsm-close{width:100%;background:transparent;color:var(--muted)}
 
+#desktop-share-modal{max-height:calc(100vh - 3rem - var(--safe-top) - var(--safe-bot));max-height:calc(100dvh - 3rem - var(--safe-top) - var(--safe-bot));overflow-y:auto;overscroll-behavior:contain;}
+a.dsm-btn{display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;}
 #ios-sheet-backdrop{position:fixed;inset:0;background:var(--scrim);z-index:450;display:none;opacity:0;transition:opacity 0.25s;}
 #ios-sheet-backdrop.show{display:block;opacity:1;}
 #ios-sheet{position:fixed;bottom:0;left:0;right:0;z-index:451;background:var(--bg2);border-radius:20px 20px 0 0;border-top:1px solid var(--border2);padding:0 1.25rem calc(var(--safe-bot) + 1.5rem);transform:translateY(100%);transition:transform 0.32s cubic-bezier(0.32,0.72,0,1);}
@@ -963,6 +948,10 @@ body.kids-on #player-desc-btn{display:none !important;}
 #more-backdrop{position:fixed;inset:0;background:var(--scrim);z-index:95;display:none;}
 #more-backdrop.show{display:block;}
 #more-sheet{position:fixed;left:50%;bottom:calc(64px + var(--safe-bot) + 10px);width:min(420px,calc(100vw - 20px));z-index:151;background:var(--bg2);border:1px solid var(--border2);border-radius:18px;padding:8px 8px 10px;box-shadow:0 18px 50px var(--shadow-lg);transform:translate(-50%,16px);opacity:0;visibility:hidden;transition:transform .22s cubic-bezier(.32,.72,0,1),opacity .18s ease,visibility 0s linear .22s;}
+#more-sheet{max-height:calc(100vh - 84px - var(--safe-top) - var(--safe-bot));max-height:calc(100dvh - 84px - var(--safe-top) - var(--safe-bot));overflow-y:auto;overscroll-behavior:contain;}
+#more-sheet a.more-row{text-decoration:none;}
+#more-sheet.review-highlight #more-review{background:rgba(var(--accent-rgb),.10);box-shadow:inset 0 0 0 1px var(--accent);}
+#more-sheet.review-highlight #more-review .more-label{color:var(--accent);}
 #more-sheet.show{transform:translate(-50%,0);opacity:1;visibility:visible;transition:transform .22s cubic-bezier(.32,.72,0,1),opacity .18s ease;}
 .more-handle{width:36px;height:4px;border-radius:2px;background:var(--border2);margin:4px auto 8px;}
 .more-title{font:600 11px 'DM Mono',monospace;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);padding:0 10px 6px;}
@@ -1298,16 +1287,6 @@ body.kids-on #player-desc-btn{display:none !important;}
             </div>
             <div class="settings-row-action" style="color:var(--accent);font-size:12px;font-weight:500">Install ↓</div>
           </div>
-          <div class="settings-row" style="cursor:pointer" onclick="shareNoSuggest()" id="settings-share-row" role="button" tabindex="0">
-            <div class="settings-row-icon" style="color:var(--accent)">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
-            </div>
-            <div class="settings-row-text">
-              <div class="settings-row-label">Share NoSuggest</div>
-              <div class="settings-row-sub">Know someone tired of the algorithm? Share NoSuggest with them.</div>
-            </div>
-            <div class="settings-row-action" style="color:var(--accent);font-size:12px;font-weight:500">Share ↗</div>
-          </div>
         </div>
       </div>
 
@@ -1556,11 +1535,6 @@ body.kids-on #player-desc-btn{display:none !important;}
       
       <div id="featured-badges-hidden" style="display:none" aria-hidden="true">
       <div class="badge-cell">
-        <a href="https://dofollow.tools" target="_blank" rel="noopener noreferrer" aria-label="Dofollow.Tools">
-          <img src="https://dofollow.tools/badge/badge_dark.svg" alt="Featured on Dofollow.Tools" width="200" height="54" loading="lazy"/>
-        </a>
-      </div>
-      <div class="badge-cell">
         <a href="https://launchigniter.com/product/nosuggest?ref=badge-nosuggest" target="_blank" rel="noopener noreferrer" aria-label="LaunchIgniter">
           <img src="https://launchigniter.com/api/badge/nosuggest?theme=dark" alt="Featured on LaunchIgniter" width="212" height="55" loading="lazy"/>
         </a>
@@ -1776,7 +1750,7 @@ body.kids-on #player-desc-btn{display:none !important;}
     <div class="more-title" id="more-title">More</div>
     <button type="button" class="more-row" id="more-settings" onclick="pickMore('settings')">
       <span class="more-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span>
-      <span class="more-text"><span class="more-label">Settings</span><span class="more-sub">Theme, share, Kids Mode, backup and packs</span></span>
+      <span class="more-text"><span class="more-label">Settings</span><span class="more-sub">Theme, Kids Mode, backup and packs</span></span>
       <svg class="more-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
     </button>
     <button type="button" class="more-row" id="more-help" onclick="pickMore('help')">
@@ -1789,6 +1763,16 @@ body.kids-on #player-desc-btn{display:none !important;}
       <span class="more-text"><span class="more-label">Contact</span><span class="more-sub">Questions, bug reports and feedback</span></span>
       <svg class="more-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
     </button>
+    <button type="button" class="more-row" id="more-share" onclick="pickMore('share')">
+      <span class="more-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg></span>
+      <span class="more-text"><span class="more-label">Share NoSuggest</span><span class="more-sub">Send it to someone tired of the algorithm</span></span>
+      <svg class="more-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+    </button>
+    <a class="more-row" id="more-review" href="https://www.trustpilot.com/evaluate/nosuggest.com" target="_blank" rel="noopener noreferrer" onclick="if(STORE.kidsMode)event.preventDefault();else closeMoreSheet()">
+      <span class="more-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-2.9-5.6 2.9 1.1-6.2L3 9.6l6.2-.9z"/></svg></span>
+      <span class="more-text"><span class="more-label">Write a review</span><span class="more-sub">Tell others what you think on Trustpilot</span></span>
+      <svg class="more-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+    </a>
   </div>
 
   <div id="nav-install-strip">
@@ -1798,24 +1782,7 @@ body.kids-on #player-desc-btn{display:none !important;}
   </div>
 
   
-  <div id="share-strip-backdrop"></div>
-  <div id="nav-share-strip" role="dialog" aria-modal="true" aria-labelledby="share-strip-title">
-    <div class="ss-icon">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
-    </div>
-    <div class="ss-title" id="share-strip-title">Finding NoSuggest helpful?</div>
-    <div class="ss-body">We have zero ads and no marketing budget. NoSuggest will always be free. It only grows through word of mouth when kind people like you help.</div>
-    <div class="ss-actions">
-      <button class="pack-btn-secondary" onclick="dismissShareStrip()">Later</button>
-      <button class="pack-btn-primary" onclick="shareFromStrip()">Share</button>
-    </div>
-    <div class="ss-actions ss-extra" id="ss-extra" hidden>
-      <button type="button" class="ss-btn-ext" onclick="openExtensionStore()">Desktop Chrome extension</button>
-      <button type="button" class="ss-btn-review" onclick="openExtensionReview()">Write a review</button>
-    </div>
-  </div>
-
-  <div id="desktop-share-backdrop"><div id="desktop-share-modal" role="dialog" aria-modal="true" aria-labelledby="desktop-share-title" aria-describedby="desktop-share-description"><div class="dsm-title" id="desktop-share-title">Share NoSuggest</div><div class="dsm-body" id="desktop-share-description">Choose a destination. Social networks build the link preview from NoSuggest's Open Graph image and details.</div><div class="dsm-actions"><button class="dsm-btn dsm-primary" onclick="copyDesktopShare()">Copy message</button><button class="dsm-btn" onclick="shareDesktopLinkedIn()">LinkedIn</button><button class="dsm-btn" onclick="shareDesktopX()">X</button><button class="dsm-btn" onclick="shareDesktopFacebook()">Facebook</button><button class="dsm-btn" onclick="shareDesktopWhatsApp()">WhatsApp</button><button class="dsm-btn" onclick="shareDesktopGmail()">Gmail</button><button class="dsm-btn" onclick="shareDesktopEmail()">Email app</button></div><button class="dsm-close" onclick="closeDesktopShare()">Cancel</button></div></div>
+  <div id="desktop-share-backdrop"><div id="desktop-share-modal" role="dialog" aria-modal="true" aria-labelledby="desktop-share-title" aria-describedby="desktop-share-description"><div class="dsm-title" id="desktop-share-title">Share NoSuggest</div><div class="dsm-body" id="desktop-share-description">Choose a destination. Social networks build the link preview from NoSuggest's Open Graph image and details.</div><div class="dsm-actions"><button class="dsm-btn dsm-primary" onclick="copyDesktopShare()">Copy message</button><a class="dsm-btn" id="dsm-linkedin" target="_blank" rel="noopener noreferrer" onclick="closeDesktopShare()">LinkedIn</a><a class="dsm-btn" id="dsm-x" target="_blank" rel="noopener noreferrer" onclick="closeDesktopShare()">X</a><a class="dsm-btn" id="dsm-facebook" target="_blank" rel="noopener noreferrer" onclick="closeDesktopShare()">Facebook</a><a class="dsm-btn" id="dsm-whatsapp" target="_blank" rel="noopener noreferrer" onclick="closeDesktopShare()">WhatsApp</a><a class="dsm-btn" id="dsm-gmail" target="_blank" rel="noopener noreferrer" onclick="closeDesktopShare()">Gmail</a><button class="dsm-btn" onclick="shareDesktopEmail()">Email app</button></div><button class="dsm-close" onclick="closeDesktopShare()">Cancel</button></div></div>
   
   <div id="ios-sheet-backdrop" onclick="closeIosSheet()"></div>
   <div id="ios-sheet">
@@ -2390,16 +2357,29 @@ function triggerInstallFromSettings(){
 
 const NOSUGGEST_SHARE={title:'NoSuggest',text:"I use NoSuggest to watch YouTube without the algorithm deciding what's next. No recommendations, no Shorts, no rabbit holes — just the channels you choose. Free, no sign-up.",url:'https://www.nosuggest.com/'};
 function isMobileShareDevice(){if(navigator.userAgentData&&typeof navigator.userAgentData.mobile==='boolean')return navigator.userAgentData.mobile;return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)}
-function shareNoSuggest(){if(isMobileShareDevice()&&navigator.share){navigator.share(NOSUGGEST_SHARE).catch(e=>{if(e&&e.name!=='AbortError')copyShareTextFallback()});return}openDesktopShare()}
-function openDesktopShare(){document.getElementById('desktop-share-backdrop').classList.add('show');a11yOpenModal(document.getElementById('desktop-share-modal'),closeDesktopShare)}
-function closeDesktopShare(){document.getElementById('desktop-share-backdrop').classList.remove('show');a11yCloseModal()}
+function shareNoSuggest(){if(STORE.kidsMode)return;if(isMobileShareDevice()&&navigator.share){navigator.share(NOSUGGEST_SHARE).catch(e=>{if(e&&e.name!=='AbortError')copyShareTextFallback()});return}openDesktopShare()}
+function openDesktopShare(){
+  if(STORE.kidsMode) return;
+  const message = encodeURIComponent(desktopShareMessage());
+  const url = encodeURIComponent(NOSUGGEST_SHARE.url);
+  const destinations = {
+    linkedin: 'https://www.linkedin.com/company/nosuggest',
+    x: 'https://x.com/intent/post?text='+encodeURIComponent(NOSUGGEST_SHARE.text)+'&url='+url,
+    facebook: 'https://www.facebook.com/sharer/sharer.php?u='+url,
+    whatsapp: 'https://web.whatsapp.com/send?text='+message,
+    gmail: 'https://mail.google.com/mail/?view=cm&fs=1&su='+encodeURIComponent(NOSUGGEST_SHARE.title)+'&body='+message
+  };
+  for(const [id, href] of Object.entries(destinations)) document.getElementById('dsm-'+id).href = href;
+  document.getElementById('desktop-share-backdrop').classList.add('show');
+  a11yOpenModal(document.getElementById('desktop-share-modal'),closeDesktopShare);
+}
+function closeDesktopShare(){
+  const backdrop = document.getElementById('desktop-share-backdrop');
+  if(!backdrop.classList.contains('show')) return;
+  backdrop.classList.remove('show');
+  a11yCloseModal();
+}
 function desktopShareMessage(){return NOSUGGEST_SHARE.text+'\n\n'+NOSUGGEST_SHARE.url}
-function openShareDestination(url){const w=window.open(url,'_blank','noopener,noreferrer');if(!w)toast('Pop-up blocked. Please allow pop-ups and try again.',3500);else closeDesktopShare()}
-function shareDesktopLinkedIn(){openShareDestination('https://www.linkedin.com/company/nosuggest')}
-function shareDesktopX(){openShareDestination('https://x.com/intent/post?text='+encodeURIComponent(NOSUGGEST_SHARE.text)+'&url='+encodeURIComponent(NOSUGGEST_SHARE.url))}
-function shareDesktopFacebook(){openShareDestination('https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(NOSUGGEST_SHARE.url))}
-function shareDesktopWhatsApp(){openShareDestination('https://web.whatsapp.com/send?text='+encodeURIComponent(desktopShareMessage()))}
-function shareDesktopGmail(){openShareDestination('https://mail.google.com/mail/?view=cm&fs=1&su='+encodeURIComponent(NOSUGGEST_SHARE.title)+'&body='+encodeURIComponent(desktopShareMessage()))}
 function shareDesktopEmail(){location.href='mailto:?subject='+encodeURIComponent(NOSUGGEST_SHARE.title)+'&body='+encodeURIComponent(desktopShareMessage());closeDesktopShare()}
 function copyDesktopShare(){copyToClipboard(desktopShareMessage());closeDesktopShare();toast('Share message copied ✓')}
 function copyShareTextFallback(){copyToClipboard(desktopShareMessage());toast('Share message copied ✓')}
@@ -3213,24 +3193,34 @@ function navigateMain(name){
 
 /* "More" opens a small panel above the nav with Settings and Help. */
 function isMoreSheetOpen(){ return document.getElementById('more-sheet').classList.contains('show'); }
-function openMoreSheet(){
+function openMoreSheet(highlightReview = false){
   if(isMoreSheetOpen()){ closeMoreSheet(); return; }
   document.getElementById('more-settings').classList.toggle('current', currentScreen === 'settings');
   document.getElementById('more-help').classList.toggle('current', currentScreen === 'help');
   document.getElementById('more-backdrop').classList.add('show');
-  document.getElementById('more-sheet').classList.add('show');
+  const sheet = document.getElementById('more-sheet');
+  const review = highlightReview && !STORE.kidsMode ? document.getElementById('more-review') : null;
+  sheet.classList.toggle('review-highlight', !!review);
+  sheet.classList.add('show');
+  sheet.scrollTop = 0;
   document.getElementById('nav-more').setAttribute('aria-expanded', 'true');
-  a11yOpenModal(document.getElementById('more-sheet'), () => closeMoreSheet());
+  a11yOpenModal(sheet, () => closeMoreSheet(), review);
 }
 function closeMoreSheet(silent){
   if(!isMoreSheetOpen()) return;
   document.getElementById('more-backdrop').classList.remove('show');
-  document.getElementById('more-sheet').classList.remove('show');
+  document.getElementById('more-sheet').classList.remove('show', 'review-highlight');
   document.getElementById('nav-more').setAttribute('aria-expanded', 'false');
   if(silent){ _a11yModalEl = null; _a11yCloseFn = null; _a11yLastFocused = null; }
-  else a11yCloseModal();
+  else {
+    a11yCloseModal();
+    if(document.activeElement === document.body || document.getElementById('more-sheet').contains(document.activeElement)){
+      document.getElementById('nav-more').focus({preventScroll:true});
+    }
+  }
 }
 function pickMore(name){
+  if(name === 'share'){ closeMoreSheet(); shareNoSuggest(); return; }
   closeMoreSheet(true);
   if(name === 'contact'){ if(!STORE.kidsMode) openContact(); return; }
   showScreen(name);
@@ -3800,12 +3790,12 @@ function applyKidsMode(){
   document.body.classList.toggle('kids-on', on);
   document.getElementById('kids-banner').classList.toggle('show', on);
   
-  const kidsHide = ['settings-share-row','settings-vpc-row','settings-site-footer','more-contact','nav-share-strip','share-strip-backdrop','desktop-share-backdrop'];
+  const kidsHide = ['settings-vpc-row','settings-site-footer','more-contact','more-share','more-review','desktop-share-backdrop'];
   kidsHide.forEach(id => {
     const el = document.getElementById(id);
     if(el) el.style.display = on ? 'none' : '';
   });
-  if(on){ closeMoreSheet(true); closeShareStrip(); closeDesktopShare(); closeDescription(true); closeContact(); }
+  if(on){ closeMoreSheet(true); closeDesktopShare(); closeDescription(true); closeContact(); }
   /* Re-draw feed rows so "See more" buttons appear/disappear immediately. */
   FEED_RENDERED.forEach((list, chId) => {
     const ch = STORE.channels.find(c => c.id === chId);
@@ -3929,7 +3919,7 @@ function showKidsLock(){
     else if(document.webkitFullscreenElement && document.webkitExitFullscreen) document.webkitExitFullscreen();
   }catch(e){}
   /* Close anything else that is open so nothing sits on top of, or behind, the lock. */
-  ['pin-overlay','contact-backdrop','kids-limit-backdrop','vpc-backdrop','export-modal-backdrop','pack-modal-backdrop','pack-confirm-backdrop','remove-ch-backdrop','share-strip-backdrop','nav-share-strip','desktop-share-backdrop','more-backdrop','more-sheet']
+  ['pin-overlay','contact-backdrop','kids-limit-backdrop','vpc-backdrop','export-modal-backdrop','pack-modal-backdrop','pack-confirm-backdrop','remove-ch-backdrop','desktop-share-backdrop','more-backdrop','more-sheet']
     .forEach(id => { const el = document.getElementById(id); if(el) el.classList.remove('show'); });
   pinBuffer = ''; pinMode = ''; _removeChId = '';
   _a11yModalEl = null; _a11yCloseFn = null;
@@ -5993,88 +5983,19 @@ function removeResumeItem(videoId){
   }
 }
 
+/* Every 10th open, show the More menu over the Feed. Skipped in Kids Mode,
+   while a video is open, or while any dialog is on screen. */
 function initSessionBanner(){
   const count = STORE.sessionCount + 1;
   STORE.sessionCount = count;
+  if(count % 10 !== 0) return;
 
-  if(count % 25 !== 0) return;
-  if(STORE.kidsMode) return;
-
-  openShareStrip();
-}
-
-/* Extension store links. The extra buttons show only in a browser the extension
-   exists for: desktop Chrome, desktop Edge, and Firefox (desktop and Android). */
-const CHROME_EXTENSION_URL  = 'https://chromewebstore.google.com/detail/nosuggest-redirect/fcbfdbnikbegflnpkgefonmjbnpblcan';
-const CHROME_REVIEW_URL     = CHROME_EXTENSION_URL + '/reviews';
-const EDGE_EXTENSION_URL    = 'https://microsoftedge.microsoft.com/addons/detail/nosuggest-redirect/hgbibnmmmjgngcpipefpajchhncocdpd';
-const EDGE_REVIEW_URL       = EDGE_EXTENSION_URL;
-const FIREFOX_EXTENSION_URL = 'https://addons.mozilla.org/firefox/addon/nosuggest-redirect/';
-const FIREFOX_REVIEW_URL    = FIREFOX_EXTENSION_URL + 'reviews/';
-
-const STORE_CHROME  = { label:'Desktop Chrome extension', installUrl:CHROME_EXTENSION_URL,  reviewUrl:CHROME_REVIEW_URL };
-const STORE_EDGE    = { label:'Desktop Edge extension',   installUrl:EDGE_EXTENSION_URL,    reviewUrl:EDGE_REVIEW_URL };
-const STORE_FIREFOX = { label:'Firefox extension',        installUrl:FIREFOX_EXTENSION_URL, reviewUrl:FIREFOX_REVIEW_URL };
-let currentExtStore = null;
-
-function getExtensionStore(){
-  const ua = navigator.userAgent;
-  /* Firefox desktop and Android. The extension needs Firefox 140+ (desktop) or 142+ (Android). */
-  const ff = ua.match(/Firefox\/(\d+)/);
-  if(ff && !/Seamonkey/i.test(ua)){
-    const needed = /Android/i.test(ua) ? 142 : 140;
-    return parseInt(ff[1], 10) >= needed ? STORE_FIREFOX : null;
-  }
-  /* Chrome and Edge extensions are desktop only. */
-  if(isMobileShareDevice()) return null;
-  if(navigator.brave) return null;
-  const brands = navigator.userAgentData && navigator.userAgentData.brands;
-  if(brands && brands.length){
-    if(brands.some(b => b.brand === 'Google Chrome'))  return STORE_CHROME;
-    if(brands.some(b => b.brand === 'Microsoft Edge')) return STORE_EDGE;
-    return null;
-  }
-  if(/Edg\//.test(ua)) return STORE_EDGE;
-  if(/Chrome\//.test(ua) && !/OPR\/|Vivaldi|SamsungBrowser|YaBrowser/.test(ua)) return STORE_CHROME;
-  return null;
-}
-
-function openExtensionStore(){
-  const url = currentExtStore && currentExtStore.installUrl;
-  closeShareStrip();
-  if(url) window.open(url, '_blank', 'noopener');
-}
-
-function openExtensionReview(){
-  const url = currentExtStore && currentExtStore.reviewUrl;
-  closeShareStrip();
-  if(url) window.open(url, '_blank', 'noopener');
-}
-
-function openShareStrip(){
-  currentExtStore = getExtensionStore();
-  const showExt = !!currentExtStore;
-  document.getElementById('ss-extra').hidden = !showExt;
-  document.getElementById('nav-share-strip').classList.toggle('with-ext', showExt);
-  if(showExt) document.querySelector('#ss-extra .ss-btn-ext').textContent = currentExtStore.label;
-  document.getElementById('share-strip-backdrop').classList.add('show');
-  document.getElementById('nav-share-strip').classList.add('show');
-  a11yOpenModal(document.getElementById('nav-share-strip'), dismissShareStrip);
-}
-
-function closeShareStrip(){
-  document.getElementById('share-strip-backdrop').classList.remove('show');
-  document.getElementById('nav-share-strip').classList.remove('show');
-  a11yCloseModal();
-}
-
-function dismissShareStrip(){
-  closeShareStrip();
-}
-
-function shareFromStrip(){
-  closeShareStrip();
-  shareNoSuggest();
+  setTimeout(() => {
+    if(STORE.kidsMode || currentScreen !== 'feed' || document.hidden) return;
+    const overlay = document.getElementById('player-overlay');
+    if((overlay && overlay.classList.contains('open')) || _a11yModalEl || isMoreSheetOpen()) return;
+    openMoreSheet(true);
+  }, 1000);
 }
 
 let _exportCode = '';
@@ -6089,12 +6010,13 @@ function a11yFocusablesIn(container){
   )).filter(el => el.offsetParent !== null); 
 }
 
-function a11yOpenModal(modalEl, closeFn){
+function a11yOpenModal(modalEl, closeFn, initialFocus){
   _a11yLastFocused = document.activeElement;
   _a11yModalEl     = modalEl;
   _a11yCloseFn     = closeFn;
   const focusables = a11yFocusablesIn(modalEl);
-  if(focusables.length) focusables[0].focus();
+  const initial = focusables.includes(initialFocus) ? initialFocus : focusables[0];
+  if(initial) initial.focus();
 }
 
 function a11yCloseModal(){
@@ -7062,6 +6984,8 @@ document.addEventListener('visibilitychange', () => {
        repeat requests from many users still reuse one YouTube call. If the user is on another
        screen, the refresh runs when they next open Feed. */
     const awayMs = _lastHiddenAt ? Date.now() - _lastHiddenAt : 0;
+    /* Back after 60+ minutes counts as a new open for the More menu nudge. */
+    if(awayMs >= 60 * 60 * 1000 && STORE.hasLaunched && STORE.policyAccepted) initSessionBanner();
     const playerOpen = !!(overlay && overlay.classList.contains('open'));
     if(awayMs >= FEED_RESUME_REFRESH_MS && feedEverInitialized && STORE.hasLaunched && STORE.policyAccepted){
       /* Never refresh behind an open video: it would spend API calls and could show the
