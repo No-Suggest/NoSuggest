@@ -4700,6 +4700,7 @@ document.getElementById('feed-refresh-btn').onclick = async () => {
   /* Every channel fetched in the last 10 minutes: redraw from the device, no backend call. */
   const age = feedFreshAge();
   if(age !== null){
+    initSessionBanner();         // no page load here, so count this Reload for the More menu nudge
     feedExplicitReload = true;   // explicit Reload drops every pin, seen or not
     initFeed();
     const fb = document.getElementById('feed-body');
