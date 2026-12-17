@@ -1,4 +1,4 @@
-const CACHE = 'nosuggest-v14';
+const CACHE = 'nosuggest-v15';
 const APP_SHELL = [
   '/',
   '/index.html',
