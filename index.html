@@ -4755,6 +4755,37 @@ let ytPlayer            = null;
 let videoEndedNaturally = false;
 let playerGeneration    = 0;
 let playerReadyTimer    = null;
+let playerStallTimer    = null;
+
+/* ── YouTube player host choice ──────────────────────────────────────
+   NoSuggest prefers the privacy-enhanced youtube-nocookie.com player. Some networks
+   (e.g. campus or work filters) let that player LOAD but stop it from PLAYING: it keeps
+   restarting ("blinking") without ever raising onError, so the readiness timeout never
+   helps. A short watchdog spots the blinking within a few seconds and switches to the
+   standard player once, and remembers that in memory only (no storage) so closing and
+   reopening a video, or opening the next one, goes straight to the standard player.
+   The memory clears on a network change, after a few hours, or on app reload. */
+const YT_HOST_NOCOOKIE = 'https://www.youtube-nocookie.com';
+const YT_HOST_STANDARD = 'https://www.youtube.com';
+const NOCOOKIE_SKIP_MS = 6 * 60 * 60 * 1000;
+let nocookieSkipUntil  = 0;
+function preferredPlayerHost(){
+  return Date.now() < nocookieSkipUntil ? YT_HOST_STANDARD : YT_HOST_NOCOOKIE;
+}
+function skipNocookieForNow(){ nocookieSkipUntil = Date.now() + NOCOOKIE_SKIP_MS; }
+function resetPlayerHostPreference(){ nocookieSkipUntil = 0; }
+window.addEventListener('online', resetPlayerHostPreference);
+try{
+  if(navigator.connection && navigator.connection.addEventListener){
+    navigator.connection.addEventListener('change', resetPlayerHostPreference);
+  }
+} catch(e){}
+function clearPlayerStallWatch(){
+  if(playerStallTimer){
+    clearInterval(playerStallTimer);
+    playerStallTimer = null;
+  }
+}
 
 /* ── Screen Wake Lock ─────────────────────────────────────────────────
    Keeps the screen on while a video is PLAYING. Feature-detected: on browsers
@@ -4899,6 +4930,7 @@ function openPlayer(videoId, title, channelName, publishedAt, thumb){
 
   function destroyCurrentPlayer(){
     clearPlayerReadyTimer();
+    clearPlayerStallWatch();
     if(ytPlayer){
       try{ ytPlayer.destroy(); } catch(e){}
       ytPlayer = null;
@@ -4915,19 +4947,104 @@ function openPlayer(videoId, title, channelName, publishedAt, thumb){
     watchLink.href = 'https://www.youtube.com/watch?v=' + encodeURIComponent(videoId);
   }
 
+  /* One switch per video, to the other host. Normally nocookie -> standard. If this video
+     started on the standard player only because of the remembered network block, a
+     standard-player failure gets one try on the private player instead (and the memory is
+     cleared), so the remembered choice can never make playback worse. */
+  const startedOnStandardBySkip = preferredPlayerHost() === YT_HOST_STANDARD;
   function tryStandardHost(reason){
-    if(!isCurrentPlayer() || triedFallbackDomain || activeHost === 'https://www.youtube.com') return false;
+    if(!isCurrentPlayer() || triedFallbackDomain) return false;
+    if(activeHost === YT_HOST_STANDARD){
+      if(!startedOnStandardBySkip) return false;
+      triedFallbackDomain = true;
+      resetPlayerHostPreference();
+      console.warn('[NoSuggest] Standard player failed; retrying privacy-enhanced player:', reason);
+      createPlayer(YT_HOST_NOCOOKIE);
+      return true;
+    }
     triedFallbackDomain = true;
     console.warn('[NoSuggest] Privacy-enhanced player failed; retrying standard YouTube player:', reason);
-    toast('Private player unavailable. Retrying standard player…', 3000);
-    createPlayer('https://www.youtube.com');
+    toast('Private player unavailable. Switching to standard player…', 3000);
+    createPlayer(YT_HOST_STANDARD);
     return true;
+  }
+
+  /* Playback watchdog for the privacy-enhanced player. Two separate checks:
+     1. BLINKING (filtered network): the embed restarts itself - the iframe page reloads,
+        onReady fires again, or the player drops from buffering back to unstarted. Two such
+        restarts = switch now (about 2-4 s). This is a strong signal, so it is remembered.
+     2. SLOW BUFFERING (slow network): buffering for STALL_MS with no progress. Switch for
+        this video only; remembered only if the standard player then really plays.
+     A player sitting quietly unstarted/cued (autoplay blocked, waiting for a tap) or paused
+     by the user is never treated as a failure. Stops as soon as the playhead moves 1 s. */
+  const STALL_MS = 15000, STALL_POLL_MS = 1000, STALL_WATCH_MAX_MS = 120000, BLINK_LIMIT = 2;
+  let stall = null;
+  function resetStallState(){
+    stall = { readyCount:0, iframeLoads:0, cycles:0, lastState:null, sawBuffering:false,
+              baseline:null, busySince:0, startedAt:Date.now(), confirmed:false, viaBlink:false };
+  }
+  function blinkCount(){
+    if(!stall) return 0;
+    return Math.max(0, stall.iframeLoads - 1) + Math.max(0, stall.readyCount - 1) + stall.cycles;
+  }
+  function switchAway(reason, viaBlink){
+    clearPlayerStallWatch();
+    if(!isCurrentPlayer()) return;
+    if(viaBlink && activeHost === YT_HOST_NOCOOKIE) skipNocookieForNow();
+    if(!tryStandardHost(reason)){
+      showPlayerFailure("The video player couldn't start here. You can still open the video on YouTube.");
+    }
+  }
+  function checkBlinking(){
+    /* Runs for both hosts: if the standard player blinks too, stop and offer YouTube. */
+    if(!isCurrentPlayer() || !stall || stall.confirmed) return;
+    if(blinkCount() >= BLINK_LIMIT){
+      switchAway(`${activeHost === YT_HOST_NOCOOKIE ? 'Privacy-enhanced' : 'Standard'} player keeps restarting (reloads ${stall.iframeLoads}, ready ${stall.readyCount}, restarts ${stall.cycles})`, true);
+    }
+  }
+  function markPlaybackConfirmed(){
+    if(!stall || stall.confirmed) return;
+    stall.confirmed = true;
+    clearPlayerStallWatch();
+    /* Standard player played after the private one stalled: remember for this network. */
+    if(activeHost === YT_HOST_STANDARD && triedFallbackDomain) skipNocookieForNow();
+  }
+  function checkPlaybackProgress(){
+    if(!isCurrentPlayer() || !stall || stall.confirmed || !ytPlayer){ clearPlayerStallWatch(); return; }
+    let t = NaN, state = NaN;
+    try{ if(ytPlayer.getCurrentTime) t = Number(ytPlayer.getCurrentTime()); } catch(e){}
+    try{ if(ytPlayer.getPlayerState) state = Number(ytPlayer.getPlayerState()); } catch(e){}
+    if(Number.isFinite(t)){
+      if(stall.baseline === null) stall.baseline = t;
+      else if(t - stall.baseline >= 1){ markPlaybackConfirmed(); return; }
+    }
+    checkBlinking();
+    if(!playerStallTimer) return;
+    if(activeHost !== YT_HOST_NOCOOKIE){
+      if(Date.now() - stall.startedAt >= STALL_WATCH_MAX_MS) clearPlayerStallWatch();
+      return; // standard player: no slow-buffer switch, only success/blink checks
+    }
+    const now = Date.now();
+    /* Paused, unstarted or cued = waiting for the viewer (e.g. autoplay blocked), not stalled. */
+    if(state === 2 || state === -1 || state === 5){ stall.busySince = 0; stall.sawBuffering = false; return; }
+    const buffering = Number.isFinite(state) ? state === 3 : stall.sawBuffering;
+    if(buffering && !stall.busySince) stall.busySince = now;
+    if(stall.busySince && now - stall.busySince >= STALL_MS){
+      switchAway('Privacy-enhanced player stalled without playing', false);
+      return;
+    }
+    if(now - stall.startedAt >= STALL_WATCH_MAX_MS) clearPlayerStallWatch();
+  }
+  function startStallWatch(){
+    if(playerStallTimer || !stall || stall.confirmed) return;
+    playerStallTimer = setInterval(checkPlaybackProgress, STALL_POLL_MS);
   }
 
   function createPlayer(host){
     if(!isCurrentPlayer()) return;
     activeHost = host;
     destroyCurrentPlayer();
+    resetStallState();
 
     const div = document.createElement('div');
     div.id = 'player-iframe';
@@ -4951,6 +5068,8 @@ function openPlayer(videoId, title, channelName, publishedAt, thumb){
             if(!isCurrentPlayer()) return;
             ready = true;
             clearPlayerReadyTimer();
+            if(stall){ stall.readyCount++; checkBlinking(); }
+            if(!isCurrentPlayer() || activeHost !== host) return;
             if(startSeconds > 0 && !resumeToastShown){
               resumeToastShown = true;
               toast('Resuming from ' + formatSeconds(startSeconds), 3500);
@@ -4977,6 +5096,18 @@ currentVideoData.title = d.title;
           },
           onStateChange: e => {
             if(!isCurrentPlayer()) return;
+            if(stall && !stall.confirmed){
+              const st = Number(e.data);
+              if(st === YT.PlayerState.BUFFERING) stall.sawBuffering = true;
+              /* Dropping from buffering/playing back to unstarted = the embed restarted. */
+              if(st === YT.PlayerState.UNSTARTED && (stall.lastState === YT.PlayerState.BUFFERING || stall.lastState === YT.PlayerState.PLAYING)){
+                stall.cycles++;
+              }
+              if(st === YT.PlayerState.PAUSED){ stall.busySince = 0; stall.sawBuffering = false; }
+              stall.lastState = st;
+              checkBlinking();
+              if(!isCurrentPlayer() || activeHost !== host) return;
+            }
             if(e.data === YT.PlayerState.ENDED){
               videoEndedNaturally = true;
               deleteResumeEntry(videoId);
@@ -4992,6 +5123,7 @@ currentVideoData.title = d.title;
           onError: e => {
             if(!isCurrentPlayer()) return;
             clearPlayerReadyTimer();
+            clearPlayerStallWatch();
             const code = Number(e.data);
             /* Any error from the privacy-enhanced (nocookie) player gets one retry on the
                standard youtube.com player, whatever the code. Some networks (school, work,
@@ -5008,6 +5140,21 @@ currentVideoData.title = d.title;
           }
         }
       });
+      /* Count iframe page loads from the start (before onReady too): a filter that bounces
+         the embed makes it reload repeatedly. Then start the watchdog. */
+      try{
+        const frame = ytPlayer.getIframe ? ytPlayer.getIframe() : document.getElementById('player-iframe');
+        if(frame && frame.tagName === 'IFRAME'){
+          const myStall = stall;
+          frame.addEventListener('load', () => {
+            if(isCurrentPlayer() && myStall && stall === myStall){
+              myStall.iframeLoads++;
+              checkBlinking();
+            }
+          });
+        }
+      } catch(err){}
+      startStallWatch();
     } catch(err){
       if(tryStandardHost('Player initialization exception')) return;
       showPlayerFailure("The video player couldn't be started. You can still open it on YouTube.");
@@ -5015,7 +5162,7 @@ currentVideoData.title = d.title;
     }
     // A blocked nocookie host may never dispatch onReady or onError.
     // Retry the standard host once after a bounded wait. Not run for fallback.
-    if(host === 'https://www.youtube-nocookie.com'){
+    if(host === YT_HOST_NOCOOKIE && ytPlayer){
       playerReadyTimer = setTimeout(() => {
         if(!ready && isCurrentPlayer()){
           if(!tryStandardHost('Privacy-enhanced player readiness timeout')){
@@ -5029,13 +5176,13 @@ currentVideoData.title = d.title;
   if(typeof YT !== 'undefined' && YT.Player){
     requestAnimationFrame(() => {
       if(!isCurrentPlayer()) return;
-      createPlayer('https://www.youtube-nocookie.com');
+      createPlayer(preferredPlayerHost());
     });
   } else {
     window.createPlayerPending = () => {
       if(!isCurrentPlayer()) return;
       clearPlayerReadyTimer();
-      createPlayer('https://www.youtube-nocookie.com');
+      createPlayer(preferredPlayerHost());
     };
     reloadYouTubeApiScript();
     /* Do not wait forever for the script: say so, and offer YouTube itself. */
@@ -5108,6 +5255,7 @@ function closePlayer(){
   // Invalidate all callbacks and pending initialization before touching iframe.
   playerGeneration++;
   clearPlayerReadyTimer();
+  clearPlayerStallWatch();
   window.createPlayerPending = null;
   releaseScreenWakeLock();
 
