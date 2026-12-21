@@ -845,6 +845,36 @@ body.kids-on .feed-remove-btn,body.kids-on #feed-add-bar{display:none !important
 .search-alt-hint{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:0 0 14px;padding:0.7rem 0.85rem;border:1px dashed var(--border2);border-radius:var(--radius-sm);font-size:13px;color:var(--muted);}
 .search-alt-btn{background:none;border:none;padding:4px 0;color:var(--accent);font:600 13px 'Outfit',sans-serif;cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-align:left;}
 .search-alt-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px;}
+/* PLAYLIST */
+.pl-header{margin:0 0 12px;padding:0.75rem 0.85rem;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-sm);min-width:0;}
+.pl-title{font-size:14px;font-weight:600;color:var(--text);line-height:1.35;word-break:break-word;}
+.pl-sub{margin-top:3px;font-size:11px;color:var(--faint);font-family:'DM Mono',monospace;word-break:break-word;}
+.pl-more-wrap{display:flex;flex-direction:column;align-items:center;gap:6px;margin:6px 0 14px;}
+.pl-more-btn{min-height:40px;padding:0 1.2rem;background:none;border:1px solid var(--border2);border-radius:var(--radius-sm);color:var(--accent);font:600 13px 'Outfit',sans-serif;cursor:pointer;}
+.pl-more-btn:disabled{opacity:0.6;cursor:default;}
+.pl-more-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+.pl-more-note{font-size:11px;color:var(--faint);font-family:'DM Mono',monospace;text-align:center;}
+.pl-recent{text-align:left;margin:-2rem -0.75rem 2.25rem;}
+.pl-recent-label{font-size:11px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--faint);font-family:'DM Mono',monospace;margin-bottom:0.6rem;}
+.pl-recent-item{display:flex;align-items:stretch;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-sm);margin-bottom:8px;overflow:hidden;min-width:0;}
+.pl-recent-open{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;padding:0.65rem 0.8rem;background:none;border:none;text-align:left;cursor:pointer;color:var(--text);font-family:'Outfit',sans-serif;}
+.pl-recent-open:active{opacity:0.8;}
+.pl-recent-title{font-size:13.5px;font-weight:500;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.pl-recent-title.untitled{color:var(--muted);font-style:italic;}
+.pl-recent-sub{font-size:10.5px;color:var(--faint);font-family:'DM Mono',monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.pl-recent-act{flex-shrink:0;width:44px;background:none;border:none;border-left:1px solid var(--border);color:var(--faint);font-size:16px;cursor:pointer;}
+.pl-recent-act:hover{color:var(--text);}
+.pl-recent-open:focus-visible,.pl-recent-act:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;}
+.pl-name-form{display:flex;gap:8px;align-items:center;flex:1;min-width:0;padding:0.45rem 0.55rem;}
+.pl-name-form input{flex:1;min-width:0;font:15px 'Outfit',sans-serif;padding:0.5rem 0.6rem;border:1px solid var(--border2);border-radius:var(--radius-sm);background:var(--bg);color:var(--text);}
+.pl-name-form input:focus{outline:2px solid var(--accent);outline-offset:0;}
+.pl-name-form button{flex-shrink:0;height:36px;padding:0 0.8rem;border-radius:var(--radius-sm);font:600 13px 'Outfit',sans-serif;cursor:pointer;}
+.pl-name-save{background:var(--accent);color:var(--on-accent);border:none;}
+.pl-name-cancel{background:none;color:var(--muted);border:1px solid var(--border2);}
+.pl-namebar{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;margin-top:8px;padding-top:8px;border-top:1px solid var(--border);font-size:12px;color:var(--muted);min-width:0;}
+.pl-namebar .pl-name-form{padding:0;flex-basis:100%;}
+.pl-namebar-text{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+/* END PLAYLIST */
 .search-cap-notice{padding:0.6rem 0.2rem 0.9rem;font-size:12px;color:var(--muted);font-family:'DM Mono',monospace;text-align:center;}
 
 .saved-header{padding:calc(var(--safe-top) + 1.2rem) 1.25rem 1rem;border-bottom:1px solid var(--border);background:var(--bg);position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;}
@@ -1694,6 +1724,7 @@ body.kids-on #player-desc-btn{display:none !important;}
     <div class="screen-body" id="search-body">
       <div id="search-pane">
       <div class="search-empty-state" id="search-empty">
+        <div class="pl-recent" id="pl-recent" style="display:none"></div>
         <div class="big-icon">🔍</div>
         <p id="search-empty-text"></p>
       </div>
@@ -5492,7 +5523,7 @@ function isVideoSaved(id){ return STORE.savedVideos.some(v => v.id === id); }
      Both modes
        • YouTube video link     → /videos?ids= (1 unit)   → video card; playback only when tapped
        • YouTube channel link   → /search?q=@handle|UC…   (1 unit) → channel card with + Add
-       • playlist link          → message; nothing is sent
+       • playlist link          → /playlist?list= (2-3 units per 50 videos) → playlist results
    Results are never cached on the device; the Worker caches them. */
 let searchMode = '';              // 'channels' or 'videos' while the search page is open
 let searchReturnTo = '';          // where Back returns: 'saved' (Library) or 'feed'
@@ -5507,7 +5538,7 @@ const SEARCH_MODES = {
     title: 'Search Videos',
     placeholder: 'Keyword or paste a YouTube link',
     aria: 'Search YouTube videos by keyword, or paste a YouTube link',
-    empty: '<b>Find YouTube videos</b><br/>Type a keyword, or paste a YouTube video link.'
+    empty: '<b>Find YouTube videos</b><br/>Type a keyword, or paste a YouTube<br/>video or playlist link.'
   }
 };
 let videoSearchGeneration = 0;
@@ -5546,6 +5577,7 @@ function resetSearchView(showEmpty){
   e.err.classList.remove('quota-notice');
   e.empty.style.display = showEmpty ? 'block' : 'none';
   searchShownKey = '';
+  if(showEmpty) renderRecentPlaylists();
 }
 function showSearchError(msg){
   const e = searchEls();
@@ -5567,6 +5599,7 @@ function applySearchMode(){
   input.placeholder = m.placeholder;
   input.setAttribute('aria-label', m.aria);
   document.getElementById('search-empty-text').innerHTML = m.empty;
+  renderRecentPlaylists();
 }
 /* Opens Channels or Videos search with an empty box and no old results.
    opts.returnTo: 'saved' (Library) or 'feed' — where Back goes. */
@@ -5697,11 +5730,11 @@ function handleSearchLink(raw){
     return;
   }
   if(host === 'youtube.com' && url.pathname.replace(/\/+$/, '') === '/playlist'){
-    showSearchError('Playlists aren\'t supported in NoSuggest. Open a single video from the playlist and paste its link instead.');
+    handlePlaylistId(url.searchParams.get('list') || '');
     return;
   }
   const videoId = extractYouTubeId(url.href);
-  if(videoId){ showVideoLinkCard(videoId); return; }
+  if(videoId){ showVideoLinkCard(videoId, PLAYLIST_ID_RE.test(url.searchParams.get('list') || '') ? url.searchParams.get('list') : ''); return; }
   const channel = host === 'youtube.com' ? extractChannelIdFromUrl(url.href) : null;
   if(channel && channel.legacy){
     showSearchError('A legacy /' + channel.legacyType + '/ link does not always match the channel\'s current @handle. Open the link on YouTube and paste the channel\'s @handle or /channel/ link instead.');
@@ -5784,7 +5817,7 @@ async function runSearch(q, full, fromLink){
 
 /* A pasted video link shows a result card first. If the lookup fails, a basic card is shown so the
    video can still be played — but only when the user taps it. */
-async function showVideoLinkCard(videoId){
+async function showVideoLinkCard(videoId, listId){
   const key = 'video:' + videoId;
   if(key === searchInFlightKey) return;
   if(key === searchShownKey && searchEls().wrap.style.display === 'block') return;
@@ -5796,12 +5829,254 @@ async function showVideoLinkCard(videoId){
     const video = Array.isArray(r.data) ? (r.data.find(v => v && v.id === videoId) || null) : null;
     if(!video){ showSearchError('That video could not be found. It may be private, deleted or unavailable.'); return; }
     renderSearchResults([{type:'video', ...video}], null, 'Video from your link', key, '');
+    if(listId) appendPlaylistHint(listId);
     return;
   }
   /* Offline, timeout or quota: the link itself is valid, so offer a basic card. */
   renderSearchResults([{type:'video', id:videoId, title:'', channel:'', channelId:'', publishedAt:'',
     thumb:`https://i.ytimg.com/vi/${videoId}/mqdefault.jpg`, basic:true}], null, 'Video from your link', key, '');
+  if(listId) appendPlaylistHint(listId);
 }
+
+/* ── PLAYLIST: a pasted playlist link is shown like video search results, in playlist order.
+   One page (up to 50) at a time; "Load more" fetches the next page. Playback is the normal
+   one-video-at-a-time player: no autoplay, no queue. Worker: /playlist?list=&page= */
+const PLAYLIST_ID_RE = /^(?:PL|OL|UU|FL)[A-Za-z0-9_-]{10,64}$/;
+let playlistState = null;   // { listId, key, next, count, shown }
+function appendPlaylistHint(listId){
+  const list = searchEls().list;
+  if(!list || !PLAYLIST_ID_RE.test(listId)) return;
+  list.insertAdjacentHTML('beforeend', `<div class="search-alt-hint">This video is part of a playlist.
+    <button type="button" class="search-alt-btn" onclick="runPlaylist(${esc(JSON.stringify(listId))})">Show the whole playlist</button></div>`);
+}
+function handlePlaylistId(listId){
+  if(/^(?:RD|UL)/.test(listId)){ showSearchError('That is a YouTube Mix, which YouTube builds from its recommendations, so NoSuggest doesn\'t open it. Paste a regular playlist link instead.'); return; }
+  if(/^(?:LL|WL)$/.test(listId)){ showSearchError('Liked videos and Watch later are private to your YouTube account, so they can\'t be opened here. Paste a public or unlisted playlist link instead.'); return; }
+  if(!PLAYLIST_ID_RE.test(listId)){ showSearchError('Could not read that playlist link. Copy the link from the playlist page (youtube.com/playlist?list=…) and try again.'); return; }
+  runPlaylist(listId);
+}
+function cleanPlaylistVideos(list){
+  return (Array.isArray(list) ? list : []).filter(v => v && YOUTUBE_VIDEO_ID_RE.test(v.id || '')).map(v => ({ ...v, type: 'video' }));
+}
+function playlistMoreHtml(st, skipped){
+  const note = [st.count ? `Showing ${st.shown} of ${st.count}` : `Showing ${st.shown}`,
+    skipped ? `${skipped} private or deleted video${skipped === 1 ? '' : 's'} skipped` : ''].filter(Boolean).join(' · ');
+  return `<div class="pl-more-wrap" id="pl-more-wrap">
+    ${st.next ? '<button type="button" class="pl-more-btn" id="pl-more-btn" onclick="loadMorePlaylist()">Load more videos</button>' : ''}
+    <div class="pl-more-note" aria-live="polite">${escHtml(note)}${st.next ? '' : (st.shown ? ' · End of playlist' : '')}</div>
+  </div>`;
+}
+async function runPlaylist(listId){
+  if(!PLAYLIST_ID_RE.test(listId)) return;
+  const key = 'pl:' + listId;
+  if(key === searchInFlightKey) return;
+  if(key === searchShownKey && searchEls().wrap.style.display === 'block'){ dismissSearchKeyboard(document.getElementById('search-input')); return; }
+  const e = searchEls();
+  e.err.style.display = 'none'; e.empty.style.display = 'none';
+  const r = await searchRequest(`${PROXY}/playlist?list=${encodeURIComponent(listId)}`, key, 'Fetching playlist…');
+  if(r.stale) return;
+  if(r.error){
+    if(r.error.code === 'PLAYLIST_UNSUPPORTED'){ handlePlaylistId(''); return; }
+    searchFailureMessage(r); return;
+  }
+  const d = r.data || {};
+  if(d.notFound){ showSearchError('That playlist could not be found. It may be private, deleted or unavailable.'); return; }
+  const vids = cleanPlaylistVideos(d.videos);
+  if(!vids.length && !d.nextPageToken){ showSearchError('This playlist has no playable videos.'); return; }
+  const p = d.playlist || {};
+  const st = { listId, key, next: typeof d.nextPageToken === 'string' ? d.nextPageToken : '', count: Number(p.count) || 0, shown: vids.length, skipped: Number(d.skipped) || 0 };
+  renderSearchResults(vids, null, 'Playlist', key, '');
+  rememberPlaylist(listId);
+  applyDefaultPlaylistName(listId, p.channelId);
+  playlistState = st;
+  const sub = [p.channel, st.count ? `${st.count} video${st.count === 1 ? '' : 's'}` : ''].filter(Boolean).join(' · ');
+  e.list.insertAdjacentHTML('afterbegin', `<div class="pl-header">
+    <div class="pl-title">${escHtml(p.title || 'YouTube playlist')}</div>
+    ${sub ? `<div class="pl-sub">${escHtml(sub)}</div>` : ''}
+    <div class="pl-namebar" id="pl-namebar"></div>
+  </div>`);
+  renderPlaylistNameBar(listId);
+  e.list.insertAdjacentHTML('beforeend', playlistMoreHtml(st, st.skipped));
+}
+async function loadMorePlaylist(){
+  const st = playlistState, btn = document.getElementById('pl-more-btn');
+  if(!st || !st.next || !btn || btn.disabled) return;
+  btn.disabled = true; btn.textContent = 'Loading…';
+  const restore = () => { const b = document.getElementById('pl-more-btn'); if(b){ b.disabled = false; b.textContent = 'Load more videos'; } };
+  const r = await searchRequest(`${PROXY}/playlist?list=${encodeURIComponent(st.listId)}&page=${encodeURIComponent(st.next)}`, st.key + '#' + st.next, 'Loading more videos…');
+  if(playlistState !== st || !document.getElementById('pl-more-wrap')) return;
+  if(r.stale){ restore(); return; }
+  if(r.error || (r.data && r.data.notFound)){
+    restore();
+    const c = r.error && r.error.code;
+    toast(c === 'LIST_QUOTA_EXHAUSTED' ? 'YouTube lookups are paused (daily quota reached). Try again later.'
+      : r.timedOut ? 'Loading timed out. Check your connection and try again.' : 'Could not load more videos. Try again.');
+    return;
+  }
+  const d = r.data || {};
+  const vids = cleanPlaylistVideos(d.videos);
+  const list = searchEls().list, arrivedAt = Date.now();
+  document.getElementById('pl-more-wrap').remove();
+  st.next = typeof d.nextPageToken === 'string' ? d.nextPageToken : '';
+  st.shown += vids.length;
+  st.skipped += Number(d.skipped) || 0;
+  list.insertAdjacentHTML('beforeend', vids.map(v => videoResultHtml(v, arrivedAt)).join('') + playlistMoreHtml(st, st.skipped));
+  searchResultIds.push(...vids.map(v => v.id));
+  refreshResultButtons();
+}
+/* "Your playlists" on the empty Search Videos page, so a course can be reopened without going back
+   to YouTube. Stored on this device only: the playlist ID the user pasted and, optionally, a name
+   the USER typed. No YouTube API data is stored; details are fetched fresh each time one is opened.
+   Storage: ns_recent_playlists = [{id, name?}], newest first, max 10. Plain-string entries
+   (earlier beta format) are still read. */
+const RECENT_PLAYLISTS_KEY = 'ns_recent_playlists';
+const RECENT_PLAYLISTS_MAX = 10;
+const PLAYLIST_NAME_MAX = 100;
+function cleanPlaylistName(v){
+  return String(v || '').normalize('NFKC').replace(/[\u0000-\u001f\u007f]/g, '').replace(/\s+/g, ' ').trim().slice(0, PLAYLIST_NAME_MAX);
+}
+function loadRecentPlaylists(){
+  let list;
+  try{ list = JSON.parse(localStorage.getItem(RECENT_PLAYLISTS_KEY) || '[]'); } catch(e){ list = []; }
+  if(!Array.isArray(list)) return [];
+  const seen = new Set(), out = [];
+  for(const r of list){
+    const id = typeof r === 'string' ? r : (r && typeof r.id === 'string' ? r.id : '');
+    if(!PLAYLIST_ID_RE.test(id) || seen.has(id)) continue;
+    seen.add(id);
+    const name = typeof r === 'object' ? cleanPlaylistName(r.name) : '';
+    out.push(name ? { id, name } : { id });
+    if(out.length >= RECENT_PLAYLISTS_MAX) break;
+  }
+  return out;
+}
+function saveRecentPlaylists(list){
+  try{ list.length ? localStorage.setItem(RECENT_PLAYLISTS_KEY, JSON.stringify(list)) : localStorage.removeItem(RECENT_PLAYLISTS_KEY); } catch(e){}
+}
+function recentPlaylist(listId){ return loadRecentPlaylists().find(r => r.id === listId) || null; }
+function rememberPlaylist(listId){
+  if(!PLAYLIST_ID_RE.test(listId)) return;
+  const list = loadRecentPlaylists(), old = list.find(r => r.id === listId) || { id: listId };
+  saveRecentPlaylists([old, ...list.filter(r => r.id !== listId)].slice(0, RECENT_PLAYLISTS_MAX));
+}
+function setPlaylistName(listId, name){
+  const list = loadRecentPlaylists(), r = list.find(x => x.id === listId);
+  if(!r) return false;
+  name = cleanPlaylistName(name);
+  if(name) r.name = name; else delete r.name;
+  saveRecentPlaylists(list);
+  return true;
+}
+/* Default name "@handle - playlistID" for an unnamed saved playlist, set once when it opens.
+   Uses the handle of a followed channel when available (no request); otherwise one lookup through
+   the existing channel lookup. If no handle is found the playlist stays unnamed and is retried the
+   next time it is opened. A user-chosen name is never overwritten. */
+async function playlistOwnerHandle(channelId){
+  const followed = STORE.channels.find(c => c.id === channelId);
+  let h = followed ? resolveHandle(followed) : '';
+  if(!h){
+    const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 10000);
+    try{
+      const res = await apiFetch(channelLookupUrl(channelId), { signal: ctl.signal });
+      if(res.ok){ const m = channelResults(await res.json()).find(c => c && c.id === channelId); h = m && typeof m.handle === 'string' ? m.handle.trim() : ''; }
+    } catch(e){} finally { clearTimeout(timer); }
+  }
+  h = h.replace(/^@?/, '@');
+  return /^@[\p{L}\p{N}._·-]{3,100}$/u.test(h) ? h : '';
+}
+async function applyDefaultPlaylistName(listId, channelId){
+  if(!YOUTUBE_CHANNEL_ID_RE.test(channelId || '')) return;
+  const r = recentPlaylist(listId);
+  if(!r || r.name) return;
+  const handle = await playlistOwnerHandle(channelId);
+  const now = recentPlaylist(listId);
+  if(!handle || !now || now.name) return;            // removed or named by the user meanwhile
+  setPlaylistName(listId, `${handle} - ${listId}`);
+  if(playlistState && playlistState.listId === listId && !document.querySelector('#pl-namebar form')) renderPlaylistNameBar(listId);
+  if(document.getElementById('pl-recent').style.display !== 'none' && !document.querySelector('#pl-recent form')) renderRecentPlaylists();
+}
+function forgetPlaylist(listId){
+  saveRecentPlaylists(loadRecentPlaylists().filter(r => r.id !== listId));
+  renderRecentPlaylists();
+  const first = document.querySelector('#pl-recent .pl-recent-open');
+  (first || document.getElementById('search-input')).focus({ preventScroll: true });
+}
+function openRecentPlaylist(listId){
+  if(!PLAYLIST_ID_RE.test(listId)) return;
+  document.getElementById('search-input').value = 'https://www.youtube.com/playlist?list=' + listId;
+  runPlaylist(listId);
+}
+/* Inline name editor, used by both the saved list and the playlist header. */
+function playlistNameFormHtml(listId, current){
+  const arg = esc(JSON.stringify(listId));
+  return `<form class="pl-name-form" onsubmit="event.preventDefault(); savePlaylistNameFrom(this, ${arg})">
+    <input type="text" maxlength="${PLAYLIST_NAME_MAX}" value="${esc(current || '')}" placeholder="e.g. Python course" aria-label="Playlist name" enterkeyhint="done" autocomplete="off"
+      onkeydown="if(event.key === 'Escape'){ event.preventDefault(); cancelPlaylistName(${arg}); }">
+    <button type="submit" class="pl-name-save">Save</button>
+    <button type="button" class="pl-name-cancel" onclick="cancelPlaylistName(${arg})">Cancel</button>
+  </form>`;
+}
+function focusNameInput(el){
+  const input = el && el.querySelector('.pl-name-form input');
+  if(input){ input.focus(); input.select(); }
+}
+function savePlaylistNameFrom(form, listId){
+  setPlaylistName(listId, form.querySelector('input').value);
+  rerenderPlaylistNames(listId);
+}
+function cancelPlaylistName(listId){ rerenderPlaylistNames(listId); }
+function rerenderPlaylistNames(listId){
+  if(document.getElementById('pl-namebar')){ renderPlaylistNameBar(listId); const b = document.querySelector('#pl-namebar button'); if(b) b.focus({ preventScroll: true }); }
+  if(document.getElementById('pl-recent').style.display !== 'none'){
+    renderRecentPlaylists();
+    const row = document.querySelector(`#pl-recent [data-pl="${listId}"] .pl-recent-open`);
+    if(row) row.focus({ preventScroll: true });
+  }
+}
+function editPlaylistNameInList(listId){
+  const row = document.querySelector(`#pl-recent [data-pl="${listId}"]`), r = recentPlaylist(listId);
+  if(!row || !r) return;
+  row.innerHTML = playlistNameFormHtml(listId, r.name);
+  focusNameInput(row);
+}
+function editPlaylistNameInHeader(listId){
+  const bar = document.getElementById('pl-namebar'), r = recentPlaylist(listId);
+  if(!bar || !r) return;
+  bar.innerHTML = '<span class="pl-namebar-text">Name for Your playlists:</span>' + playlistNameFormHtml(listId, r.name);
+  focusNameInput(bar);
+}
+function renderPlaylistNameBar(listId){
+  const bar = document.getElementById('pl-namebar'), r = recentPlaylist(listId);
+  if(!bar) return;
+  if(!r){ bar.style.display = 'none'; bar.innerHTML = ''; return; }
+  const arg = esc(JSON.stringify(listId));
+  bar.style.display = '';
+  bar.innerHTML = r.name
+    ? `<span class="pl-namebar-text">Saved in Your playlists as <b>${escHtml(r.name)}</b></span>
+       <button type="button" class="search-alt-btn" onclick="editPlaylistNameInHeader(${arg})">Rename</button>`
+    : `<span class="pl-namebar-text">Saved in Your playlists.</span>
+       <button type="button" class="search-alt-btn" onclick="editPlaylistNameInHeader(${arg})">Give it a name</button>`;
+}
+function renderRecentPlaylists(){
+  const box = document.getElementById('pl-recent');
+  if(!box) return;
+  const list = searchMode === 'videos' && !STORE.kidsMode ? loadRecentPlaylists() : [];
+  if(!list.length){ box.style.display = 'none'; box.innerHTML = ''; return; }
+  box.innerHTML = '<div class="pl-recent-label" id="pl-recent-label">Your playlists</div><div role="list" aria-labelledby="pl-recent-label">'
+    + list.map(r => {
+      const arg = esc(JSON.stringify(r.id)), label = r.name || 'Unnamed playlist';
+      return `<div class="pl-recent-item" role="listitem" data-pl="${esc(r.id)}">
+        <button type="button" class="pl-recent-open" onclick="openRecentPlaylist(${arg})" aria-label="Open ${esc(label)}">
+          <span class="pl-recent-title${r.name ? '' : ' untitled'}">${escHtml(label)}</span>
+          ${!r.name ? '<span class="pl-recent-sub">Tap ✎ to name it</span>' : r.name.includes(r.id) ? '' : `<span class="pl-recent-sub">${escHtml(r.id)}</span>`}
+        </button>
+        <button type="button" class="pl-recent-act" aria-label="${r.name ? 'Rename' : 'Name'} ${esc(label)}" onclick="editPlaylistNameInList(${arg})">✎</button>
+        <button type="button" class="pl-recent-act" aria-label="Remove ${esc(label)} from your playlists" onclick="forgetPlaylist(${arg})">×</button>
+      </div>`;
+    }).join('') + '</div>';
+  box.style.display = 'block';
+}
+/* ── END PLAYLIST ── */
 
 function followPillHtml(channelId, kind, name, opts){
   /* kind: 'add' on channel rows, 'follow' on video cards. Final state is set by refreshResultButtons().
@@ -6730,7 +7005,7 @@ function readLinkFromShare(){
   /* url first, then text, then title: the first YouTube link found wins. */
   const link = findYouTubeLink(parts[2]) || findYouTubeLink(parts[1]) || findYouTubeLink(parts[0]);
   if(link) return { type:'share', value:link };
-  setTimeout(() => toast('NoSuggest can only open YouTube video and channel links.', 5000), 0);
+  setTimeout(() => toast('NoSuggest can only open YouTube video, playlist and channel links.', 5000), 0);
   return null;
 }
 
