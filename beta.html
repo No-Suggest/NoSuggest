@@ -856,14 +856,24 @@ body.kids-on .feed-remove-btn,body.kids-on #feed-add-bar{display:none !important
 .pl-more-note{font-size:11px;color:var(--faint);font-family:'DM Mono',monospace;text-align:center;}
 .pl-recent{text-align:left;margin:-2rem -0.75rem 2.25rem;}
 .pl-recent-label{font-size:11px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--faint);font-family:'DM Mono',monospace;margin-bottom:0.6rem;}
-.pl-recent-item{display:flex;align-items:stretch;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-sm);margin-bottom:8px;overflow:hidden;}
-.pl-recent-open{flex:1;min-width:0;display:flex;align-items:center;gap:10px;padding:0.7rem 0.8rem;background:none;border:none;text-align:left;cursor:pointer;color:var(--text);font:500 13.5px 'Outfit',sans-serif;}
+.pl-recent-item{display:flex;align-items:stretch;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-sm);margin-bottom:8px;overflow:hidden;min-width:0;}
+.pl-recent-open{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;padding:0.65rem 0.8rem;background:none;border:none;text-align:left;cursor:pointer;color:var(--text);font-family:'Outfit',sans-serif;}
 .pl-recent-open:active{opacity:0.8;}
-.pl-recent-n{flex-shrink:0;font-size:10.5px;color:var(--faint);font-family:'DM Mono',monospace;}
-.pl-recent-id{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:'DM Mono',monospace;font-size:12px;}
-.pl-recent-del{flex-shrink:0;width:44px;background:none;border:none;border-left:1px solid var(--border);color:var(--faint);font-size:18px;cursor:pointer;}
-.pl-recent-del:hover{color:var(--text);}
-.pl-recent-open:focus-visible,.pl-recent-del:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;}
+.pl-recent-title{font-size:13.5px;font-weight:500;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.pl-recent-title.untitled{color:var(--muted);font-style:italic;}
+.pl-recent-sub{font-size:10.5px;color:var(--faint);font-family:'DM Mono',monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.pl-recent-act{flex-shrink:0;width:44px;background:none;border:none;border-left:1px solid var(--border);color:var(--faint);font-size:16px;cursor:pointer;}
+.pl-recent-act:hover{color:var(--text);}
+.pl-recent-open:focus-visible,.pl-recent-act:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;}
+.pl-name-form{display:flex;gap:8px;align-items:center;flex:1;min-width:0;padding:0.45rem 0.55rem;}
+.pl-name-form input{flex:1;min-width:0;font:15px 'Outfit',sans-serif;padding:0.5rem 0.6rem;border:1px solid var(--border2);border-radius:var(--radius-sm);background:var(--bg);color:var(--text);}
+.pl-name-form input:focus{outline:2px solid var(--accent);outline-offset:0;}
+.pl-name-form button{flex-shrink:0;height:36px;padding:0 0.8rem;border-radius:var(--radius-sm);font:600 13px 'Outfit',sans-serif;cursor:pointer;}
+.pl-name-save{background:var(--accent);color:var(--on-accent);border:none;}
+.pl-name-cancel{background:none;color:var(--muted);border:1px solid var(--border2);}
+.pl-namebar{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;margin-top:8px;padding-top:8px;border-top:1px solid var(--border);font-size:12px;color:var(--muted);min-width:0;}
+.pl-namebar .pl-name-form{padding:0;flex-basis:100%;}
+.pl-namebar-text{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 /* END PLAYLIST */
 .search-cap-notice{padding:0.6rem 0.2rem 0.9rem;font-size:12px;color:var(--muted);font-family:'DM Mono',monospace;text-align:center;}
 
@@ -5877,12 +5887,15 @@ async function runPlaylist(listId){
   const st = { listId, key, next: typeof d.nextPageToken === 'string' ? d.nextPageToken : '', count: Number(p.count) || 0, shown: vids.length };
   renderSearchResults(vids, null, 'Playlist', key, '');
   rememberPlaylist(listId);
+  applyDefaultPlaylistName(listId, p.channelId);
   playlistState = st;
   const sub = [p.channel, st.count ? `${st.count} video${st.count === 1 ? '' : 's'}` : ''].filter(Boolean).join(' · ');
   e.list.insertAdjacentHTML('afterbegin', `<div class="pl-header">
     <div class="pl-title">${escHtml(p.title || 'YouTube playlist')}</div>
     ${sub ? `<div class="pl-sub">${escHtml(sub)}</div>` : ''}
+    <div class="pl-namebar" id="pl-namebar"></div>
   </div>`);
+  renderPlaylistNameBar(listId);
   e.list.insertAdjacentHTML('beforeend', playlistMoreHtml(st, Number(d.skipped) || 0));
 }
 async function loadMorePlaylist(){
@@ -5910,26 +5923,79 @@ async function loadMorePlaylist(){
   searchResultIds.push(...vids.map(v => v.id));
   refreshResultButtons();
 }
-/* Recently opened playlists on the empty Search Videos page, so a course can be reopened without
-   going back to YouTube. Stores ONLY the playlist IDs the user pasted (no API data), newest first,
-   max 10, on this device. Details are fetched fresh from /playlist each time one is opened. */
+/* "Your playlists" on the empty Search Videos page, so a course can be reopened without going back
+   to YouTube. Stored on this device only: the playlist ID the user pasted and, optionally, a name
+   the USER typed. No YouTube API data is stored; details are fetched fresh each time one is opened.
+   Storage: ns_recent_playlists = [{id, name?}], newest first, max 10. Plain-string entries
+   (earlier beta format) are still read. */
 const RECENT_PLAYLISTS_KEY = 'ns_recent_playlists';
 const RECENT_PLAYLISTS_MAX = 10;
+const PLAYLIST_NAME_MAX = 100;
+function cleanPlaylistName(v){
+  return String(v || '').normalize('NFKC').replace(/[\u0000-\u001f\u007f]/g, '').replace(/\s+/g, ' ').trim().slice(0, PLAYLIST_NAME_MAX);
+}
 function loadRecentPlaylists(){
   let list;
   try{ list = JSON.parse(localStorage.getItem(RECENT_PLAYLISTS_KEY) || '[]'); } catch(e){ list = []; }
   if(!Array.isArray(list)) return [];
-  return [...new Set(list.filter(id => typeof id === 'string' && PLAYLIST_ID_RE.test(id)))].slice(0, RECENT_PLAYLISTS_MAX);
+  const seen = new Set(), out = [];
+  for(const r of list){
+    const id = typeof r === 'string' ? r : (r && typeof r.id === 'string' ? r.id : '');
+    if(!PLAYLIST_ID_RE.test(id) || seen.has(id)) continue;
+    seen.add(id);
+    const name = typeof r === 'object' ? cleanPlaylistName(r.name) : '';
+    out.push(name ? { id, name } : { id });
+    if(out.length >= RECENT_PLAYLISTS_MAX) break;
+  }
+  return out;
 }
 function saveRecentPlaylists(list){
   try{ list.length ? localStorage.setItem(RECENT_PLAYLISTS_KEY, JSON.stringify(list)) : localStorage.removeItem(RECENT_PLAYLISTS_KEY); } catch(e){}
 }
+function recentPlaylist(listId){ return loadRecentPlaylists().find(r => r.id === listId) || null; }
 function rememberPlaylist(listId){
   if(!PLAYLIST_ID_RE.test(listId)) return;
-  saveRecentPlaylists([listId, ...loadRecentPlaylists().filter(id => id !== listId)].slice(0, RECENT_PLAYLISTS_MAX));
+  const list = loadRecentPlaylists(), old = list.find(r => r.id === listId) || { id: listId };
+  saveRecentPlaylists([old, ...list.filter(r => r.id !== listId)].slice(0, RECENT_PLAYLISTS_MAX));
+}
+function setPlaylistName(listId, name){
+  const list = loadRecentPlaylists(), r = list.find(x => x.id === listId);
+  if(!r) return false;
+  name = cleanPlaylistName(name);
+  if(name) r.name = name; else delete r.name;
+  saveRecentPlaylists(list);
+  return true;
+}
+/* Default name "@handle - playlistID" for an unnamed saved playlist, set once when it opens.
+   Uses the handle of a followed channel when available (no request); otherwise one lookup through
+   the existing channel lookup. If no handle is found the playlist stays unnamed and is retried the
+   next time it is opened. A user-chosen name is never overwritten. */
+async function playlistOwnerHandle(channelId){
+  const followed = STORE.channels.find(c => c.id === channelId);
+  let h = followed ? resolveHandle(followed) : '';
+  if(!h){
+    const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 10000);
+    try{
+      const res = await apiFetch(channelLookupUrl(channelId), { signal: ctl.signal });
+      if(res.ok){ const m = channelResults(await res.json()).find(c => c && c.id === channelId); h = m && typeof m.handle === 'string' ? m.handle.trim() : ''; }
+    } catch(e){} finally { clearTimeout(timer); }
+  }
+  h = h.replace(/^@?/, '@');
+  return /^@[\p{L}\p{N}._·-]{3,100}$/u.test(h) ? h : '';
+}
+async function applyDefaultPlaylistName(listId, channelId){
+  if(!YOUTUBE_CHANNEL_ID_RE.test(channelId || '')) return;
+  const r = recentPlaylist(listId);
+  if(!r || r.name) return;
+  const handle = await playlistOwnerHandle(channelId);
+  const now = recentPlaylist(listId);
+  if(!handle || !now || now.name) return;            // removed or named by the user meanwhile
+  setPlaylistName(listId, `${handle} - ${listId}`);
+  if(playlistState && playlistState.listId === listId && !document.querySelector('#pl-namebar form')) renderPlaylistNameBar(listId);
+  if(document.getElementById('pl-recent').style.display !== 'none' && !document.querySelector('#pl-recent form')) renderRecentPlaylists();
 }
 function forgetPlaylist(listId){
-  saveRecentPlaylists(loadRecentPlaylists().filter(id => id !== listId));
+  saveRecentPlaylists(loadRecentPlaylists().filter(r => r.id !== listId));
   renderRecentPlaylists();
   const first = document.querySelector('#pl-recent .pl-recent-open');
   (first || document.getElementById('search-input')).focus({ preventScroll: true });
@@ -5939,19 +6005,72 @@ function openRecentPlaylist(listId){
   document.getElementById('search-input').value = 'https://www.youtube.com/playlist?list=' + listId;
   runPlaylist(listId);
 }
+/* Inline name editor, used by both the saved list and the playlist header. */
+function playlistNameFormHtml(listId, current){
+  const arg = esc(JSON.stringify(listId));
+  return `<form class="pl-name-form" onsubmit="event.preventDefault(); savePlaylistNameFrom(this, ${arg})">
+    <input type="text" maxlength="${PLAYLIST_NAME_MAX}" value="${esc(current || '')}" placeholder="e.g. Python course" aria-label="Playlist name" enterkeyhint="done" autocomplete="off"
+      onkeydown="if(event.key === 'Escape'){ event.preventDefault(); cancelPlaylistName(${arg}); }">
+    <button type="submit" class="pl-name-save">Save</button>
+    <button type="button" class="pl-name-cancel" onclick="cancelPlaylistName(${arg})">Cancel</button>
+  </form>`;
+}
+function focusNameInput(el){
+  const input = el && el.querySelector('.pl-name-form input');
+  if(input){ input.focus(); input.select(); }
+}
+function savePlaylistNameFrom(form, listId){
+  setPlaylistName(listId, form.querySelector('input').value);
+  rerenderPlaylistNames(listId);
+}
+function cancelPlaylistName(listId){ rerenderPlaylistNames(listId); }
+function rerenderPlaylistNames(listId){
+  if(document.getElementById('pl-namebar')){ renderPlaylistNameBar(listId); const b = document.querySelector('#pl-namebar button'); if(b) b.focus({ preventScroll: true }); }
+  if(document.getElementById('pl-recent').style.display !== 'none'){
+    renderRecentPlaylists();
+    const row = document.querySelector(`#pl-recent [data-pl="${listId}"] .pl-recent-open`);
+    if(row) row.focus({ preventScroll: true });
+  }
+}
+function editPlaylistNameInList(listId){
+  const row = document.querySelector(`#pl-recent [data-pl="${listId}"]`), r = recentPlaylist(listId);
+  if(!row || !r) return;
+  row.innerHTML = playlistNameFormHtml(listId, r.name);
+  focusNameInput(row);
+}
+function editPlaylistNameInHeader(listId){
+  const bar = document.getElementById('pl-namebar'), r = recentPlaylist(listId);
+  if(!bar || !r) return;
+  bar.innerHTML = '<span class="pl-namebar-text">Name for Your playlists:</span>' + playlistNameFormHtml(listId, r.name);
+  focusNameInput(bar);
+}
+function renderPlaylistNameBar(listId){
+  const bar = document.getElementById('pl-namebar'), r = recentPlaylist(listId);
+  if(!bar) return;
+  if(!r){ bar.style.display = 'none'; bar.innerHTML = ''; return; }
+  const arg = esc(JSON.stringify(listId));
+  bar.style.display = '';
+  bar.innerHTML = r.name
+    ? `<span class="pl-namebar-text">Saved in Your playlists as <b>${escHtml(r.name)}</b></span>
+       <button type="button" class="search-alt-btn" onclick="editPlaylistNameInHeader(${arg})">Rename</button>`
+    : `<span class="pl-namebar-text">Saved in Your playlists.</span>
+       <button type="button" class="search-alt-btn" onclick="editPlaylistNameInHeader(${arg})">Give it a name</button>`;
+}
 function renderRecentPlaylists(){
   const box = document.getElementById('pl-recent');
   if(!box) return;
   const list = searchMode === 'videos' && !STORE.kidsMode ? loadRecentPlaylists() : [];
   if(!list.length){ box.style.display = 'none'; box.innerHTML = ''; return; }
   box.innerHTML = '<div class="pl-recent-label" id="pl-recent-label">Your playlists</div><div role="list" aria-labelledby="pl-recent-label">'
-    + list.map((id, i) => {
-      const arg = esc(JSON.stringify(id));
-      return `<div class="pl-recent-item" role="listitem">
-        <button type="button" class="pl-recent-open" aria-label="Open playlist ${i + 1}, ${esc(id)}" onclick="openRecentPlaylist(${arg})">
-          <span class="pl-recent-n">Playlist ${i + 1}</span><span class="pl-recent-id">${escHtml(id)}</span>
+    + list.map(r => {
+      const arg = esc(JSON.stringify(r.id)), label = r.name || 'Unnamed playlist';
+      return `<div class="pl-recent-item" role="listitem" data-pl="${esc(r.id)}">
+        <button type="button" class="pl-recent-open" onclick="openRecentPlaylist(${arg})" aria-label="Open ${esc(label)}">
+          <span class="pl-recent-title${r.name ? '' : ' untitled'}">${escHtml(label)}</span>
+          ${!r.name ? '<span class="pl-recent-sub">Tap ✎ to name it</span>' : r.name.includes(r.id) ? '' : `<span class="pl-recent-sub">${escHtml(r.id)}</span>`}
         </button>
-        <button type="button" class="pl-recent-del" aria-label="Remove playlist ${i + 1} from your playlists" onclick="forgetPlaylist(${arg})">×</button>
+        <button type="button" class="pl-recent-act" aria-label="${r.name ? 'Rename' : 'Name'} ${esc(label)}" onclick="editPlaylistNameInList(${arg})">✎</button>
+        <button type="button" class="pl-recent-act" aria-label="Remove ${esc(label)} from your playlists" onclick="forgetPlaylist(${arg})">×</button>
       </div>`;
     }).join('') + '</div>';
   box.style.display = 'block';
