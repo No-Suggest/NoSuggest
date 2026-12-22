@@ -1043,6 +1043,8 @@ body.kids-on #player-desc-btn{display:none !important;}
 @keyframes search-spin-ccw{to{transform:rotate(-360deg)}}
 #toast{position:fixed;bottom:calc(80px + var(--safe-bot) + 12px);left:50%;transform:translateX(-50%) translateY(20px);background:var(--bg3);border:1px solid var(--border2);color:var(--text);padding:0.6rem 1.2rem;border-radius:20px;font-size:13px;font-weight:500;opacity:0;transition:opacity 0.2s,transform 0.2s;z-index:300;width:max-content;max-width:calc(100vw - 32px);white-space:normal;text-align:center;line-height:1.4;overflow-wrap:anywhere;pointer-events:none;}
 #toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+/* YouTube RMF: nothing may be drawn over the player. In landscape a toast would cover it. */
+#player-overlay.open ~ #toast{visibility:hidden;}
 
 #export-modal-backdrop{position:fixed;inset:0;background:var(--scrim);z-index:500;display:none;align-items:center;justify-content:center;padding:1.5rem;}
 #export-modal-backdrop.show{display:flex;}
@@ -2292,6 +2294,15 @@ function loadTurnstile(){
    show the "Securing request…" overlay only if Turnstile actually needs the user to tick
    the checkbox. Invisible verifications never show an overlay. */
 const verificationInteractiveHooks=new Set();
+/* YouTube RMF: nothing may be drawn over the player. When Turnstile needs the checkbox while
+   the player is open, it is shown only if the user asked for something from inside the player
+   (video description, Follow). Background work (metadata maintenance, prewarm, a Feed refresh
+   that was already running) is cancelled instead, with error code PLAYER_OPEN, and retries later. */
+let playerUserSessionWaiters=0;
+/* Set while a checkbox is on screen, so openPlayer() can withdraw it (a link can open a video then). */
+let cancelInteractiveVerification=null;
+const isPlayerOpen=()=>{const o=document.getElementById('player-overlay');return !!(o&&o.classList.contains('open'));};
+function playerOpenError(){return Object.assign(new Error('Paused while a video is open.'),{code:'PLAYER_OPEN'});}
 function notifyVerificationInteractive(){verificationInteractiveHooks.forEach(fn=>{try{fn();}catch(e){}});}
 let verificationQueue=Promise.resolve();
 function showVerification(sitekey,action='nosuggest_session'){
@@ -2306,7 +2317,7 @@ function renderVerification(sitekey,action){
     let settled=false,widgetId;
     const finish=(error,token)=>{
       if(settled)return;
-      settled=true;clearTimeout(timer);
+      settled=true;clearTimeout(timer);cancelInteractiveVerification=null;
       backdrop.classList.remove('interactive');
       Promise.resolve().then(()=>{if(widgetId!==undefined)try{turnstile.remove(widgetId);}catch(e){}});
       closeVerification();
@@ -2318,7 +2329,7 @@ function renderVerification(sitekey,action){
         sitekey,action,appearance:'interaction-only',theme:currentResolvedTheme(),
         size:window.innerWidth<350?'compact':'normal',
         callback:token=>finish(null,token),
-        'before-interactive-callback':()=>{notifyVerificationInteractive();backdrop.classList.add('interactive');document.getElementById('api-verify-modal').setAttribute('aria-hidden','false');verificationStatus(false);},
+        'before-interactive-callback':()=>{if(isPlayerOpen()&&playerUserSessionWaiters===0){finish(playerOpenError());return;}cancelInteractiveVerification=()=>finish(playerOpenError());notifyVerificationInteractive();backdrop.classList.add('interactive');document.getElementById('api-verify-modal').setAttribute('aria-hidden','false');verificationStatus(false);},
         'after-interactive-callback':()=>{backdrop.classList.remove('interactive');document.getElementById('api-verify-modal').setAttribute('aria-hidden','true');verificationStatus(true);},
         'error-callback':()=>finish(new Error('Verification failed. Please retry.')),
         'expired-callback':()=>finish(new Error('Verification expired. Please retry.')),
@@ -2347,7 +2358,13 @@ async function withApiSessionLock(task){
     throw e;
   }finally{clearTimeout(waitTimer);}
 }
-async function ensureApiSession(){
+/* opts.userInPlayer: the request comes from a tap inside the open player (see above). */
+async function ensureApiSession(opts){
+  if(opts&&opts.userInPlayer&&!hasLiveApiSession()){
+    playerUserSessionWaiters++;
+    try{return await ensureApiSession();}
+    finally{playerUserSessionWaiters--;}
+  }
   if(hasLiveApiSession())return apiSession;
   if(apiSessionPending)return apiSessionPending;
   if(Date.now()<apiSessionBlockedUntil && apiSessionBlockedError)throw apiSessionBlockedError;
@@ -2374,7 +2391,9 @@ async function ensureApiSession(){
       return apiSession;
     }finally{verificationStatus(false);}
   }).catch(e=>{
-    apiSessionBlockedError=e;apiSessionBlockedUntil=Date.now()+API_VERIFY_COOLDOWN_MS;throw e;
+    /* Cancelled only because a video is open: no cooldown, so the next real action verifies at once. */
+    if(!(e&&e.code==='PLAYER_OPEN')){apiSessionBlockedError=e;apiSessionBlockedUntil=Date.now()+API_VERIFY_COOLDOWN_MS;}
+    throw e;
   }).finally(()=>{apiSessionPending=null;});
   return apiSessionPending;
 }
@@ -2397,14 +2416,15 @@ function quotaNotice(el, code, channel) {
 }
 
 async function apiFetch(url,options={}){
+  const {userInPlayer,...fetchOptions}=options;const sessionOpts={userInPlayer:!!userInPlayer};options=fetchOptions;
   if(options.signal?.aborted)throw Object.assign(new Error('Aborted'),{name:'AbortError'});
-  let session=await ensureApiSession();
+  let session=await ensureApiSession(sessionOpts);
   if(options.signal?.aborted)throw Object.assign(new Error('Aborted'),{name:'AbortError'});
   const request=()=>fetch(url,{...options,headers:{...(options.headers||{}),Authorization:'Bearer '+session}});
   let response=await request();
   if(response.status===401){
     clearApiSession(session);
-    session=await ensureApiSession();
+    session=await ensureApiSession(sessionOpts);
     if(options.signal?.aborted)throw Object.assign(new Error('Aborted'),{name:'AbortError'});
     response=await request();
   }
@@ -3555,11 +3575,15 @@ function resumeRefreshDueIds(){
 /* Proactive foreground maintenance: obtain a session and refresh stale metadata,
    showing a non-blocking status message. Called at startup and on resume. */
 let maintenanceRunning = false;
+/* Set when maintenance was skipped or cancelled because a video was open; closePlayer() runs it. */
+let maintenanceAfterPlayer = false;
 async function runForegroundMaintenance(fromResume){
   expireStaleApiMetadata(); purgeExpiredResume();
   if(maintenanceRunning) return;
   if(!STORE.hasLaunched || !STORE.policyAccepted) return;
   if(!hasStaleMetadata()) return;
+  /* Never draw a refresh overlay or checkbox over the YouTube player: it runs when the player closes. */
+  if(isPlayerOpen()){ maintenanceAfterPlayer = true; return; }
 
   /* Throttle: at most once every 3 hours. On failure the key is not updated,
      so the next foreground event is eligible to retry immediately. */
@@ -3574,6 +3598,7 @@ async function runForegroundMaintenance(fromResume){
     const lastUrgent = parseInt(localStorage.getItem(MAINTENANCE_URGENT_KEY) || '0', 10);
     if(Number.isFinite(lastUrgent) && lastUrgent <= now && now - lastUrgent < MAINTENANCE_FAILURE_RETRY_MS) return;
   }
+  const prevUrgent = localStorage.getItem(MAINTENANCE_URGENT_KEY);
   if(urgent){ try{ localStorage.setItem(MAINTENANCE_URGENT_KEY, String(now)); }catch(e){} }
 
   maintenanceRunning = true;
@@ -3588,7 +3613,7 @@ let overlayShown = false, overlayTimer = null, maintenanceHook = null, maintenan
        indicator. Also never keep the screen covered for more than MAINTENANCE_OVERLAY_MAX_MS. */
     /* Runs on app open/resume, so it stays silent unless Turnstile needs the checkbox. */
     maintenanceHook = () => {
-    if(overlayShown || isLoadingOverlayShown()) return;
+    if(overlayShown || isLoadingOverlayShown() || document.getElementById('player-overlay').classList.contains('open')) return;
       maintenanceOverlay = showLoadingOverlay(
         fromResume ? 'Refreshing your saved videos…' : 'Keeping video details current…',
         'One moment — verifying with Cloudflare'
@@ -3621,6 +3646,14 @@ if(overlayShown) updateLoadingOverlay(maintenanceOverlay,
        retries at the next foreground event. */
     localStorage.setItem(MAINTENANCE_STORAGE_KEY, String(now));
   }catch(e){
+    if(e && e.code === 'PLAYER_OPEN'){
+      /* A video opened while this was waiting for the checkbox: not a failure. Give back the
+         urgent slot and run again when the player closes. */
+      expireStaleApiMetadata(); purgeExpiredResume();
+      try{ prevUrgent === null ? localStorage.removeItem(MAINTENANCE_URGENT_KEY) : localStorage.setItem(MAINTENANCE_URGENT_KEY, prevUrgent); }catch(err){}
+      maintenanceAfterPlayer = true;
+      return;
+    }
     /* Session unavailable, network error, user dismissed Turnstile, etc.
        Fall back to expiring fields that have passed the hard 30-day limit.
        User-owned IDs and saved-list membership are never removed. */
@@ -4227,6 +4260,8 @@ async function fetchVideosCVWithRetry(channelId, handle, externalSignal) {
       lastError = e;
       console.warn(`[NoSuggest] ${channelId} attempt ${attempt} failed:`, e.message);
       if (externalSignal && externalSignal.aborted) throw e;
+      /* Cancelled because a video is open: no retries now; closePlayer() reloads the Feed. */
+      if (e.code === 'PLAYER_OPEN') { feedRefreshOnShow = true; throw e; }
       if (/^Verification |^Invalid verification/.test(e.message)) throw e;
       if (isListQuotaError(e)) throw e;   // daily quota will not recover in 2 s: no retries
       if (attempt < 3) await new Promise(r => setTimeout(r, RETRY_DELAY));
@@ -5094,6 +5129,7 @@ function decodeVideoTitle(value){
 }
 function openPlayer(videoId, title, channelName, publishedAt, thumb){
   if(kidsLocked()) return;
+  if(cancelInteractiveVerification && playerUserSessionWaiters === 0) cancelInteractiveVerification();
   closeDescription(true);
   const myPlayerGeneration = ++playerGeneration;
   const displayTitle = decodeVideoTitle(title);
@@ -5487,6 +5523,11 @@ function closePlayer(){
     /* A long absence happened while the video was open: refresh the Feed now. */
     if((feedRefreshOnShow || feedNeedsHourlyRefresh()) && currentScreen === 'feed' && !document.hidden
        && !overlay.classList.contains('open')) refreshFeedKeepingScroll();
+    /* Metadata maintenance that was skipped because the video was open runs now. */
+    if(maintenanceAfterPlayer && !document.hidden && !overlay.classList.contains('open')){
+      maintenanceAfterPlayer = false;
+      runForegroundMaintenance(true).catch(() => {});
+    }
   }, 220);
   
   a11yCloseModal();
@@ -6557,7 +6598,7 @@ async function followChannelFromResult(channelId, btn){
       const ctl = new AbortController();
       const timer = setTimeout(() => ctl.abort(), SEARCH_TIMEOUT_MS);
       let res;
-      try{ res = await apiFetch(channelLookupUrl(channelId), { signal: ctl.signal }); }
+      try{ res = await apiFetch(channelLookupUrl(channelId), { signal: ctl.signal, userInPlayer: isPlayerOpen() }); }
       finally{ clearTimeout(timer); }
       if(!res.ok) throw await apiResponseError(res, 'Channel lookup failed.');
       const match = channelResults(await res.json()).find(r => r && r.id === channelId);
@@ -7641,7 +7682,7 @@ async function loadDescription(videoId){
   const timer = setTimeout(() => ctl.abort(), DESC_TIMEOUT_MS);
   try{
     allowVerificationRetry();
-    const res = await apiFetch(`${PROXY}/videos?ids=${encodeURIComponent(videoId)}&desc=1`, { signal: ctl.signal });
+    const res = await apiFetch(`${PROXY}/videos?ids=${encodeURIComponent(videoId)}&desc=1`, { signal: ctl.signal, userInPlayer: true });
     if(gen !== descRequestGen) return;
     if(!res.ok) throw await apiResponseError(res, 'Description unavailable.');
     const data = await res.json();
