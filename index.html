@@ -96,7 +96,15 @@
       "name": "How do I move my channels and saved videos to another device?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Go to Settings and tap Export Backup. NoSuggest generates a backup code containing all your channels and saved videos. Copy that code and paste it into Settings → Import Backup on your new device. Everything transfers instantly. There is no login or account by design — NoSuggest intentionally does not ask for your name, email, or any personal information. The export and import approach keeps your data entirely on your own devices. Because there's no account syncing channels in the background, each device keeps its own separate list by default — your phone, laptop, and your kids' iPad can each follow a completely different set of channels until you explicitly transfer a backup code between them."
+        "text": "Go to Settings and tap Export Backup. NoSuggest generates a backup code containing all your channels, saved videos and saved playlists. Copy that code and paste it into Settings → Import Backup on your new device. Everything transfers instantly. There is no login or account by design — NoSuggest intentionally does not ask for your name, email, or any personal information. The export and import approach keeps your data entirely on your own devices. Because there's no account syncing channels in the background, each device keeps its own separate list by default — your phone, laptop, and your kids' iPad can each follow a completely different set of channels until you explicitly transfer a backup code between them."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How do I save a playlist?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Tap Library, then Search Videos, and paste a YouTube playlist link (youtube.com/playlist?list=…). The playlist opens straight away and is saved to Library → Playlists, so you can come back to it any time without the link. If you paste a video link that is part of a playlist, tap Show the whole playlist to open and save it. Each saved playlist shows its thumbnail, title, channel and number of videos. Tap it to open the playlist, tap + Follow to add the creator's channel to your Feed, or tap × to remove it. There is no limit on how many playlists you can save, and they are included in Export Backup. Mixes, Liked videos and Watch later can't be opened, because YouTube builds them from your account or its recommendations. The Playlists tab is hidden in Kids Mode, because a playlist's videos can change after it was saved."
       }
     },
     {
@@ -560,6 +568,19 @@ body.kids-on .feed-remove-btn,body.kids-on #feed-add-bar{display:none !important
 .chv-sub{font-size:11px;color:var(--muted);font-family:'DM Mono',monospace;margin-top:2px;}
 .chv-grid{display:grid;grid-template-columns:repeat(auto-fill,calc(var(--thumb-w) + 4px));justify-content:center;justify-items:center;align-items:start;gap:12px;padding:1.25rem;}
 .chv-grid .video-thumb{width:auto;}
+.chv-body-status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
+.chv-more-tile{align-self:stretch;width:calc(var(--thumb-w) + 2px);min-height:calc(var(--thumb-h) + 70px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:0.75rem;background:var(--bg2);border:1.5px dashed var(--border2);border-radius:var(--radius-sm);color:var(--accent);font:600 13px/1.35 'Outfit',sans-serif;text-align:center;cursor:pointer;transition:border-color 0.15s,background 0.15s;}
+.chv-more-tile:hover{border-color:var(--accent);}
+.chv-more-tile:active{transform:scale(0.97);}
+.chv-more-tile:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+.chv-more-tile svg{width:26px;height:26px;}
+.chv-more-tile.is-loading{cursor:default;color:var(--muted);}
+.chv-more-tile.is-loading:active{transform:none;}
+.chv-more-tile.is-error{color:var(--text);border-style:solid;}
+.chv-more-tile .chv-more-msg{font-weight:400;font-size:12px;color:var(--muted);}
+.chv-more-tile.is-error .chv-more-label{color:var(--accent);}
+/* One centred column (under 360px): full row, shorter. */
+@media(max-width:359px){.chv-more-tile{min-height:72px;flex-direction:row;}}
 .chv-empty{padding:3rem 1.5rem;text-align:center;color:var(--faint);font-size:14px;line-height:1.6;}
 @media(max-width:520px){.chv-grid{gap:10px;padding:1rem;}}
 /* Tighter padding keeps 2 columns on 360px phones (2×164 + 8 gap + 2×12 = 360). Narrower → 1 centred column. */
@@ -831,7 +852,8 @@ body.kids-on .feed-remove-btn,body.kids-on #feed-add-bar{display:none !important
 .ch-pill.is-busy{opacity:0.6;}
 .search-card-flag{display:inline-block;font-size:10px;font-family:'DM Mono',monospace;color:var(--muted);border:1px solid var(--border2);border-radius:5px;padding:1px 5px;margin-top:2px;align-self:flex-start;}
 /* Channel / video search pages (opened from Library). */
-.search-title-wrap{display:flex;align-items:center;gap:8px;min-width:0}
+.search-title-wrap{display:flex;align-items:center;gap:8px;min-width:0;flex:1 1 auto}
+.search-title-wrap h2{min-width:0}
 .search-title-wrap h2{margin-bottom:0}
 .search-header-top{margin-bottom:0}
 #search-form{margin-top:0.9rem}
@@ -854,26 +876,24 @@ body.kids-on .feed-remove-btn,body.kids-on #feed-add-bar{display:none !important
 .pl-more-btn:disabled{opacity:0.6;cursor:default;}
 .pl-more-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
 .pl-more-note{font-size:11px;color:var(--faint);font-family:'DM Mono',monospace;text-align:center;}
-.pl-recent{text-align:left;margin:-2rem -0.75rem 2.25rem;}
-.pl-recent-label{font-size:11px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--faint);font-family:'DM Mono',monospace;margin-bottom:0.6rem;}
-.pl-recent-item{display:flex;align-items:stretch;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-sm);margin-bottom:8px;overflow:hidden;min-width:0;}
-.pl-recent-open{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;padding:0.65rem 0.8rem;background:none;border:none;text-align:left;cursor:pointer;color:var(--text);font-family:'Outfit',sans-serif;}
-.pl-recent-open:active{opacity:0.8;}
-.pl-recent-title{font-size:13.5px;font-weight:500;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-.pl-recent-title.untitled{color:var(--muted);font-style:italic;}
-.pl-recent-sub{font-size:10.5px;color:var(--faint);font-family:'DM Mono',monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-.pl-recent-act{flex-shrink:0;width:44px;background:none;border:none;border-left:1px solid var(--border);color:var(--faint);font-size:16px;cursor:pointer;}
-.pl-recent-act:hover{color:var(--text);}
-.pl-recent-open:focus-visible,.pl-recent-act:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;}
-.pl-name-form{display:flex;gap:8px;align-items:center;flex:1;min-width:0;padding:0.45rem 0.55rem;}
-.pl-name-form input{flex:1;min-width:0;font:15px 'Outfit',sans-serif;padding:0.5rem 0.6rem;border:1px solid var(--border2);border-radius:var(--radius-sm);background:var(--bg);color:var(--text);}
-.pl-name-form input:focus{outline:2px solid var(--accent);outline-offset:0;}
-.pl-name-form button{flex-shrink:0;height:36px;padding:0 0.8rem;border-radius:var(--radius-sm);font:600 13px 'Outfit',sans-serif;cursor:pointer;}
-.pl-name-save{background:var(--accent);color:var(--on-accent);border:none;}
-.pl-name-cancel{background:none;color:var(--muted);border:1px solid var(--border2);}
-.pl-namebar{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;margin-top:8px;padding-top:8px;border-top:1px solid var(--border);font-size:12px;color:var(--muted);min-width:0;}
-.pl-namebar .pl-name-form{padding:0;flex-basis:100%;}
-.pl-namebar-text{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.pl-sub-row{display:flex;align-items:center;gap:8px 10px;margin-top:3px;min-width:0;}
+.pl-sub-row .pl-sub{flex:1 1 auto;min-width:0;margin-top:0;}
+.pl-sub-row .ch-pill[hidden]{display:none;}
+.pl-saved-note{display:flex;align-items:center;gap:6px;margin-top:8px;padding-top:8px;border-top:1px solid var(--border);font-size:12px;color:var(--muted);}
+.pl-saved-note svg{width:14px;height:14px;flex-shrink:0;color:var(--accent);}
+/* Library → Playlists cards reuse the saved-video card (160×90 thumbnail). */
+.pl-thumb{display:flex;align-items:center;justify-content:center;}
+.pl-thumb img{position:relative;z-index:1;}
+.pl-thumb .pl-thumb-ph{position:absolute;width:30px;height:30px;color:rgba(255,255,255,0.45);}
+.pl-count-badge{position:absolute;right:4px;bottom:4px;z-index:2;padding:1px 6px;border-radius:4px;background:rgba(0,0,0,0.82);color:#fff;font:600 10.5px/1.5 'DM Mono',monospace;white-space:nowrap;}
+.saved-card-title.pl-untitled{color:var(--muted);font-style:italic;}
+/* Playlist view on phones: "Results from YouTube" moves under the title so the title gets the full width. */
+@media(max-width:599px){
+ .search-header.is-playlist .search-header-top{flex-wrap:wrap;row-gap:2px;}
+ .search-header.is-playlist .search-title-wrap{flex-basis:100%;}
+ .search-header.is-playlist .yt-source{margin-left:38px;}
+}
+#search-header-title.is-playlist{font-size:1.15rem;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word;}
 /* END PLAYLIST */
 .search-cap-notice{padding:0.6rem 0.2rem 0.9rem;font-size:12px;color:var(--muted);font-family:'DM Mono',monospace;text-align:center;}
 
@@ -891,8 +911,10 @@ body.kids-on .feed-remove-btn,body.kids-on #feed-add-bar{display:none !important
 .library-title-side{display:flex;flex-direction:column;align-items:flex-end;gap:6px;min-width:0;}
 .lib-short{display:none;}
   body.kids-on #lib-search-videos-btn{display:none !important;}
+  .library-seg-btn[hidden],body.kids-on #lib-tab-playlists,body.kids-on #lib-pane-playlists{display:none !important;}
   .library-title-side{flex-direction:row;align-items:center;gap:8px;}
-@media(max-width:359px){.lib-long{display:none;}.lib-short{display:inline;}}
+/* Three tabs: full labels with 3-digit counts need about 480px, so narrower screens use the short ones. */
+@media(max-width:499px){.lib-long{display:none;}.lib-short{display:inline;}}
 @media(max-width:380px){.library-seg-btn{font-size:12.5px;padding:4px 5px;gap:4px;}.library-seg-count{min-width:18px;padding:0 4px;font-size:10.5px;}}
 @media(max-width:330px){.library-seg{gap:2px;padding:3px;}.library-seg-btn{font-size:12px;padding:4px 3px;gap:3px;}}
 /* Fold cover screens: let the count drop under the label rather than overflow. */
@@ -1058,6 +1080,11 @@ body.kids-on #player-desc-btn{display:none !important;}
 #remove-ch-modal{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--radius);padding:1.5rem 1.4rem 1.3rem;width:100%;max-width:340px;display:flex;flex-direction:column;gap:0.9rem;}
 .remove-ch-who{display:flex;align-items:center;gap:12px;min-width:0;}
 .remove-ch-who .cli-avatar{width:44px;height:44px;}
+.remove-ch-who.is-thumb{flex-direction:column;align-items:flex-start;gap:10px;}
+.remove-thumb{position:relative;flex-shrink:0;width:var(--thumb-w);height:var(--thumb-h);background:var(--thumb-bg);border-radius:6px;overflow:hidden;display:flex;align-items:center;justify-content:center;}
+.remove-thumb img{position:relative;z-index:1;width:var(--thumb-w);height:var(--thumb-h);object-fit:contain;display:block;}
+.remove-thumb .pl-thumb-ph{position:absolute;width:30px;height:30px;color:rgba(255,255,255,0.45);}
+#remove-ch-avatar[hidden],.remove-thumb[hidden]{display:none !important;}
 .remove-ch-name{font-size:15px;font-weight:600;color:var(--text);min-width:0;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-word;}
 #remove-ch-title{font-size:16px;font-weight:600;color:var(--text);}
 .remove-ch-body{font-size:13px;color:var(--muted);line-height:1.6;}
@@ -1494,7 +1521,15 @@ body.kids-on #player-desc-btn{display:none !important;}
               <span>How do I move my channels and saved videos to another device?</span>
               <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
             </div>
-            <div class="faq-a">Go to Settings and tap Export Backup. NoSuggest generates a backup code containing all your channels and saved videos. Copy that code and paste it into Settings → Import Backup on your new device. Everything transfers instantly.<br><br>There is no login or account by design — NoSuggest intentionally does not ask for your name, email, or any personal information. The export and import approach keeps your data entirely on your own devices.<br><br>Because there's no account syncing channels in the background, each device keeps its own separate list by default — your phone, laptop, and your kids' iPad can each follow a completely different set of channels until you explicitly transfer a backup code between them.</div>
+            <div class="faq-a">Go to Settings and tap Export Backup. NoSuggest generates a backup code containing all your channels, saved videos and saved playlists. Copy that code and paste it into Settings → Import Backup on your new device. Everything transfers instantly.<br><br>There is no login or account by design — NoSuggest intentionally does not ask for your name, email, or any personal information. The export and import approach keeps your data entirely on your own devices.<br><br>Because there's no account syncing channels in the background, each device keeps its own separate list by default — your phone, laptop, and your kids' iPad can each follow a completely different set of channels until you explicitly transfer a backup code between them.</div>
+          </div>
+
+          <div class="faq-item" onclick="toggleFaq(this)" role="button" tabindex="0">
+            <div class="faq-q">
+              <span>How do I save a playlist?</span>
+              <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+            </div>
+            <div class="faq-a">Tap Library, then Search Videos, and paste a YouTube playlist link (youtube.com/playlist?list=…). The playlist opens straight away and is saved to <strong>Library → Playlists</strong>, so you can come back to it any time without the link. If you paste a video link that is part of a playlist, tap <strong>Show the whole playlist</strong> to open and save it.<br><br>Each saved playlist shows its thumbnail, title, channel and number of videos. Tap it to open the playlist, tap + Follow to add the creator's channel to your Feed, or tap × to remove it. There is no limit on how many playlists you can save, and they are included in Export Backup.<br><br>Mixes, Liked videos and Watch later can't be opened, because YouTube builds them from your account or its recommendations. The Playlists tab is hidden in Kids Mode, because a playlist's videos can change after it was saved.</div>
           </div>
 
           <div class="faq-item" onclick="toggleFaq(this)" role="button" tabindex="0">
@@ -1594,6 +1629,11 @@ body.kids-on #player-desc-btn{display:none !important;}
     <div class="badge-cell">
       <a href="https://nicklaunches.com/products/nosuggest/" target="_blank" rel="noopener noreferrer" title="NoSuggest on Nick Launches" aria-label="Nick Launches">
         <img src="https://nicklaunches.com/badges/featured-dark.png" alt="NoSuggest on Nick Launches" width="244" height="56" loading="lazy"/>
+      </a>
+    </div>
+    <div class="badge-cell">
+      <a href="https://builtbyindies.com/products/nosuggest?utm_source=badge&amp;utm_medium=embed&amp;utm_campaign=live" target="_blank" rel="noopener noreferrer" title="NoSuggest on BuiltByIndies" aria-label="BuiltByIndies">
+        <img src="https://builtbyindies.com/badge/f64f260a-57e6-41ee-ac1e-63b8d3b1f9cd.svg?theme=dark" alt="NoSuggest on BuiltByIndies" height="60" style="height:60px;width:auto;" loading="lazy"/>
       </a>
     </div>
 
@@ -1724,7 +1764,6 @@ body.kids-on #player-desc-btn{display:none !important;}
     <div class="screen-body" id="search-body">
       <div id="search-pane">
       <div class="search-empty-state" id="search-empty">
-        <div class="pl-recent" id="pl-recent" style="display:none"></div>
         <div class="big-icon">🔍</div>
         <p id="search-empty-text"></p>
       </div>
@@ -1752,6 +1791,7 @@ body.kids-on #player-desc-btn{display:none !important;}
     </div>
     <div class="screen-body" id="chv-body">
       <div class="chv-grid" id="chv-grid"></div>
+      <div class="chv-body-status" id="chv-more-status" role="status" aria-live="polite"></div>
     </div>
   </div>
 
@@ -1764,6 +1804,7 @@ body.kids-on #player-desc-btn{display:none !important;}
       <div class="library-seg" role="tablist" aria-label="Library sections">
         <button type="button" class="library-seg-btn" role="tab" id="lib-tab-saved" aria-controls="lib-pane-saved" aria-selected="true" onclick="setLibraryTab('saved')"><span class="library-seg-label"><span class="lib-long">Saved Videos</span><span class="lib-short">Saved</span></span><span class="library-seg-count" id="saved-count">0</span></button>
         <button type="button" class="library-seg-btn" role="tab" id="lib-tab-continue" aria-controls="lib-pane-continue" aria-selected="false" tabindex="-1" onclick="setLibraryTab('continue')"><span class="library-seg-label"><span class="lib-long">Continue Watching</span><span class="lib-short">Continue</span></span><span class="library-seg-count" id="cw-count">0</span></button>
+        <button type="button" class="library-seg-btn" role="tab" id="lib-tab-playlists" aria-controls="lib-pane-playlists" aria-selected="false" tabindex="-1" onclick="setLibraryTab('playlists')"><span class="library-seg-label">Playlists</span><span class="library-seg-count" id="pl-count">0</span></button>
       </div>
     </div>
     <div class="screen-body" id="saved-body">
@@ -1780,6 +1821,13 @@ body.kids-on #player-desc-btn{display:none !important;}
         <div id="cw-empty" class="search-empty-state" style="display:none">
           <div class="big-icon">⏸️</div>
           <p><b>No videos in progress.</b><br/>If you start watching a video and leave mid-way,<br> it will appear here so you can pick up where you left off.</p>
+        </div>
+      </div>
+      <div id="lib-pane-playlists" role="tabpanel" aria-labelledby="lib-tab-playlists" hidden>
+        <div id="pl-list"></div>
+        <div id="pl-empty" class="search-empty-state" style="display:none">
+          <div class="big-icon">📚</div>
+          <p><b>No playlists yet.</b><br/>To add and watch a playlist, tap Search Videos above<br/>and paste the YouTube playlist link.</p>
         </div>
       </div>
     </div>
@@ -2004,15 +2052,16 @@ body.kids-on #player-desc-btn{display:none !important;}
   </div>
   <div id="remove-ch-backdrop" onclick="if(event.target===this)closeRemoveConfirm()">
     <div id="remove-ch-modal" role="alertdialog" aria-modal="true" aria-labelledby="remove-ch-title" aria-describedby="remove-ch-body">
-      <div class="remove-ch-who">
+      <div class="remove-ch-who" id="remove-ch-who">
         <div class="cli-avatar" id="remove-ch-avatar"></div>
+        <div class="remove-thumb" id="remove-ch-thumb" hidden></div>
         <div class="remove-ch-name" id="remove-ch-name"></div>
       </div>
       <div id="remove-ch-title">Remove this channel?</div>
       <div class="remove-ch-body" id="remove-ch-body">It will disappear from your Feed. Videos you saved from it stay in your Library.</div>
       <div class="remove-ch-actions">
         <button type="button" class="remove-ch-cancel" id="remove-ch-cancel-btn" onclick="closeRemoveConfirm()">Cancel</button>
-        <button type="button" class="remove-ch-confirm" id="remove-ch-confirm-btn" onclick="confirmRemoveChannelYes()">Remove</button>
+        <button type="button" class="remove-ch-confirm" id="remove-ch-confirm-btn" onclick="confirmRemoveYes()">Remove</button>
       </div>
     </div>
   </div>
@@ -3408,6 +3457,9 @@ function expireStaleApiMetadata(){
       if(savedChanged) renderSavedList();
     }
 
+    /* Saved playlists (Library → Playlists): same 25-day limit. */
+    expirePlaylistMetadata(now);
+
     /* Feed cache: wrapper must be a real past time inside the limit; each video is checked
        against its own stamp. Partially expired lists keep their original wrapper time. */
     Object.keys(localStorage).filter(k => k.startsWith('ft_vc_')).forEach(k => {
@@ -3473,7 +3525,7 @@ if(currentVideoData && unusable(currentVideoData) && (currentVideoData.title || 
 function hasStaleMetadata(){
   const now = Date.now();
   const due = rec => { const s = metaStamp(rec); return !s || now - s >= API_METADATA_REFRESH_AFTER; };
-  return STORE.channels.some(due) || STORE.savedVideos.some(due) || resumeRefreshDueIds().length > 0;
+  return STORE.channels.some(due) || STORE.savedVideos.some(due) || loadPlaylists().some(p => !p.gone && due(p)) || resumeRefreshDueIds().length > 0;
 }
 /* Continue Watching refresh rule (different from saved videos): only entries with no stamp
    (saved before stamps existed, or wiped to a placeholder with an unknown age) or with metadata
@@ -3488,6 +3540,7 @@ function hasUrgentMetadata(){
   const urgent = rec => { const st = metaStamp(rec); return !st || st > now + META_CLOCK_SKEW_MS || now - st >= API_METADATA_TTL; };
   return STORE.channels.some(c => YOUTUBE_CHANNEL_ID_RE.test(c.id) && urgent(c))
       || STORE.savedVideos.some(v => YOUTUBE_VIDEO_ID_RE.test(v.id) && urgent(v))
+      || loadPlaylists().some(p => !p.gone && urgent(p))
       || resumeRefreshDueIds().length > 0;
 }
 function resumeRefreshDueIds(){
@@ -3777,7 +3830,7 @@ async function refreshStaleApiMetadata(){
      Both paths are safe. */
   if(apiMetadataRefreshRunning || !hasLiveApiSession()) return;
   apiMetadataRefreshRunning = true;
-try{ await refreshChannelMetadata(); await refreshSavedMetadata(); await refreshResumeMetadata(); }
+try{ await refreshChannelMetadata(); await refreshSavedMetadata(); await refreshResumeMetadata(); await refreshPlaylistMetadata(); }
   catch(e){ /* retried at the next session or maintenance cycle */ }
   finally{ apiMetadataRefreshRunning = false; }
 }
@@ -3979,7 +4032,7 @@ function showKidsLock(){
   /* Close anything else that is open so nothing sits on top of, or behind, the lock. */
   ['pin-overlay','contact-backdrop','kids-limit-backdrop','vpc-backdrop','export-modal-backdrop','pack-modal-backdrop','pack-confirm-backdrop','remove-ch-backdrop','desktop-share-backdrop','more-backdrop','more-sheet']
     .forEach(id => { const el = document.getElementById(id); if(el) el.classList.remove('show'); });
-  pinBuffer = ''; pinMode = ''; _removeChId = '';
+  pinBuffer = ''; pinMode = ''; _removeTarget = null;
   _a11yModalEl = null; _a11yCloseFn = null;
   openKidsGate('timeup');
 }
@@ -4105,6 +4158,10 @@ function listQuotaError(){
   return Object.assign(new Error('Channel Videos fetch skipped: list quota exhausted'), {code:'LIST_QUOTA_EXHAUSTED', status:429});
 }
 
+/* channelId → token for the page after the Feed's 50 ('' = no more pages; no entry = unknown,
+   e.g. the list came from this device's cache). Filled by every /channel-videos fetch. */
+const CHANNEL_NEXT_PAGE = new Map();
+const CHANNEL_PAGE_TOKEN_RE = /^[A-Za-z0-9_-]{1,64}$/;
 async function fetchVideosCV(channelId, handle, externalSignal) {
   if (Date.now() < listQuotaPausedUntil) throw listQuotaError();
   const handleParam = (handle && handle.trim()) ? encodeURIComponent(handle.trim()) : '';
@@ -4152,6 +4209,9 @@ async function fetchVideosCV(channelId, handle, externalSignal) {
     throw new Error('Invalid Channel Videos response format');
   }
 
+  /* Page token for See more → Load more. Kept in memory only, never stored. */
+  const next = res.headers.get('X-Next-Page') || '';
+  CHANNEL_NEXT_PAGE.set(channelId, CHANNEL_PAGE_TOKEN_RE.test(next) ? next : '');
   return markArrival(videos);
 }
 
@@ -4621,6 +4681,7 @@ function openChannelVideos(chId){
   if(STORE.kidsMode) return;
   const ch = STORE.channels.find(c => c.id === chId);
   if(!ch) return;
+  resetChannelMore(chId);
   channelVideosId = chId;
   showScreen('channel-videos');
   renderChannelVideosPage(true);
@@ -4651,22 +4712,140 @@ async function loadChannelVideosForPage(ch){
       : 'Could not load this channel\'s videos. Check your connection and try again.'}</div>`;
   }
 }
-function renderChannelVideosPage(resetScroll){
+/* ── See more → "Load more" tile ──────────────────────────────────────────────────────
+   Page 1 is the Feed's list (free). Each tap on the tile fetches the next page of the channel's
+   uploads through /channel-videos?page= : one playlistItems.list call (1 quota unit), same cards
+   as the Feed. Extra pages live in memory only (nothing stored, no 20/25-day upkeep) and are
+   dropped when the See more page is left; a Feed refresh redraws without losing them.
+   If the Feed's list came from this device's cache there is no page token yet, so the first tap
+   fetches page 1 again (usually an edge-cache hit, otherwise 1 unit) to get it. */
+const chvMore = { chId: '', videos: [], next: null, loading: false, error: '', gen: 0 };
+function resetChannelMore(chId){
+  chvMore.chId = chId || ''; chvMore.videos = []; chvMore.next = null;
+  chvMore.loading = false; chvMore.error = ''; chvMore.gen++;
+}
+/* Token for the next page: from the extra pages if any were loaded, else from the Feed's fetch.
+   null = unknown, '' = no more. */
+function channelMoreToken(chId){
+  if(chvMore.chId === chId && chvMore.next !== null) return chvMore.next;
+  return CHANNEL_NEXT_PAGE.has(chId) ? CHANNEL_NEXT_PAGE.get(chId) : null;
+}
+/* With no token yet, offer the tile only when the first page looks full: a channel showing 12
+   videos has nothing more, and a wasted tap would only say so. */
+function channelMoreAvailable(chId, shown){
+  const t = channelMoreToken(chId);
+  return t === null ? shown >= 40 : !!t;
+}
+async function fetchChannelPage(chId, token){
+  if(Date.now() < listQuotaPausedUntil) throw listQuotaError();
+  const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 45000);
+  let res;
+  try{ res = await apiFetch(`${PROXY}/channel-videos?channel=${encodeURIComponent(chId)}&page=${encodeURIComponent(token)}`, { signal: ctl.signal }); }
+  finally{ clearTimeout(timer); }
+  if(!res.ok){
+    const err = await apiResponseError(res, `Channel page fetch failed: ${res.status}`);
+    if(isListQuotaError(err)) listQuotaPausedUntil = Date.now() + LIST_QUOTA_PAUSE_MS;
+    throw err;
+  }
+  const list = await res.json();
+  if(!Array.isArray(list)) throw new Error('Invalid Channel Videos response format');
+  const next = res.headers.get('X-Next-Page') || '';
+  return { videos: markArrival(list.filter(v => v && typeof v.id === 'string' && YOUTUBE_VIDEO_ID_RE.test(v.id))), next: CHANNEL_PAGE_TOKEN_RE.test(next) ? next : '' };
+}
+async function loadMoreChannelVideos(){
+  const ch = STORE.channels.find(c => c.id === channelVideosId);
+  if(!ch || chvMore.loading || STORE.kidsMode) return;
+  if(chvMore.chId !== ch.id) resetChannelMore(ch.id);
+  const gen = chvMore.gen, shownBefore = channelVideosCombined(ch.id).length;
+  const isCurrent = () => gen === chvMore.gen && currentScreen === 'channel-videos' && channelVideosId === ch.id;
+  chvMore.loading = true; chvMore.error = '';
+  renderChannelMoreTile();
+  try{
+    allowVerificationRetry();
+    let token = channelMoreToken(ch.id);
+    if(token === null){
+      /* No token yet (list from this device's cache): same request as the Feed, to get one. */
+      const first = await fetchVideosCV(ch.id, resolveHandle(ch));
+      if(!isCurrent()) return;
+      chvMore.videos = first.slice();
+      token = CHANNEL_NEXT_PAGE.get(ch.id) || '';
+    }
+    if(token){
+      const page = await fetchChannelPage(ch.id, token);
+      if(!isCurrent()) return;
+      chvMore.videos = chvMore.videos.concat(page.videos);
+      chvMore.next = page.next;
+    } else chvMore.next = '';
+    chvMore.loading = false;
+    renderChannelVideosPage(false, shownBefore);
+    if(channelVideosCombined(ch.id).length === shownBefore) toast(chvMore.next ? 'No new videos on that page. Tap Load more again.' : 'No more videos from this channel.');
+  } catch(e){
+    if(!isCurrent()) return;
+    chvMore.loading = false;
+    chvMore.error = isListQuotaError(e)
+      ? 'NoSuggest has reached its daily YouTube API quota. Try again after it resets.'
+      : 'Couldn\'t load more videos.';
+    renderChannelMoreTile();
+  }
+}
+/* Feed list first, then extra pages without duplicates (a new upload shifts later pages by one). */
+function channelVideosCombined(chId){
+  const base = channelVideosList(chId) || [];
+  if(chvMore.chId !== chId || !chvMore.videos.length) return base;
+  const now = Date.now(), seen = new Set(base.map(v => v.id));
+  const extra = chvMore.videos.filter(v => !seen.has(v.id) && apiRecordUsable(v, now) && seen.add(v.id));
+  return base.concat(extra);
+}
+function channelMoreTileHtml(chId, shown){
+  if(chvMore.chId === chId && chvMore.loading)
+    return `<button type="button" class="chv-more-tile is-loading" id="chv-more-tile" aria-disabled="true" aria-busy="true">
+      <span class="spin" aria-hidden="true"></span><span class="chv-more-label">Loading…</span></button>`;
+  if(chvMore.chId === chId && chvMore.error)
+    return `<button type="button" class="chv-more-tile is-error" id="chv-more-tile" onclick="loadMoreChannelVideos()">
+      <span class="chv-more-msg">${escHtml(chvMore.error)}</span><span class="chv-more-label">Tap to retry</span></button>`;
+  if(!channelMoreAvailable(chId, shown)) return '';
+  return `<button type="button" class="chv-more-tile" id="chv-more-tile" onclick="loadMoreChannelVideos()" aria-label="Load more videos from this channel">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>
+    <span class="chv-more-label">Load more</span></button>`;
+}
+/* Redraws only the tile (loading / error), so the cards and scroll position stay put. */
+function renderChannelMoreTile(){
+  const grid = document.getElementById('chv-grid'), ch = STORE.channels.find(c => c.id === channelVideosId);
+  if(!grid || !ch) return;
+  const hadFocus = document.activeElement && document.activeElement.id === 'chv-more-tile';
+  const old = document.getElementById('chv-more-tile');
+  const html = channelMoreTileHtml(ch.id, channelVideosCombined(ch.id).length);
+  if(old) old.outerHTML = html || ''; else if(html) grid.insertAdjacentHTML('beforeend', html);
+  const now = document.getElementById('chv-more-tile');
+  if(hadFocus && now) now.focus({preventScroll:true});
+  const st = document.getElementById('chv-more-status');
+  if(st) st.textContent = chvMore.loading ? 'Loading more videos' : chvMore.error;
+}
+/* focusFrom: index of the first newly added card, which receives focus after Load more. */
+function renderChannelVideosPage(resetScroll, focusFrom){
   const ch   = STORE.channels.find(c => c.id === channelVideosId);
   const grid = document.getElementById('chv-grid');
   if(!ch || !grid) return;
-  const videos = channelVideosList(ch.id) || [];
+  const videos = channelVideosCombined(ch.id);
   document.getElementById('chv-title').innerHTML  = escHtml(ch.name || 'Channel');
   document.getElementById('chv-avatar').innerHTML = channelAvatarMarkup(ch);
-  document.getElementById('chv-sub').textContent  = videos.length ? `${videos.length} latest video${videos.length === 1 ? '' : 's'} · from YouTube` : '';
+  document.getElementById('chv-sub').textContent  = videos.length ? `Showing ${videos.length} video${videos.length === 1 ? '' : 's'} · from YouTube` : '';
   grid.innerHTML = videos.length
-    ? videos.map((v, i) => videoCardHtml(v, ch, i < 8 ? false : 'lazy')).join('')
+    ? videos.map((v, i) => videoCardHtml(v, ch, i < 8 ? false : 'lazy')).join('') + channelMoreTileHtml(ch.id, videos.length)
     : '<div class="chv-empty" style="grid-column:1/-1">Video details expired. Go back and tap Reload to refresh.</div>';
   if(resetScroll){ const body = document.getElementById('chv-body'); if(body) body.scrollTop = 0; }
+  const st = document.getElementById('chv-more-status');
+  if(Number.isInteger(focusFrom)){
+    const added = videos.length - focusFrom;
+    if(st) st.textContent = added > 0 ? `${added} more video${added === 1 ? '' : 's'} loaded. Showing ${videos.length}.` : '';
+    const card = grid.querySelectorAll('.video-thumb')[focusFrom];
+    if(card) card.focus({preventScroll:true});
+  } else if(st) st.textContent = '';
 }
 function closeChannelVideos(){
   const id = channelVideosId;
   channelVideosLoadGen++;
+  resetChannelMore('');
   showScreen('feed');
   /* Return keyboard focus to the channel row the user came from. */
   const btn = id && document.querySelector(`#feed-ch-${CSS.escape(id)} .see-more-btn`);
@@ -5370,36 +5549,83 @@ function initChannels(){
   updateLibraryCounts();
 }
 
-/* The X on a Feed channel row asks first: one mis-tap next to "See more" should not delete a channel.
+/* Every X that deletes something asks first: a Feed channel row, and in the Library a saved video,
+   a Continue Watching entry or a playlist. One mis-tap should not delete anything.
    Cancel is the first button, so keyboard and screen-reader focus starts on the safe choice.
-   Esc, a tap outside the card and Android Back all cancel. */
-let _removeChId = '';
+   Esc, a tap outside the card and Android Back all cancel. Never used from the player or from
+   search results (unsaving there stays a single tap, and nothing is ever drawn over the player). */
+let _removeTarget = null;   // { kind: 'channel' | 'saved' | 'continue' | 'playlist', id }
+const REMOVE_COPY = {
+  channel:  { title: 'Remove this channel?',            body: 'It will disappear from your Feed. Videos you saved from it stay in your Library.' },
+  saved:    { title: 'Remove this saved video?',        body: 'It will be removed from Saved Videos in your Library. You can save it again at any time.' },
+  continue: { title: 'Remove from Continue Watching?',  body: 'Your place in this video will be forgotten.' },
+  playlist: { title: 'Remove this playlist?',           body: 'It will be removed from Playlists in your Library. To add it again, paste its link in Search Videos.' }
+};
 function isRemoveConfirmOpen(){ return document.getElementById('remove-ch-backdrop').classList.contains('show'); }
+function openRemoveConfirm(kind, id, name, visual){
+  _removeTarget = { kind, id };
+  const copy = REMOVE_COPY[kind];
+  const avatar = document.getElementById('remove-ch-avatar'), thumb = document.getElementById('remove-ch-thumb');
+  const isThumb = kind !== 'channel';
+  document.getElementById('remove-ch-who').classList.toggle('is-thumb', isThumb);
+  avatar.hidden = isThumb; thumb.hidden = !isThumb;
+  avatar.innerHTML = isThumb ? '' : visual;
+  thumb.innerHTML  = isThumb ? visual : '';
+  document.getElementById('remove-ch-name').textContent = name;
+  document.getElementById('remove-ch-title').textContent = copy.title;
+  document.getElementById('remove-ch-body').textContent = copy.body;
+  document.getElementById('remove-ch-confirm-btn').setAttribute('aria-label', `Remove ${name}`);
+  document.getElementById('remove-ch-backdrop').classList.add('show');
+  a11yOpenModal(document.getElementById('remove-ch-modal'), closeRemoveConfirm);
+}
 function confirmRemoveChannel(id){
   if(STORE.kidsMode || isRemoveConfirmOpen()) return;
   const ch = STORE.channels.find(c => c.id === id);
   if(!ch) return;
-  _removeChId = id;
-  document.getElementById('remove-ch-avatar').innerHTML = channelAvatarMarkup(ch);
-  document.getElementById('remove-ch-name').textContent = ch.name || 'This channel';
-  document.getElementById('remove-ch-confirm-btn').setAttribute('aria-label', `Remove ${ch.name || 'channel'}`);
-  document.getElementById('remove-ch-backdrop').classList.add('show');
-  a11yOpenModal(document.getElementById('remove-ch-modal'), closeRemoveConfirm);
+  openRemoveConfirm('channel', id, ch.name || 'This channel', channelAvatarMarkup(ch));
+}
+/* Library X buttons. Shows the same thumbnail and title as the card being removed. */
+function confirmRemoveItem(kind, id){
+  if(isRemoveConfirmOpen()) return;
+  const img = src => `<img src="${esc(src)}" alt="" onerror="this.remove()"/>`;
+  if(kind === 'saved'){
+    const v = STORE.savedVideos.find(x => x.id === id);
+    if(!v) return;
+    openRemoveConfirm(kind, id, v.title || 'Saved video', img(v.thumb || `https://i.ytimg.com/vi/${id}/mqdefault.jpg`));
+  } else if(kind === 'continue'){
+    const e = getResumeEntry(id);
+    if(!e) return;
+    openRemoveConfirm(kind, id, e.title || 'Video in progress', img(e.thumb || `https://i.ytimg.com/vi/${id}/mqdefault.jpg`));
+  } else if(kind === 'playlist'){
+    if(STORE.kidsMode) return;
+    const p = loadPlaylists().find(x => x.id === id);
+    if(!p) return;
+    const v = playlistView(p, Date.now());
+    openRemoveConfirm(kind, id, v.title, playlistThumbHtml(v.thumb, v.countText));
+  }
 }
 function closeRemoveConfirm(){
   if(!isRemoveConfirmOpen()) return;
   document.getElementById('remove-ch-backdrop').classList.remove('show');
-  _removeChId = '';
+  _removeTarget = null;
   a11yCloseModal();
 }
-function confirmRemoveChannelYes(){
-  const id = _removeChId;
+function confirmRemoveYes(){
+  const t = _removeTarget;
   closeRemoveConfirm();
-  if(!id) return;
-  removeChannel(id);
-  /* The tapped X no longer exists, so put focus somewhere sensible instead of dropping it on the page. */
-  const next = document.getElementById('feed-add-channel-btn');
-  if(next && currentScreen === 'feed') next.focus({preventScroll:true});
+  if(!t) return;
+  if(t.kind === 'channel'){
+    removeChannel(t.id);
+    /* The tapped X no longer exists, so put focus somewhere sensible instead of dropping it on the page. */
+    const next = document.getElementById('feed-add-channel-btn');
+    if(next && currentScreen === 'feed') next.focus({preventScroll:true});
+    return;
+  }
+  if(t.kind === 'saved') removeSaved(t.id);
+  else if(t.kind === 'continue') removeResumeItem(t.id);
+  else if(t.kind === 'playlist') removeLibraryPlaylist(t.id);
+  const tab = document.getElementById('lib-tab-' + getLibraryTab());
+  if(tab && currentScreen === 'saved') tab.focus({preventScroll:true});
 }
 
 /* Removes a channel in place: list, Feed row, cached videos and Search buttons. No page reload. */
@@ -5577,7 +5803,6 @@ function resetSearchView(showEmpty){
   e.err.classList.remove('quota-notice');
   e.empty.style.display = showEmpty ? 'block' : 'none';
   searchShownKey = '';
-  if(showEmpty) renderRecentPlaylists();
 }
 function showSearchError(msg){
   const e = searchEls();
@@ -5591,15 +5816,19 @@ function showSearchError(msg){
 
 /* Sets the title, placeholder, empty text and back label for the current mode. */
 function applySearchMode(){
+  const isPlaylist = searchMode === 'playlist';   // a saved playlist opened from Library → Playlists
   const m = SEARCH_MODES[searchMode] || SEARCH_MODES.videos;
   const input = document.getElementById('search-input');
   const back  = document.getElementById('search-back-btn');
-  back.setAttribute('aria-label', searchReturnTo === 'feed' ? 'Back to Feed' : 'Back to Library');
-  document.getElementById('search-header-title').textContent = m.title;
+  const title = document.getElementById('search-header-title');
+  back.setAttribute('aria-label', isPlaylist ? 'Back to Playlists' : searchReturnTo === 'feed' ? 'Back to Feed' : 'Back to Library');
+  title.textContent = isPlaylist ? (playlistViewTitle || 'Playlist') : m.title;
+  title.classList.toggle('is-playlist', isPlaylist);
+  document.querySelector('#screen-search .search-header').classList.toggle('is-playlist', isPlaylist);
+  document.getElementById('search-form').hidden = isPlaylist;
   input.placeholder = m.placeholder;
   input.setAttribute('aria-label', m.aria);
   document.getElementById('search-empty-text').innerHTML = m.empty;
-  renderRecentPlaylists();
 }
 /* Opens Channels or Videos search with an empty box and no old results.
    opts.returnTo: 'saved' (Library) or 'feed' — where Back goes. */
@@ -5611,17 +5840,27 @@ function openSearchMode(mode, opts){
   resetSearchView(true);
   searchMode = mode;
   searchReturnTo = o.returnTo === 'feed' ? 'feed' : 'saved';
+  playlistViewId = ''; playlistViewTitle = '';
   showScreen('search');
   if(o.focus !== false) setTimeout(() => { if(currentScreen === 'search' && searchMode === mode) document.getElementById('search-input').focus(); }, 120);
 }
 /* Back arrow / Android back: results are cleared. Channel search returns to the Feed's
    Add Channel button; video search returns to Library → Videos. */
 function searchGoBack(){
-  const ret = searchReturnTo, mode = searchMode;
+  const ret = searchReturnTo, mode = searchMode, plId = playlistViewId;
   cancelVideoSearch();
   document.getElementById('search-input').value = '';
   resetSearchView(true);
-  searchMode = ''; searchReturnTo = '';
+  searchMode = ''; searchReturnTo = ''; playlistViewId = ''; playlistViewTitle = '';
+  if(mode === 'playlist'){
+    /* Back to Library → Playlists, focused on the card that was opened. */
+    libraryTab = 'playlists';
+    showScreen('saved');
+    const card = document.querySelector(`#pl-list [data-pl="${plId}"]`) || document.getElementById('lib-tab-playlists');
+    if(card) card.focus({preventScroll:true});
+    if(card && card.scrollIntoView && card.classList.contains('pl-card')) card.scrollIntoView({block:'nearest'});
+    return;
+  }
   if(ret === 'feed' || mode === 'channels'){
     showScreen('feed');
     const add = document.getElementById('feed-add-channel-btn');
@@ -5667,7 +5906,7 @@ function triggerSearch(){
   const input = document.getElementById('search-input');
   const q = input.value.trim();
   if(!q) return;
-  if(!searchMode) return;
+  if(!searchMode || searchMode === 'playlist') return;
   if(looksLikeYouTubeLink(q)){ handleSearchLink(q); return; }
   if(q.length < 2){ showSearchError('Type at least 2 characters.'); return; }
   if(q.length > 200){ showSearchError('That search is too long. Try fewer words.'); return; }
@@ -5880,22 +6119,35 @@ async function runPlaylist(listId){
     searchFailureMessage(r); return;
   }
   const d = r.data || {};
-  if(d.notFound){ showSearchError('That playlist could not be found. It may be private, deleted or unavailable.'); return; }
+  /* Opened from Library → Playlists: no search box, the header carries the title. */
+  const fromLibrary = searchMode === 'playlist' && playlistViewId === listId;
+  if(d.notFound){
+    if(fromLibrary){
+      markPlaylistUnavailable(listId);
+      setPlaylistViewTitle(PLAYLIST_UNAVAILABLE_TITLE);
+      showSearchError('This playlist is no longer available on YouTube. It may have been made private or deleted. You can remove it from Library → Playlists with ×.');
+    } else showSearchError('That playlist could not be found. It may be private, deleted or unavailable.');
+    return;
+  }
   const vids = cleanPlaylistVideos(d.videos);
   if(!vids.length && !d.nextPageToken){ showSearchError('This playlist has no playable videos.'); return; }
   const p = d.playlist || {};
   const st = { listId, key, next: typeof d.nextPageToken === 'string' ? d.nextPageToken : '', count: Number(p.count) || 0, shown: vids.length, skipped: Number(d.skipped) || 0 };
+  /* Saved (or its details refreshed) only now that it has loaded successfully. */
+  const details = playlistDetailsFrom(listId, d.playlist, vids);
+  const added = rememberLibraryPlaylist(listId, details);
   renderSearchResults(vids, null, 'Playlist', key, '');
-  rememberPlaylist(listId);
-  applyDefaultPlaylistName(listId, p.channelId);
   playlistState = st;
+  const title = (details && details.title) || 'YouTube playlist';
+  if(fromLibrary) setPlaylistViewTitle(title);
   const sub = [p.channel, st.count ? `${st.count} video${st.count === 1 ? '' : 's'}` : ''].filter(Boolean).join(' · ');
+  const follow = !STORE.kidsMode && validChannelId(p.channelId) ? followPillHtml(p.channelId, 'follow', p.channel, {small:true, hideDone:true}) : '';
   e.list.insertAdjacentHTML('afterbegin', `<div class="pl-header">
-    <div class="pl-title">${escHtml(p.title || 'YouTube playlist')}</div>
-    ${sub ? `<div class="pl-sub">${escHtml(sub)}</div>` : ''}
-    <div class="pl-namebar" id="pl-namebar"></div>
+    ${fromLibrary ? '' : `<div class="pl-title">${escHtml(title)}</div>`}
+    ${sub || follow ? `<div class="pl-sub-row">${sub ? `<div class="pl-sub">${escHtml(sub)}</div>` : '<div class="pl-sub"></div>'}${follow}</div>` : ''}
+    ${fromLibrary ? '' : `<div class="pl-saved-note" role="status"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>${added ? 'Saved to your Library' : 'Already in your Library'}</div>`}
   </div>`);
-  renderPlaylistNameBar(listId);
+  refreshResultButtons();
   e.list.insertAdjacentHTML('beforeend', playlistMoreHtml(st, st.skipped));
 }
 async function loadMorePlaylist(){
@@ -5924,157 +6176,232 @@ async function loadMorePlaylist(){
   searchResultIds.push(...vids.map(v => v.id));
   refreshResultButtons();
 }
-/* "Your playlists" on the empty Search Videos page, so a course can be reopened without going back
-   to YouTube. Stored on this device only: the playlist ID the user pasted and, optionally, a name
-   the USER typed. No YouTube API data is stored; details are fetched fresh each time one is opened.
-   Storage: ns_recent_playlists = [{id, name?}], newest first, max 10. Plain-string entries
-   (earlier beta format) are still read. */
-const RECENT_PLAYLISTS_KEY = 'ns_recent_playlists';
-const RECENT_PLAYLISTS_MAX = 10;
-const PLAYLIST_NAME_MAX = 100;
-function cleanPlaylistName(v){
-  return String(v || '').normalize('NFKC').replace(/[\u0000-\u001f\u007f]/g, '').replace(/\s+/g, ' ').trim().slice(0, PLAYLIST_NAME_MAX);
+/* ── Library → Playlists ────────────────────────────────────────────────────────────────
+   A playlist is saved automatically the first time it loads from a pasted playlist link or from
+   "Show the whole playlist". Never saved: a video link that merely belongs to a playlist (until
+   the user taps "Show the whole playlist"), Mixes, Liked videos / Watch later, and private, deleted
+   or empty playlists. Newest saved first; reopening never reorders. No limit on how many.
+   Storage: ns_playlists = [{id, savedAt, title, channel, channelId, count, thumb, metadataFetchedAt, gone?}]
+   title / channel / count / thumb are YouTube API data and follow the saved-video rules: refreshed
+   from 20 days (/playlists?ids=, 1 unit per 50) and reduced to a placeholder at 25 days. Opening a
+   playlist refreshes its record from the /playlist response at no extra cost. gone:1 = YouTube no
+   longer returns it; the card stays until the user removes it.
+   Replaces ns_recent_playlists ("Your playlists" on the Search page); custom names are dropped. */
+const PLAYLISTS_KEY = 'ns_playlists';
+const LEGACY_RECENT_PLAYLISTS_KEY = 'ns_recent_playlists';
+const PLAYLIST_PLACEHOLDER_TITLE = 'Saved playlist';
+const PLAYLIST_UNAVAILABLE_TITLE = 'Unavailable playlist';
+const emptyPlaylistDetails = () => ({ title:'', channel:'', channelId:'', count:0, thumb:'' });
+function playlistCount(v){ const n = Math.floor(Number(v)); return Number.isFinite(n) && n > 0 ? Math.min(n, 1000000) : 0; }
+function normalizePlaylistRecord(r){
+  if(!r || typeof r !== 'object' || Array.isArray(r)) return null;
+  const id = boundedImportedText(r.id, 80);
+  if(!PLAYLIST_ID_RE.test(id)) return null;
+  const savedAt = new Date(r.savedAt);
+  const rec = {
+    id,
+    savedAt: Number.isNaN(savedAt.getTime()) ? new Date().toISOString() : savedAt.toISOString(),
+    title:   boundedImportedText(r.title, 300),
+    channel: boundedImportedText(r.channel, 120),
+    channelId: validChannelId(r.channelId),
+    count:   playlistCount(r.count),
+    thumb:   importedHttpsUrl(r.thumb),
+    metadataFetchedAt: importedMetaStamp(r.metadataFetchedAt)
+  };
+  if(r.gone === 1) rec.gone = 1;
+  return rec;
 }
-function loadRecentPlaylists(){
+function loadPlaylists(){
   let list;
-  try{ list = JSON.parse(localStorage.getItem(RECENT_PLAYLISTS_KEY) || '[]'); } catch(e){ list = []; }
+  try{ list = JSON.parse(localStorage.getItem(PLAYLISTS_KEY) || '[]'); } catch(e){ list = []; }
   if(!Array.isArray(list)) return [];
   const seen = new Set(), out = [];
   for(const r of list){
-    const id = typeof r === 'string' ? r : (r && typeof r.id === 'string' ? r.id : '');
-    if(!PLAYLIST_ID_RE.test(id) || seen.has(id)) continue;
-    seen.add(id);
-    const name = typeof r === 'object' ? cleanPlaylistName(r.name) : '';
-    out.push(name ? { id, name } : { id });
-    if(out.length >= RECENT_PLAYLISTS_MAX) break;
+    const p = normalizePlaylistRecord(r);
+    if(p && !seen.has(p.id)){ seen.add(p.id); out.push(p); }
   }
   return out;
 }
-function saveRecentPlaylists(list){
-  try{ list.length ? localStorage.setItem(RECENT_PLAYLISTS_KEY, JSON.stringify(list)) : localStorage.removeItem(RECENT_PLAYLISTS_KEY); } catch(e){}
+function savePlaylists(list){
+  try{ list.length ? localStorage.setItem(PLAYLISTS_KEY, JSON.stringify(list)) : localStorage.removeItem(PLAYLISTS_KEY); } catch(e){}
 }
-function recentPlaylist(listId){ return loadRecentPlaylists().find(r => r.id === listId) || null; }
-function rememberPlaylist(listId){
-  if(!PLAYLIST_ID_RE.test(listId)) return;
-  const list = loadRecentPlaylists(), old = list.find(r => r.id === listId) || { id: listId };
-  saveRecentPlaylists([old, ...list.filter(r => r.id !== listId)].slice(0, RECENT_PLAYLISTS_MAX));
+function isPlaylistSaved(listId){ return loadPlaylists().some(p => p.id === listId); }
+/* One-time move from "Your playlists" (IDs only). Details are fetched by the next maintenance run. */
+function migrateLegacyPlaylists(){
+  try{
+    const raw = localStorage.getItem(LEGACY_RECENT_PLAYLISTS_KEY);
+    if(raw === null) return;
+    let old; try{ old = JSON.parse(raw); } catch(e){ old = []; }
+    const list = loadPlaylists(), have = new Set(list.map(p => p.id)), now = Date.now();
+    (Array.isArray(old) ? old : []).forEach((r, i) => {
+      const id = typeof r === 'string' ? r : (r && typeof r.id === 'string' ? r.id : '');
+      if(!PLAYLIST_ID_RE.test(id) || have.has(id)) return;
+      have.add(id);
+      list.push({ id, savedAt: new Date(now - i * 1000).toISOString(), ...emptyPlaylistDetails(), metadataFetchedAt: 0 });
+    });
+    savePlaylists(list);
+    localStorage.removeItem(LEGACY_RECENT_PLAYLISTS_KEY);
+  } catch(e){}
 }
-function setPlaylistName(listId, name){
-  const list = loadRecentPlaylists(), r = list.find(x => x.id === listId);
-  if(!r) return false;
-  name = cleanPlaylistName(name);
-  if(name) r.name = name; else delete r.name;
-  saveRecentPlaylists(list);
+/* Details from a /playlist first-page response. The thumbnail is the playlist's own image, or the
+   first video's if an older cached response has none. The stamp is the Worker's fetch time. */
+function playlistDetailsFrom(listId, p, vids){
+  if(!p || typeof p !== 'object' || (p.id && p.id !== listId)) return null;
+  const first = (vids || []).find(v => v && importedHttpsUrl(v.thumb));
+  return {
+    title:   boundedImportedText(p.title, 300),
+    channel: boundedImportedText(p.channel, 120),
+    channelId: validChannelId(p.channelId),
+    count:   playlistCount(p.count),
+    thumb:   importedHttpsUrl(p.thumb) || (first ? importedHttpsUrl(first.thumb) : ''),
+    metadataFetchedAt: metaStamp(p) || metaStamp(first) || Date.now()
+  };
+}
+/* Adds the playlist (newest first) or updates the details of one already saved, in place.
+   Returns true only when it was newly added. */
+function rememberLibraryPlaylist(listId, details){
+  if(!PLAYLIST_ID_RE.test(listId)) return false;
+  const list = loadPlaylists(), i = list.findIndex(p => p.id === listId);
+  if(i >= 0){
+    if(details){ const { gone, ...rest } = list[i]; list[i] = { ...rest, ...details }; savePlaylists(list); }
+    updateLibraryCounts();
+    return false;
+  }
+  list.unshift({ id: listId, savedAt: new Date().toISOString(), ...emptyPlaylistDetails(), metadataFetchedAt: 0, ...(details || {}) });
+  savePlaylists(list);
+  updateLibraryCounts();
   return true;
 }
-/* Default name "@handle - playlistID" for an unnamed saved playlist, set once when it opens.
-   Uses the handle of a followed channel when available (no request); otherwise one lookup through
-   the existing channel lookup. If no handle is found the playlist stays unnamed and is retried the
-   next time it is opened. A user-chosen name is never overwritten. */
-async function playlistOwnerHandle(channelId){
-  const followed = STORE.channels.find(c => c.id === channelId);
-  let h = followed ? resolveHandle(followed) : '';
-  if(!h){
-    const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 10000);
-    try{
-      const res = await apiFetch(channelLookupUrl(channelId), { signal: ctl.signal });
-      if(res.ok){ const m = channelResults(await res.json()).find(c => c && c.id === channelId); h = m && typeof m.handle === 'string' ? m.handle.trim() : ''; }
-    } catch(e){} finally { clearTimeout(timer); }
-  }
-  h = h.replace(/^@?/, '@');
-  return /^@[\p{L}\p{N}._·-]{3,100}$/u.test(h) ? h : '';
+function markPlaylistUnavailable(listId){
+  const list = loadPlaylists(), i = list.findIndex(p => p.id === listId);
+  if(i < 0) return;
+  list[i] = { id: listId, savedAt: list[i].savedAt, ...emptyPlaylistDetails(), metadataFetchedAt: Date.now(), gone: 1 };
+  savePlaylists(list);
 }
-async function applyDefaultPlaylistName(listId, channelId){
-  if(!YOUTUBE_CHANNEL_ID_RE.test(channelId || '')) return;
-  const r = recentPlaylist(listId);
-  if(!r || r.name) return;
-  const handle = await playlistOwnerHandle(channelId);
-  const now = recentPlaylist(listId);
-  if(!handle || !now || now.name) return;            // removed or named by the user meanwhile
-  setPlaylistName(listId, `${handle} - ${listId}`);
-  if(playlistState && playlistState.listId === listId && !document.querySelector('#pl-namebar form')) renderPlaylistNameBar(listId);
-  if(document.getElementById('pl-recent').style.display !== 'none' && !document.querySelector('#pl-recent form')) renderRecentPlaylists();
+function removeLibraryPlaylist(listId){
+  savePlaylists(loadPlaylists().filter(p => p.id !== listId));
+  if(currentScreen === 'saved' && getLibraryTab() === 'playlists') renderPlaylistsList();
+  else updateLibraryCounts();
 }
-function forgetPlaylist(listId){
-  saveRecentPlaylists(loadRecentPlaylists().filter(r => r.id !== listId));
-  renderRecentPlaylists();
-  const first = document.querySelector('#pl-recent .pl-recent-open');
-  (first || document.getElementById('search-input')).focus({ preventScroll: true });
+function playlistThumbHtml(thumb, countText){
+  const ph = '<svg class="pl-thumb-ph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h9"/></svg>';
+  return `${ph}${thumb ? `<img src="${esc(thumb)}" alt="" loading="lazy" onerror="this.remove()"/>` : ''}${countText ? `<span class="pl-count-badge">${escHtml(countText)}</span>` : ''}`;
 }
-function openRecentPlaylist(listId){
-  if(!PLAYLIST_ID_RE.test(listId)) return;
-  document.getElementById('search-input').value = 'https://www.youtube.com/playlist?list=' + listId;
+function playlistView(p, now){
+  const usable = !p.gone && !!p.title && metaStampValid(metaStamp(p), now);
+  return {
+    usable,
+    title: p.gone ? PLAYLIST_UNAVAILABLE_TITLE : usable ? p.title : PLAYLIST_PLACEHOLDER_TITLE,
+    thumb: usable ? importedHttpsUrl(p.thumb) : '',
+    countText: usable && p.count ? `${p.count} video${p.count === 1 ? '' : 's'}` : '',
+    sub: p.gone ? 'No longer available on YouTube' : usable ? p.channel : 'Details load when you open it'
+  };
+}
+function renderPlaylistsList(){
+  const listEl = document.getElementById('pl-list'), emptyEl = document.getElementById('pl-empty');
+  updateLibraryCounts();
+  if(!listEl || !emptyEl) return;
+  const list = STORE.kidsMode ? [] : loadPlaylists(), now = Date.now();
+  if(!list.length){ listEl.innerHTML = ''; emptyEl.style.display = 'block'; return; }
+  emptyEl.style.display = 'none';
+  listEl.innerHTML = list.map((p, i) => {
+    const v = playlistView(p, now);
+    return `
+    <div class="saved-video-card pl-card" data-pl="${esc(p.id)}" style="animation:fadeUp 0.3s ease ${Math.min(i, 20) * 30}ms both"
+         onclick="openSavedPlaylist('${esc(p.id)}')" role="button" tabindex="0" aria-label="Open playlist: ${escHtml(v.title)}${v.countText ? ', ' + escHtml(v.countText) : ''}">
+      <div class="saved-thumb-wrap pl-thumb">${playlistThumbHtml(v.thumb, v.countText)}</div>
+      <div class="saved-card-info">
+        <div class="saved-card-title${v.usable ? '' : ' pl-untitled'}">${escHtml(v.title)}</div>
+        ${v.sub ? `<div class="saved-card-meta">${escHtml(v.sub)}</div>` : ''}
+        <div class="saved-card-meta" style="margin-top:2px">Saved ${timeAgo(p.savedAt)}</div>
+        <div class="card-actions">${!p.gone && validChannelId(p.channelId) ? followPillHtml(p.channelId, 'follow', v.usable ? p.channel : '', {hideDone:true, small:true}) : ''}</div>
+      </div>
+      <button type="button" class="saved-remove-btn" onclick="event.stopPropagation();confirmRemoveItem('playlist','${esc(p.id)}')" aria-haspopup="dialog" title="Remove" aria-label="Remove ${escHtml(v.title)} from Playlists">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>`;
+  }).join('');
+  refreshResultButtons();
+}
+/* Opens a saved playlist on the Search page without the search box: the header shows the
+   playlist's title and Back returns to Library → Playlists. */
+let playlistViewId = '', playlistViewTitle = '';
+function openSavedPlaylist(listId){
+  if(STORE.kidsMode || !PLAYLIST_ID_RE.test(listId)) return;
+  const rec = loadPlaylists().find(p => p.id === listId);
+  cancelVideoSearch();
+  document.getElementById('search-input').value = '';
+  resetSearchView(false);
+  playlistViewId = listId;
+  playlistViewTitle = rec ? playlistView(rec, Date.now()).title : 'Playlist';
+  searchMode = 'playlist';
+  searchReturnTo = 'playlists';
+  showScreen('search');
   runPlaylist(listId);
 }
-/* Inline name editor, used by both the saved list and the playlist header. */
-function playlistNameFormHtml(listId, current){
-  const arg = esc(JSON.stringify(listId));
-  return `<form class="pl-name-form" onsubmit="event.preventDefault(); savePlaylistNameFrom(this, ${arg})">
-    <input type="text" maxlength="${PLAYLIST_NAME_MAX}" value="${esc(current || '')}" placeholder="e.g. Python course" aria-label="Playlist name" enterkeyhint="done" autocomplete="off"
-      onkeydown="if(event.key === 'Escape'){ event.preventDefault(); cancelPlaylistName(${arg}); }">
-    <button type="submit" class="pl-name-save">Save</button>
-    <button type="button" class="pl-name-cancel" onclick="cancelPlaylistName(${arg})">Cancel</button>
-  </form>`;
+function setPlaylistViewTitle(title){
+  playlistViewTitle = title || 'Playlist';
+  if(searchMode === 'playlist') document.getElementById('search-header-title').textContent = playlistViewTitle;
 }
-function focusNameInput(el){
-  const input = el && el.querySelector('.pl-name-form input');
-  if(input){ input.focus(); input.select(); }
-}
-function savePlaylistNameFrom(form, listId){
-  setPlaylistName(listId, form.querySelector('input').value);
-  rerenderPlaylistNames(listId);
-}
-function cancelPlaylistName(listId){ rerenderPlaylistNames(listId); }
-function rerenderPlaylistNames(listId){
-  if(document.getElementById('pl-namebar')){ renderPlaylistNameBar(listId); const b = document.querySelector('#pl-namebar button'); if(b) b.focus({ preventScroll: true }); }
-  if(document.getElementById('pl-recent').style.display !== 'none'){
-    renderRecentPlaylists();
-    const row = document.querySelector(`#pl-recent [data-pl="${listId}"] .pl-recent-open`);
-    if(row) row.focus({ preventScroll: true });
+
+/* Metadata refresh for saved playlists, same rule as saved videos: one stale record refreshes the
+   whole list, 50 IDs per /playlists?ids= call (1 unit). A playlist missing from a successful answer
+   is marked unavailable (errors are non-200, so an empty list is a real answer). Unavailable records
+   never make a refresh due; opening one, or a later refresh wave, restores it if it comes back. */
+async function refreshPlaylistMetadata(){
+  const now = Date.now(), atStart = loadPlaylists();
+  const due = atStart.some(p => { if(p.gone) return false; const s = metaStamp(p); return !s || s > now + META_CLOCK_SKEW_MS || now - s >= API_METADATA_REFRESH_AFTER; });
+  if(!due || recentlyTried('playlists')) return;
+  apiMetadataTried.set('playlists', Date.now());
+  const allIds = atStart.map(p => p.id);
+  let changed = false;
+  for(let i = 0; i < allIds.length; i += 50){
+    const batch = allIds.slice(i, i + 50);
+    const data = await silentApiJson('/playlists?ids=' + batch.join(','));
+    if(!Array.isArray(data)){ if(!hasLiveApiSession()) break; continue; }
+    const found = new Map(data.filter(x => x && typeof x.id === 'string').map(x => [x.id, x]));
+    const inBatch = new Set(batch);
+    const list = loadPlaylists();                       // re-read: a playlist may have been saved or removed meanwhile
+    list.forEach((p, idx) => {
+      if(!inBatch.has(p.id)) return;
+      const m = found.get(p.id);
+      if(m){
+        const { gone, ...rest } = p;
+        list[idx] = { ...rest,
+          title:   boundedImportedText(m.title, 300),
+          channel: boundedImportedText(m.channel, 120),
+          channelId: validChannelId(m.channelId),
+          count:   playlistCount(m.count),
+          thumb:   importedHttpsUrl(m.thumb),
+          metadataFetchedAt: metaStamp(m) || Date.now() };
+        changed = true;
+      } else if(!p.gone){
+        list[idx] = { id: p.id, savedAt: p.savedAt, ...emptyPlaylistDetails(), metadataFetchedAt: Date.now(), gone: 1 };
+        changed = true;
+      }
+    });
+    savePlaylists(list);
+  }
+  if(changed){
+    if(currentScreen === 'saved' && getLibraryTab() === 'playlists') renderPlaylistsList();
+    else updateLibraryCounts();
   }
 }
-function editPlaylistNameInList(listId){
-  const row = document.querySelector(`#pl-recent [data-pl="${listId}"]`), r = recentPlaylist(listId);
-  if(!row || !r) return;
-  row.innerHTML = playlistNameFormHtml(listId, r.name);
-  focusNameInput(row);
-}
-function editPlaylistNameInHeader(listId){
-  const bar = document.getElementById('pl-namebar'), r = recentPlaylist(listId);
-  if(!bar || !r) return;
-  bar.innerHTML = '<span class="pl-namebar-text">Name for Your playlists:</span>' + playlistNameFormHtml(listId, r.name);
-  focusNameInput(bar);
-}
-function renderPlaylistNameBar(listId){
-  const bar = document.getElementById('pl-namebar'), r = recentPlaylist(listId);
-  if(!bar) return;
-  if(!r){ bar.style.display = 'none'; bar.innerHTML = ''; return; }
-  const arg = esc(JSON.stringify(listId));
-  bar.style.display = '';
-  bar.innerHTML = r.name
-    ? `<span class="pl-namebar-text">Saved in Your playlists as <b>${escHtml(r.name)}</b></span>
-       <button type="button" class="search-alt-btn" onclick="editPlaylistNameInHeader(${arg})">Rename</button>`
-    : `<span class="pl-namebar-text">Saved in Your playlists.</span>
-       <button type="button" class="search-alt-btn" onclick="editPlaylistNameInHeader(${arg})">Give it a name</button>`;
-}
-function renderRecentPlaylists(){
-  const box = document.getElementById('pl-recent');
-  if(!box) return;
-  const list = searchMode === 'videos' && !STORE.kidsMode ? loadRecentPlaylists() : [];
-  if(!list.length){ box.style.display = 'none'; box.innerHTML = ''; return; }
-  box.innerHTML = '<div class="pl-recent-label" id="pl-recent-label">Your playlists</div><div role="list" aria-labelledby="pl-recent-label">'
-    + list.map(r => {
-      const arg = esc(JSON.stringify(r.id)), label = r.name || 'Unnamed playlist';
-      return `<div class="pl-recent-item" role="listitem" data-pl="${esc(r.id)}">
-        <button type="button" class="pl-recent-open" onclick="openRecentPlaylist(${arg})" aria-label="Open ${esc(label)}">
-          <span class="pl-recent-title${r.name ? '' : ' untitled'}">${escHtml(label)}</span>
-          ${!r.name ? '<span class="pl-recent-sub">Tap ✎ to name it</span>' : r.name.includes(r.id) ? '' : `<span class="pl-recent-sub">${escHtml(r.id)}</span>`}
-        </button>
-        <button type="button" class="pl-recent-act" aria-label="${r.name ? 'Rename' : 'Name'} ${esc(label)}" onclick="editPlaylistNameInList(${arg})">✎</button>
-        <button type="button" class="pl-recent-act" aria-label="Remove ${esc(label)} from your playlists" onclick="forgetPlaylist(${arg})">×</button>
-      </div>`;
-    }).join('') + '</div>';
-  box.style.display = 'block';
+/* 25-day limit: API fields are cleared; the ID, the date saved and the channel ID are kept. */
+function expirePlaylistMetadata(now){
+  const list = loadPlaylists();
+  let changed = false;
+  const next = list.map(p => {
+    if(metaStampValid(metaStamp(p), now)) return p;
+    if(!(p.title || p.channel || p.thumb || p.count)) return p;
+    changed = true;
+    const st = metaStamp(p);
+    return { id: p.id, savedAt: p.savedAt, ...emptyPlaylistDetails(), channelId: p.channelId,
+      metadataFetchedAt: st > now + META_CLOCK_SKEW_MS ? 0 : st, ...(p.gone ? { gone: 1 } : {}) };
+  });
+  if(!changed) return;
+  savePlaylists(next);
+  if(currentScreen === 'saved' && getLibraryTab() === 'playlists') renderPlaylistsList();
 }
 /* ── END PLAYLIST ── */
 
@@ -6184,7 +6511,7 @@ function refreshResultButtons(){
   });
   const list = document.getElementById('search-results-list');
   if(!list) return;
-  list.querySelectorAll('[data-follow-ch]').forEach(btn => {
+  list.querySelectorAll('[data-follow-ch]:not([data-hide-done])').forEach(btn => {
     const id = btn.dataset.followCh, kind = btn.dataset.kind, name = btn.dataset.name || 'this channel';
       btn.classList.remove('is-busy');
       btn.classList.toggle('is-done', followed.has(id));
@@ -6203,7 +6530,7 @@ function refreshResultButtons(){
     }
   });
   let notice = list.querySelector('.search-cap-notice');
-  const anyBlocked = atLimit && list.querySelector('[data-follow-ch]');
+  const anyBlocked = atLimit && list.querySelector('[data-follow-ch]:not([data-hide-done])');
   if(anyBlocked && !notice){
     list.insertAdjacentHTML('afterbegin', `<div class="search-cap-notice">Channel limit (${MAX_CHANNELS}) reached. Remove a channel to add another.</div>`);
   } else if(!anyBlocked && notice){
@@ -6260,46 +6587,52 @@ async function followChannelFromResult(channelId, btn){
 }
 
 
-/* ── Library: Videos | Continue Watching ───────────────────────────────────────────────
+/* ── Library: Saved Videos | Continue Watching | Playlists ─────────────────────────────
    Channels are managed in the Feed (X on each channel row, + Add Channel at the top).
-   Both sections are available in Kids Mode too (read-only, no search button).
-   The Library tab always opens on Videos; the current section is kept in memory only. */
-const LIBRARY_TABS = ['saved', 'continue'];
+   Saved Videos and Continue Watching are available in Kids Mode too (no search button);
+   Playlists is hidden in Kids Mode because a playlist's contents can change after it was saved.
+   The Library tab always opens on Saved Videos; the current section is kept in memory only. */
+const LIBRARY_TABS = ['saved', 'continue', 'playlists'];
 let libraryTab = 'saved';
 try{ localStorage.removeItem('ns_library_tab'); }catch(e){}   // older builds remembered the last tab
-function getLibraryTab(){ return LIBRARY_TABS.includes(libraryTab) ? libraryTab : 'saved'; }
+function visibleLibraryTabs(){ return STORE.kidsMode ? LIBRARY_TABS.filter(t => t !== 'playlists') : LIBRARY_TABS; }
+function getLibraryTab(){ return visibleLibraryTabs().includes(libraryTab) ? libraryTab : 'saved'; }
 function isContinuePaneVisible(){ return currentScreen === 'saved' && getLibraryTab() === 'continue'; }
 function setLibraryTab(tab){
-  libraryTab = LIBRARY_TABS.includes(tab) ? tab : 'saved';
+  libraryTab = visibleLibraryTabs().includes(tab) ? tab : 'saved';
   applyLibraryTab();
   const body = document.getElementById('saved-body');
   if(body) body.scrollTop = 0;
 }
 function applyLibraryTab(){
-  const tab = getLibraryTab();
+  const tab = getLibraryTab(), visible = visibleLibraryTabs();
   LIBRARY_TABS.map(n => [n, 'lib-tab-' + n, 'lib-pane-' + n]).forEach(([name, tabId, paneId]) => {
     const on = name === tab;
     const t = document.getElementById(tabId), p = document.getElementById(paneId);
+    t.hidden = !visible.includes(name);
     t.setAttribute('aria-selected', on ? 'true' : 'false');
     t.tabIndex = on ? 0 : -1;
     p.hidden = !on;
   });
   if(tab === 'continue') initContinueWatching();
+  else if(tab === 'playlists') renderPlaylistsList();
   else renderSavedList();
   updateLibraryCounts();
 }
 function updateLibraryCounts(){
-  const s = document.getElementById('saved-count'), c = document.getElementById('cw-count');
+  const s = document.getElementById('saved-count'), c = document.getElementById('cw-count'), p = document.getElementById('pl-count');
   if(s) s.textContent = String(STORE.savedVideos.length);
   if(c) c.textContent = String(Object.keys(getResumeStore()).length);
+  if(p) p.textContent = String(loadPlaylists().length);
 }
 /* Arrow keys move between the Library tabs (standard tablist behaviour). */
 document.querySelector('.library-seg').addEventListener('keydown', e => {
   if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key)) return;
   e.preventDefault();
-  const i = LIBRARY_TABS.indexOf(getLibraryTab()), n = LIBRARY_TABS.length;
-  const next = e.key === 'Home' ? LIBRARY_TABS[0] : e.key === 'End' ? LIBRARY_TABS[n - 1]
-    : LIBRARY_TABS[(i + (e.key === 'ArrowRight' ? 1 : -1) + n) % n];
+  const tabs = visibleLibraryTabs();
+  const i = tabs.indexOf(getLibraryTab()), n = tabs.length;
+  const next = e.key === 'Home' ? tabs[0] : e.key === 'End' ? tabs[n - 1]
+    : tabs[(i + (e.key === 'ArrowRight' ? 1 : -1) + n) % n];
   setLibraryTab(next);
   document.getElementById('lib-tab-' + next).focus();
 });
@@ -6335,7 +6668,7 @@ function renderSavedList(){
         <div class="saved-card-meta" style="margin-top:2px">Saved ${timeAgo(v.savedAt)}</div>
         <div class="card-actions">${validChannelId(v.channelId) ? followPillHtml(v.channelId, 'follow', v.channelName, {hideDone:true, small:true}) : ''}</div>
       </div>
-      <button type="button" class="saved-remove-btn" onclick="event.stopPropagation();removeSaved('${esc(v.id)}')" title="Remove" aria-label="Remove from saved videos">
+      <button type="button" class="saved-remove-btn" onclick="event.stopPropagation();confirmRemoveItem('saved','${esc(v.id)}')" aria-haspopup="dialog" title="Remove" aria-label="Remove from saved videos">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
       </button>
     </div>`;
@@ -6401,7 +6734,8 @@ function renderContinueWatchingList(){
         </div>
       </div>
       <button type="button" class="cw-remove-btn"
-              onclick="removeResumeItem('${esc(e.id)}')"
+              onclick="confirmRemoveItem('continue','${esc(e.id)}')"
+              aria-haspopup="dialog"
               aria-label="Remove from Continue Watching"
               title="Remove">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
@@ -6506,7 +6840,9 @@ function doExportBackup(){
     const payload = {
       v: 1,
       channels:    STORE.channels,
-      savedVideos: STORE.savedVideos
+      savedVideos: STORE.savedVideos,
+      /* IDs and dates only: titles and thumbnails are fetched again on the restoring device. */
+      playlists:   loadPlaylists().map(p => ({ id: p.id, savedAt: p.savedAt }))
     };
     _exportCode = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
     document.getElementById('export-modal-code').textContent = _exportCode;
@@ -6646,15 +6982,34 @@ function doImportBackup(){
     errEl.style.display = 'block';
     return;
   }
+  /* Playlists: optional (older backups have none, and then the playlists on this device are kept).
+     Only IDs and dates are restored; details are fetched after the reload. */
+  let playlists = null;
+  if(payload.playlists !== undefined){
+    playlists = Array.isArray(payload.playlists) ? payload.playlists.map(p => {
+      const rec = normalizePlaylistRecord(p && typeof p === 'object' ? { id: p.id, savedAt: p.savedAt } : null);
+      return rec ? { id: rec.id, savedAt: rec.savedAt, ...emptyPlaylistDetails(), metadataFetchedAt: 0 } : null;
+    }) : [null];
+    if(playlists.some(p => !p) || hasDuplicateIds(playlists)){
+      errEl.textContent   = 'Backup contains invalid or duplicate playlist data. Please export a fresh backup.';
+      errEl.style.display = 'block';
+      return;
+    }
+  }
 
   const chCount = Math.min(channels.length, CHANNEL_LIMIT);
   const chDropped = channels.length - chCount;
   const svCount = savedVideos.length;
-  const msg = 'This will replace ALL current data with:\n\u2022 ' + chCount + ' channel' + (chCount === 1 ? '' : 's') + (chDropped ? ' (' + chDropped + ' extra won\'t fit: the limit is ' + CHANNEL_LIMIT + ')' : '') + '\n\u2022 ' + svCount + ' saved video' + (svCount === 1 ? '' : 's') + '\n\nContinue?';
+  const plLine = playlists ? '\n\u2022 ' + playlists.length + ' playlist' + (playlists.length === 1 ? '' : 's') : '';
+  const msg = 'This will replace ALL current data with:\n\u2022 ' + chCount + ' channel' + (chCount === 1 ? '' : 's') + (chDropped ? ' (' + chDropped + ' extra won\'t fit: the limit is ' + CHANNEL_LIMIT + ')' : '') + '\n\u2022 ' + svCount + ' saved video' + (svCount === 1 ? '' : 's') + plLine + '\n\nContinue?';
   if(!confirm(msg)) return;
 
   STORE.channels    = channels;
   STORE.savedVideos = savedVideos;
+  if(playlists){
+    savePlaylists(playlists);
+    try{ localStorage.removeItem(LEGACY_RECENT_PLAYLISTS_KEY); localStorage.removeItem(META_TRIED_KEY); }catch(e){}   // fetch details straight after the reload
+  }
   toast('Restored successfully ✓');
   try{ localStorage.removeItem(MAINTENANCE_STORAGE_KEY); }catch(e){}
   setTimeout(() => location.reload(), 800);
@@ -7193,6 +7548,7 @@ document.addEventListener('keydown', (e) => {
 
 window.addEventListener('load', () => {
   migrateApiMetadataStamps();
+  migrateLegacyPlaylists();
   curateOverLimitChannels();
   /* Note: expireStaleApiMetadata() is now called INSIDE runForegroundMaintenance()
      AFTER a refresh attempt, so real data is preserved when connectivity exists.
@@ -7373,7 +7729,7 @@ window.addEventListener('popstate', () => {
   const overlay = document.getElementById('player-overlay');
   if(isContactOpen()){ history.pushState(null, '', location.href); closeContact(); }
   else if(isDescriptionOpen()){ history.pushState(null, '', location.href); closeDescription(); }
-  else if(overlay.classList.contains('open')){ closePlayer(); }
+  else if(overlay.classList.contains('open')){ history.pushState(null, '', location.href); closePlayer(); }
   else if(isRemoveConfirmOpen()){ history.pushState(null, '', location.href); closeRemoveConfirm(); }
   else if(isMoreSheetOpen()){ history.pushState(null, '', location.href); closeMoreSheet(); }
   else if(currentScreen === 'channel-videos'){ history.pushState(null, '', location.href); closeChannelVideos(); }

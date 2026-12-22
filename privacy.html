@@ -110,17 +110,17 @@ footer{border-top:1px solid var(--border);padding:3rem 1.5rem 2rem;}
 <div class="page-hero">
   <div class="section-label">Legal</div>
   <h1>Privacy Policy</h1>
-  <div class="last-updated">Last updated: 8 December 2026</div>
+  <div class="last-updated">Last updated: 22 December 2026</div>
 </div>
 <!-- CONTENT -->
 <div class="content-wrap">
   <div class="intro-box">
     <strong>Short version:</strong> NoSuggest does not collect, store, or share your personal data on any server.
-    No sign-in required. No accounts. Everything you add, save, or configure lives only on your device
-    and never leaves it. The optional browser extension works the same way: it collects nothing and sends nothing anywhere.
+    No sign-in required. No accounts. Everything you add, save, or configure lives on your device;
+    we keep no copy of your lists. The optional browser extension works the same way: it collects nothing and sends nothing anywhere.
   </div>
   <h2>1. What is NoSuggest?</h2>
-  <p>NoSuggest is a free web application that allows you to follow YouTube channels, search for videos, save videos to watch later, and watch them without algorithmic recommendations or behavioural tracking. NoSuggest will never send you notifications, autoplay videos, or suggest what to watch next. You come when you want, watch what you chose, and leave. The app is available at <a href="https://nosuggest.com/">nosuggest.com</a>. An optional browser extension is also available (see section 6).</p>
+  <p>NoSuggest is a free web application that allows you to follow YouTube channels, search for videos, save videos and playlists to watch later, and watch them without algorithmic recommendations or behavioural tracking. NoSuggest will never send you notifications, autoplay videos, or suggest what to watch next. You come when you want, watch what you chose, and leave. The app is available at <a href="https://nosuggest.com/">nosuggest.com</a>. An optional browser extension is also available (see section 6).</p>
   <h2>2. What Data We Collect</h2>
   <p><strong>We collect no personal data on any server.</strong> Specifically:</p>
   <ul>
@@ -145,15 +145,16 @@ footer{border-top:1px solid var(--border);padding:3rem 1.5rem 2rem;}
   </div>
   <h2>3. How NoSuggest Accesses YouTube Data</h2>
   <p><strong>NoSuggest uses YouTube API Services</strong> — specifically the official YouTube Data API v3 — through our own backend proxy, to retrieve publicly available YouTube information, including video titles, thumbnails, descriptions, and channel uploads. This is the same information visible to anyone browsing YouTube directly, retrieved exclusively through YouTube's official, documented API.</p>
-  <p>When you add a channel, look up a channel by name, search for videos, or open a video's description, the channel handle, ID or name, your search text, or the video ID, is sent to our backend, which looks it up through the YouTube Data API. Requests to the YouTube Data API are made by our backend, so your IP address and browser details are not passed to the API. Your browser loads video thumbnails directly from YouTube's image servers (such as i.ytimg.com).</p>
+  <p>When you add a channel, look up a channel by name, search for videos, open a playlist link, or open a video's description, the channel handle, ID or name, your search text, the playlist ID, or the video ID, is sent to our backend, which looks it up through the YouTube Data API. To keep the details stored on your device current, NoSuggest also sends the IDs of your saved channels, videos and playlists to our backend from time to time. Requests to the YouTube Data API are made by our backend, so your IP address and browser details are not passed to the API. Your browser loads video thumbnails directly from YouTube's image servers (such as i.ytimg.com).</p>
   <div class="highlight-box">
     <p>NoSuggest only accesses <strong>publicly available YouTube data</strong>. It cannot access your watch history, liked videos, subscriptions, or any private YouTube account data. No login to YouTube or Google is required at any point.</p>
   </div>
   <h2>4. Data Stored on Your Device</h2>
-  <p>The following information is stored locally in your browser's localStorage. It never leaves your device and is never sent to any server we operate:</p>
+  <p>The following information is stored locally in your browser's localStorage. It is not copied to our servers. The only parts sent to our backend are the channel, video and playlist IDs needed to fetch or refresh public YouTube details, as described in section 3:</p>
   <ul>
     <li>The list of YouTube channels you have added (channel names and IDs)</li>
     <li>Videos you have saved to watch later (video ID, title, channel name, and thumbnail)</li>
+    <li>Playlists saved to your Library, which happens automatically when a playlist link you pasted opens successfully (playlist ID, title, channel name and ID, number of videos, thumbnail, and the date it was saved). You can remove any playlist from Library → Playlists</li>
     <li>A temporary cache of video information per channel, to reduce requests to YouTube (cleared automatically after 3 hours or via Settings)</li>
     
     <li>Your Kids Mode PIN, if set</li>
@@ -166,7 +167,7 @@ footer{border-top:1px solid var(--border);padding:3rem 1.5rem 2rem;}
     <li>A local count of how many times you've opened the app, used only to decide when to show certain in-app prompts</li>
   </ul>
   <p>Video descriptions are loaded only when you tap <strong>Description</strong> in the player. They are kept in the app's memory for up to 6 hours while it is open and are never written to your device's storage.</p>
-  <p>Public YouTube API metadata stored on your device (such as saved-video and channel details) is refreshed from 20 days of age and cleared at 25 days if it has not been refreshed. The per-channel video cache expires after 3 hours, and Continue Watching entries expire after 25 days. Use <strong>Settings → Privacy &amp; Data → Delete all NoSuggest data</strong> to remove NoSuggest local storage, session storage and application caches from that device. This does not delete or change anything held by YouTube.</p>
+  <p>Public YouTube API metadata stored on your device (such as saved-video, saved-playlist and channel details) is refreshed from 20 days of age and cleared at 25 days if it has not been refreshed. The per-channel video cache expires after 3 hours, and Continue Watching entries expire after 25 days. Use <strong>Settings → Privacy &amp; Data → Delete all NoSuggest data</strong> to remove NoSuggest local storage, session storage and application caches from that device. This does not delete or change anything held by YouTube.</p>
   <p>Separately, once the Cloudflare Turnstile check passes (see section 5), our API issues a short-lived access token that your browser keeps in its local storage, so that your open NoSuggest tabs can share it instead of each running the check again. It expires after five minutes, is removed if you use Delete all NoSuggest data, and contains no personal information. Unlike the data listed above, this token is sent to our API, only to authorise your requests.</p>
   <h2>5. Third-Party Services</h2>
   <p>NoSuggest interacts with the following third-party services:</p>
