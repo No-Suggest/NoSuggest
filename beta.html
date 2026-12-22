@@ -568,6 +568,19 @@ body.kids-on .feed-remove-btn,body.kids-on #feed-add-bar{display:none !important
 .chv-sub{font-size:11px;color:var(--muted);font-family:'DM Mono',monospace;margin-top:2px;}
 .chv-grid{display:grid;grid-template-columns:repeat(auto-fill,calc(var(--thumb-w) + 4px));justify-content:center;justify-items:center;align-items:start;gap:12px;padding:1.25rem;}
 .chv-grid .video-thumb{width:auto;}
+.chv-body-status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
+.chv-more-tile{align-self:stretch;width:calc(var(--thumb-w) + 2px);min-height:calc(var(--thumb-h) + 70px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:0.75rem;background:var(--bg2);border:1.5px dashed var(--border2);border-radius:var(--radius-sm);color:var(--accent);font:600 13px/1.35 'Outfit',sans-serif;text-align:center;cursor:pointer;transition:border-color 0.15s,background 0.15s;}
+.chv-more-tile:hover{border-color:var(--accent);}
+.chv-more-tile:active{transform:scale(0.97);}
+.chv-more-tile:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+.chv-more-tile svg{width:26px;height:26px;}
+.chv-more-tile.is-loading{cursor:default;color:var(--muted);}
+.chv-more-tile.is-loading:active{transform:none;}
+.chv-more-tile.is-error{color:var(--text);border-style:solid;}
+.chv-more-tile .chv-more-msg{font-weight:400;font-size:12px;color:var(--muted);}
+.chv-more-tile.is-error .chv-more-label{color:var(--accent);}
+/* One centred column (under 360px): full row, shorter. */
+@media(max-width:359px){.chv-more-tile{min-height:72px;flex-direction:row;}}
 .chv-empty{padding:3rem 1.5rem;text-align:center;color:var(--faint);font-size:14px;line-height:1.6;}
 @media(max-width:520px){.chv-grid{gap:10px;padding:1rem;}}
 /* Tighter padding keeps 2 columns on 360px phones (2×164 + 8 gap + 2×12 = 360). Narrower → 1 centred column. */
@@ -1618,6 +1631,11 @@ body.kids-on #player-desc-btn{display:none !important;}
         <img src="https://nicklaunches.com/badges/featured-dark.png" alt="NoSuggest on Nick Launches" width="244" height="56" loading="lazy"/>
       </a>
     </div>
+    <div class="badge-cell">
+      <a href="https://builtbyindies.com/products/nosuggest?utm_source=badge&amp;utm_medium=embed&amp;utm_campaign=live" target="_blank" rel="noopener noreferrer" title="NoSuggest on BuiltByIndies" aria-label="BuiltByIndies">
+        <img src="https://builtbyindies.com/badge/f64f260a-57e6-41ee-ac1e-63b8d3b1f9cd.svg?theme=dark" alt="NoSuggest on BuiltByIndies" height="60" style="height:60px;width:auto;" loading="lazy"/>
+      </a>
+    </div>
 
     <div class="badge-cell">
       <a href="https://saascity.io" target="_blank" rel="noopener noreferrer" aria-label="SaaSCity">
@@ -1773,6 +1791,7 @@ body.kids-on #player-desc-btn{display:none !important;}
     </div>
     <div class="screen-body" id="chv-body">
       <div class="chv-grid" id="chv-grid"></div>
+      <div class="chv-body-status" id="chv-more-status" role="status" aria-live="polite"></div>
     </div>
   </div>
 
@@ -4139,6 +4158,10 @@ function listQuotaError(){
   return Object.assign(new Error('Channel Videos fetch skipped: list quota exhausted'), {code:'LIST_QUOTA_EXHAUSTED', status:429});
 }
 
+/* channelId → token for the page after the Feed's 50 ('' = no more pages; no entry = unknown,
+   e.g. the list came from this device's cache). Filled by every /channel-videos fetch. */
+const CHANNEL_NEXT_PAGE = new Map();
+const CHANNEL_PAGE_TOKEN_RE = /^[A-Za-z0-9_-]{1,64}$/;
 async function fetchVideosCV(channelId, handle, externalSignal) {
   if (Date.now() < listQuotaPausedUntil) throw listQuotaError();
   const handleParam = (handle && handle.trim()) ? encodeURIComponent(handle.trim()) : '';
@@ -4186,6 +4209,9 @@ async function fetchVideosCV(channelId, handle, externalSignal) {
     throw new Error('Invalid Channel Videos response format');
   }
 
+  /* Page token for See more → Load more. Kept in memory only, never stored. */
+  const next = res.headers.get('X-Next-Page') || '';
+  CHANNEL_NEXT_PAGE.set(channelId, CHANNEL_PAGE_TOKEN_RE.test(next) ? next : '');
   return markArrival(videos);
 }
 
@@ -4655,6 +4681,7 @@ function openChannelVideos(chId){
   if(STORE.kidsMode) return;
   const ch = STORE.channels.find(c => c.id === chId);
   if(!ch) return;
+  resetChannelMore(chId);
   channelVideosId = chId;
   showScreen('channel-videos');
   renderChannelVideosPage(true);
@@ -4685,22 +4712,140 @@ async function loadChannelVideosForPage(ch){
       : 'Could not load this channel\'s videos. Check your connection and try again.'}</div>`;
   }
 }
-function renderChannelVideosPage(resetScroll){
+/* ── See more → "Load more" tile ──────────────────────────────────────────────────────
+   Page 1 is the Feed's list (free). Each tap on the tile fetches the next page of the channel's
+   uploads through /channel-videos?page= : one playlistItems.list call (1 quota unit), same cards
+   as the Feed. Extra pages live in memory only (nothing stored, no 20/25-day upkeep) and are
+   dropped when the See more page is left; a Feed refresh redraws without losing them.
+   If the Feed's list came from this device's cache there is no page token yet, so the first tap
+   fetches page 1 again (usually an edge-cache hit, otherwise 1 unit) to get it. */
+const chvMore = { chId: '', videos: [], next: null, loading: false, error: '', gen: 0 };
+function resetChannelMore(chId){
+  chvMore.chId = chId || ''; chvMore.videos = []; chvMore.next = null;
+  chvMore.loading = false; chvMore.error = ''; chvMore.gen++;
+}
+/* Token for the next page: from the extra pages if any were loaded, else from the Feed's fetch.
+   null = unknown, '' = no more. */
+function channelMoreToken(chId){
+  if(chvMore.chId === chId && chvMore.next !== null) return chvMore.next;
+  return CHANNEL_NEXT_PAGE.has(chId) ? CHANNEL_NEXT_PAGE.get(chId) : null;
+}
+/* With no token yet, offer the tile only when the first page looks full: a channel showing 12
+   videos has nothing more, and a wasted tap would only say so. */
+function channelMoreAvailable(chId, shown){
+  const t = channelMoreToken(chId);
+  return t === null ? shown >= 40 : !!t;
+}
+async function fetchChannelPage(chId, token){
+  if(Date.now() < listQuotaPausedUntil) throw listQuotaError();
+  const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 45000);
+  let res;
+  try{ res = await apiFetch(`${PROXY}/channel-videos?channel=${encodeURIComponent(chId)}&page=${encodeURIComponent(token)}`, { signal: ctl.signal }); }
+  finally{ clearTimeout(timer); }
+  if(!res.ok){
+    const err = await apiResponseError(res, `Channel page fetch failed: ${res.status}`);
+    if(isListQuotaError(err)) listQuotaPausedUntil = Date.now() + LIST_QUOTA_PAUSE_MS;
+    throw err;
+  }
+  const list = await res.json();
+  if(!Array.isArray(list)) throw new Error('Invalid Channel Videos response format');
+  const next = res.headers.get('X-Next-Page') || '';
+  return { videos: markArrival(list.filter(v => v && typeof v.id === 'string' && YOUTUBE_VIDEO_ID_RE.test(v.id))), next: CHANNEL_PAGE_TOKEN_RE.test(next) ? next : '' };
+}
+async function loadMoreChannelVideos(){
+  const ch = STORE.channels.find(c => c.id === channelVideosId);
+  if(!ch || chvMore.loading || STORE.kidsMode) return;
+  if(chvMore.chId !== ch.id) resetChannelMore(ch.id);
+  const gen = chvMore.gen, shownBefore = channelVideosCombined(ch.id).length;
+  const isCurrent = () => gen === chvMore.gen && currentScreen === 'channel-videos' && channelVideosId === ch.id;
+  chvMore.loading = true; chvMore.error = '';
+  renderChannelMoreTile();
+  try{
+    allowVerificationRetry();
+    let token = channelMoreToken(ch.id);
+    if(token === null){
+      /* No token yet (list from this device's cache): same request as the Feed, to get one. */
+      const first = await fetchVideosCV(ch.id, resolveHandle(ch));
+      if(!isCurrent()) return;
+      chvMore.videos = first.slice();
+      token = CHANNEL_NEXT_PAGE.get(ch.id) || '';
+    }
+    if(token){
+      const page = await fetchChannelPage(ch.id, token);
+      if(!isCurrent()) return;
+      chvMore.videos = chvMore.videos.concat(page.videos);
+      chvMore.next = page.next;
+    } else chvMore.next = '';
+    chvMore.loading = false;
+    renderChannelVideosPage(false, shownBefore);
+    if(channelVideosCombined(ch.id).length === shownBefore) toast(chvMore.next ? 'No new videos on that page. Tap Load more again.' : 'No more videos from this channel.');
+  } catch(e){
+    if(!isCurrent()) return;
+    chvMore.loading = false;
+    chvMore.error = isListQuotaError(e)
+      ? 'NoSuggest has reached its daily YouTube API quota. Try again after it resets.'
+      : 'Couldn\'t load more videos.';
+    renderChannelMoreTile();
+  }
+}
+/* Feed list first, then extra pages without duplicates (a new upload shifts later pages by one). */
+function channelVideosCombined(chId){
+  const base = channelVideosList(chId) || [];
+  if(chvMore.chId !== chId || !chvMore.videos.length) return base;
+  const now = Date.now(), seen = new Set(base.map(v => v.id));
+  const extra = chvMore.videos.filter(v => !seen.has(v.id) && apiRecordUsable(v, now) && seen.add(v.id));
+  return base.concat(extra);
+}
+function channelMoreTileHtml(chId, shown){
+  if(chvMore.chId === chId && chvMore.loading)
+    return `<button type="button" class="chv-more-tile is-loading" id="chv-more-tile" aria-disabled="true" aria-busy="true">
+      <span class="spin" aria-hidden="true"></span><span class="chv-more-label">Loading…</span></button>`;
+  if(chvMore.chId === chId && chvMore.error)
+    return `<button type="button" class="chv-more-tile is-error" id="chv-more-tile" onclick="loadMoreChannelVideos()">
+      <span class="chv-more-msg">${escHtml(chvMore.error)}</span><span class="chv-more-label">Tap to retry</span></button>`;
+  if(!channelMoreAvailable(chId, shown)) return '';
+  return `<button type="button" class="chv-more-tile" id="chv-more-tile" onclick="loadMoreChannelVideos()" aria-label="Load more videos from this channel">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>
+    <span class="chv-more-label">Load more</span></button>`;
+}
+/* Redraws only the tile (loading / error), so the cards and scroll position stay put. */
+function renderChannelMoreTile(){
+  const grid = document.getElementById('chv-grid'), ch = STORE.channels.find(c => c.id === channelVideosId);
+  if(!grid || !ch) return;
+  const hadFocus = document.activeElement && document.activeElement.id === 'chv-more-tile';
+  const old = document.getElementById('chv-more-tile');
+  const html = channelMoreTileHtml(ch.id, channelVideosCombined(ch.id).length);
+  if(old) old.outerHTML = html || ''; else if(html) grid.insertAdjacentHTML('beforeend', html);
+  const now = document.getElementById('chv-more-tile');
+  if(hadFocus && now) now.focus({preventScroll:true});
+  const st = document.getElementById('chv-more-status');
+  if(st) st.textContent = chvMore.loading ? 'Loading more videos' : chvMore.error;
+}
+/* focusFrom: index of the first newly added card, which receives focus after Load more. */
+function renderChannelVideosPage(resetScroll, focusFrom){
   const ch   = STORE.channels.find(c => c.id === channelVideosId);
   const grid = document.getElementById('chv-grid');
   if(!ch || !grid) return;
-  const videos = channelVideosList(ch.id) || [];
+  const videos = channelVideosCombined(ch.id);
   document.getElementById('chv-title').innerHTML  = escHtml(ch.name || 'Channel');
   document.getElementById('chv-avatar').innerHTML = channelAvatarMarkup(ch);
-  document.getElementById('chv-sub').textContent  = videos.length ? `${videos.length} latest video${videos.length === 1 ? '' : 's'} · from YouTube` : '';
+  document.getElementById('chv-sub').textContent  = videos.length ? `Showing ${videos.length} video${videos.length === 1 ? '' : 's'} · from YouTube` : '';
   grid.innerHTML = videos.length
-    ? videos.map((v, i) => videoCardHtml(v, ch, i < 8 ? false : 'lazy')).join('')
+    ? videos.map((v, i) => videoCardHtml(v, ch, i < 8 ? false : 'lazy')).join('') + channelMoreTileHtml(ch.id, videos.length)
     : '<div class="chv-empty" style="grid-column:1/-1">Video details expired. Go back and tap Reload to refresh.</div>';
   if(resetScroll){ const body = document.getElementById('chv-body'); if(body) body.scrollTop = 0; }
+  const st = document.getElementById('chv-more-status');
+  if(Number.isInteger(focusFrom)){
+    const added = videos.length - focusFrom;
+    if(st) st.textContent = added > 0 ? `${added} more video${added === 1 ? '' : 's'} loaded. Showing ${videos.length}.` : '';
+    const card = grid.querySelectorAll('.video-thumb')[focusFrom];
+    if(card) card.focus({preventScroll:true});
+  } else if(st) st.textContent = '';
 }
 function closeChannelVideos(){
   const id = channelVideosId;
   channelVideosLoadGen++;
+  resetChannelMore('');
   showScreen('feed');
   /* Return keyboard focus to the channel row the user came from. */
   const btn = id && document.querySelector(`#feed-ch-${CSS.escape(id)} .see-more-btn`);
