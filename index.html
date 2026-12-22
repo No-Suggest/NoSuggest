@@ -595,7 +595,7 @@ body.kids-on .feed-remove-btn,body.kids-on #feed-add-bar{display:none !important
 /* beta-12: compact "+ Save" / "+ Follow" action pills, shared by every screen. */
 .ch-pill[hidden]{display:none !important;}
 .ch-pill.sm{min-height:26px;min-width:74px;padding:0 10px;font-size:11.5px;}
-/* beta-13: "✓ Following" / "✓ Added" are a status, not a button: plain accent text. */
+/* beta-13: "✓ Following" is a status, not a button: plain accent text. */
 .ch-pill.is-done,.ch-pill.is-done:disabled{background:transparent;border-color:transparent;color:var(--accent);min-width:0;padding:0 2px;cursor:default;}
 .ch-pill.is-done::after{display:none;}
 .card-actions{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;margin-top:8px;min-width:0;}
@@ -1276,7 +1276,7 @@ body.kids-on #player-desc-btn{display:none !important;}
 
     <div class="setup-card">
       <p style="font-size:13.5px;color:var(--muted);line-height:1.65;margin-bottom:1.25rem">
-        <strong style="color:var(--text)">YouTube channels you add here stay on this device.</strong><br/>
+        <strong style="color:var(--text)">YouTube channels you follow here stay on this device.</strong><br/>
         Your phone, laptop and your kids iPad can each have their own list, you choose what each one is for.<br/>
         Come when you feel like it. Watch what you chose. Close it and move on.
       </p>
@@ -1327,7 +1327,7 @@ body.kids-on #player-desc-btn{display:none !important;}
         <div class="big-icon">📺</div>
         <h3>No channels yet</h3>
         <p>Add some YouTube channels to start watching without distractions</p>
-        <button class="btn" style="width:auto;padding:0.75rem 1.75rem" onclick="openAddChannelOnboarding()">Add YouTube Channels</button>
+        <button class="btn" style="width:auto;padding:0.75rem 1.75rem" onclick="openAddChannelOnboarding()">Follow YouTube Channels</button>
       </div>
     </div>
   </div>
@@ -1472,7 +1472,7 @@ body.kids-on #player-desc-btn{display:none !important;}
             </div>
             <div class="settings-row-text">
               <div class="settings-row-label">Create a Pack</div>
-              <div class="settings-row-sub">Turn your current channel list into a shareable link. Only channels, nothing personal. Anyone who opens the link can add them to their own feed.</div>
+              <div class="settings-row-sub">Turn your current channel list into a shareable link. Only channels, nothing personal. Anyone who opens the link can follow them in their own feed.</div>
             </div>
             <div class="settings-row-action" style="color:var(--accent);font-size:12px;font-weight:500">Share ↗</div>
           </div>
@@ -2006,9 +2006,9 @@ body.kids-on #player-desc-btn{display:none !important;}
       <div class="em-title">Pack link ready</div>
       <div class="em-body" id="pack-modal-body">Your channel list has been turned into a link. It's been copied to your clipboard.</div>
       <div class="em-code" id="pack-modal-code"></div>
-      <div class="em-hint">Share it in Google Classroom, WhatsApp, or email. Anyone who opens it can add these channels — it never overwrites what they already have.</div>
+      <div class="em-hint">Share it in Google Classroom, WhatsApp, or email. Anyone who opens it can follow these channels — it never overwrites what they already have.</div>
       <div id="pack-modal-qr" class="pack-qr-wrap" style="display:none"></div>
-      <div id="pack-modal-qr-label" class="pack-qr-label" style="display:none">Or let students scan this to add the channels</div>
+      <div id="pack-modal-qr-label" class="pack-qr-label" style="display:none">Or let students scan this to follow the channels</div>
       <div class="em-actions">
         <button class="pack-btn-primary" onclick="copyPackCodeAgain()">Copy again</button>
         <button class="pack-btn-secondary" onclick="closePackModal()">Done</button>
@@ -2027,7 +2027,7 @@ body.kids-on #player-desc-btn{display:none !important;}
       <div class="pack-channel-list" id="pack-confirm-list"></div>
       <div class="pack-note" id="pack-confirm-note" style="display:none"></div>
       <div class="em-actions">
-        <button class="pack-btn-primary" id="pack-confirm-add-btn" onclick="confirmAddPack()">Add channels</button>
+        <button class="pack-btn-primary" id="pack-confirm-add-btn" onclick="confirmAddPack()">Follow channels</button>
         <button class="pack-btn-secondary" onclick="cancelIncomingPack()">Not now</button>
       </div>
     </div>
@@ -3300,11 +3300,11 @@ function validateVideoUrl(input){
 }
 
 /* There is no Search tab:
-     Feed    → "+ Add Channel" (or the empty Feed's button) → channel search
+     Feed    → "+ Follow Channel" (or the empty Feed's button) → channel search
      Library → Videos → "+ Search Videos"                    → video search
    The back arrow (and Android back) returns to where the button was. */
 function openAddChannelOnboarding(){
-  if(STORE.kidsMode){ toast('Adding channels is turned off in Kids Mode.'); return; }
+  if(STORE.kidsMode){ toast('Following channels is turned off in Kids Mode.'); return; }
   openSearchMode('channels', { returnTo: 'feed' });
 }
 function openVideoSearch(){
@@ -4311,7 +4311,7 @@ function appendChannelToFeed(ch, videos, body, failReason){
     if(feedAddedPins.has(ch.id)){
       block.classList.add('just-added');
       const label = block.querySelector('.channel-label');
-      if(label){ const chip=document.createElement('span'); chip.className='added-chip'; chip.textContent='Added'; label.insertBefore(chip,label.querySelector('.see-more-btn,.feed-remove-btn')); }
+      if(label){ const chip=document.createElement('span'); chip.className='added-chip'; chip.textContent='Following'; label.insertBefore(chip,label.querySelector('.see-more-btn,.feed-remove-btn')); }
       scheduleAddedChipFade(block);
     }
     if(failed){ if(feedAddedPins.size) movePinnedToTop(); return; }
@@ -4380,7 +4380,7 @@ function ensureFeedEmptyEl(){
     empty.innerHTML = `<div class="big-icon">📺</div>
       <h3>No channels yet</h3>
       <p>Add some YouTube channels to start watching without distractions</p>
-      <button class="btn" style="width:auto;padding:0.75rem 1.75rem" onclick="openAddChannelOnboarding()">Add Channels</button>`;
+      <button class="btn" style="width:auto;padding:0.75rem 1.75rem" onclick="openAddChannelOnboarding()">Follow YouTube Channels</button>`;
   }
   return empty;
 }
@@ -5553,12 +5553,12 @@ document.addEventListener('webkitpresentationmodechanged', (e) => {
 
 const MAX_CHANNELS = CHANNEL_LIMIT;
 
-/* Channel management lives in the Feed: "+ Add Channel" bar at the top (with the count)
+/* Channel management lives in the Feed: "+ Follow Channel" bar at the top (with the count)
    and an X on every channel row. Both are hidden in Kids Mode (CSS: body.kids-on). */
 function feedAddBarHtml(){
   return `<div class="lib-channels-bar" id="feed-add-bar">
       <span class="lib-channels-bar-text" id="feed-add-bar-text"></span>
-      <button type="button" class="header-label-btn" id="feed-add-channel-btn" onclick="openAddChannelOnboarding()" aria-label="Add a channel: open channel search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" style="width:16px;height:16px;" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add Channel</button>
+      <button type="button" class="header-label-btn" id="feed-add-channel-btn" onclick="openAddChannelOnboarding()" aria-label="Follow a channel: open channel search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" style="width:16px;height:16px;" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Follow Channel</button>
     </div>`;
 }
 /* Puts the bar at the top of the Feed body if it is not there yet. */
@@ -6558,7 +6558,7 @@ function refreshResultButtons(){
       btn.classList.toggle('is-done', followed.has(id));
       if(followed.has(id)){
         btn.disabled = true;
-      btn.textContent = kind === 'add' ? '✓ Added' : '✓ Following';
+      btn.textContent = '✓ Following';
       btn.setAttribute('aria-label', `Already following ${name}`);
     } else if(atLimit){
       btn.disabled = true;
@@ -6566,14 +6566,14 @@ function refreshResultButtons(){
       btn.setAttribute('aria-label', `${name}: channel limit reached`);
     } else {
       btn.disabled = false;
-      btn.textContent = kind === 'add' ? '+ Add' : '+ Follow';
-      btn.setAttribute('aria-label', `${kind === 'add' ? 'Add' : 'Follow'} ${name}`);
+      btn.textContent = '+ Follow';
+      btn.setAttribute('aria-label', `Follow ${name}`);
     }
   });
   let notice = list.querySelector('.search-cap-notice');
   const anyBlocked = atLimit && list.querySelector('[data-follow-ch]:not([data-hide-done])');
   if(anyBlocked && !notice){
-    list.insertAdjacentHTML('afterbegin', `<div class="search-cap-notice">Channel limit (${MAX_CHANNELS}) reached. Remove a channel to add another.</div>`);
+    list.insertAdjacentHTML('afterbegin', `<div class="search-cap-notice">Channel limit (${MAX_CHANNELS}) reached. Remove a channel to follow another.</div>`);
   } else if(!anyBlocked && notice){
     notice.remove();
   }
@@ -6592,7 +6592,7 @@ async function followChannelFromResult(channelId, btn){
   let ch = SEARCH_CHANNEL_INFO[channelId] || null;
   if(!ch){
     /* Saved Videos / Continue Watching only know the channel ID: one cached channel lookup (1 unit), never a keyword search. */
-    if(btn){ btn.disabled = true; btn.classList.add('is-busy'); btn.textContent = 'Adding…'; }
+    if(btn){ btn.disabled = true; btn.classList.add('is-busy'); btn.textContent = 'Following…'; }
     try{
       allowVerificationRetry();
       const ctl = new AbortController();
@@ -6610,7 +6610,7 @@ async function followChannelFromResult(channelId, btn){
       refreshResultButtons();
       toast((err.code === 'LIST_QUOTA_EXHAUSTED' || err.code === 'SEARCH_QUOTA_EXHAUSTED')
         ? 'YouTube lookups are temporarily unavailable because NoSuggest has reached its daily API quota.'
-        : (err.name === 'AbortError' ? 'Lookup timed out. Check your connection and try again.' : 'Could not add this channel. Check your connection and try again.'), 5000);
+        : (err.name === 'AbortError' ? 'Lookup timed out. Check your connection and try again.' : 'Could not follow this channel. Check your connection and try again.'), 5000);
       return;
     }
     if(btn) btn.classList.remove('is-busy');
@@ -6629,7 +6629,7 @@ async function followChannelFromResult(channelId, btn){
 
 
 /* ── Library: Saved Videos | Continue Watching | Playlists ─────────────────────────────
-   Channels are managed in the Feed (X on each channel row, + Add Channel at the top).
+   Channels are managed in the Feed (X on each channel row, + Follow Channel at the top).
    Saved Videos and Continue Watching are available in Kids Mode too (no search button);
    Playlists is hidden in Kids Mode because a playlist's contents can change after it was saved.
    The Library tab always opens on Saved Videos; the current section is kept in memory only. */
@@ -7134,7 +7134,7 @@ function doCreatePack(){
   try{
     const channels = STORE.channels;
     if(!channels.length){
-      toast('Add some channels first, then create a pack.');
+      toast('Follow some channels first, then create a pack.');
       return;
     }
     const trimmed = channels.slice(0, PACK_MAX_CHANNELS);
@@ -7210,11 +7210,11 @@ function openPackConfirm(incomingChannels){
   _pendingPack = { toAdd, alreadyHave, willSkip };
 
   document.getElementById('pack-confirm-title').textContent =
-    toAdd.length ? 'Someone shared a channel pack' : 'Nothing new to add';
+    toAdd.length ? 'Someone shared a channel pack' : 'Nothing new to follow';
 
   document.getElementById('pack-confirm-body').textContent =
     toAdd.length
-      ? `This adds ${toAdd.length} channel${toAdd.length===1?'':'s'} to your list. Your existing channels and saved videos are untouched.`
+      ? `You'll follow ${toAdd.length} channel${toAdd.length===1?'':'s'}. Your existing channels and saved videos are untouched.`
       : alreadyHave
         ? "You already have every channel in this pack."
         : "This pack link doesn't contain anything new for you.";
@@ -7225,8 +7225,8 @@ function openPackConfirm(incomingChannels){
 
   const noteEl = document.getElementById('pack-confirm-note');
   const notes = [];
-  if(alreadyHave) notes.push(`${alreadyHave} channel${alreadyHave===1?'':'s'} in this pack are already in your list.`);
-  if(willSkip)     notes.push(`${willSkip} more couldn't be added — you're at the ${MAX_CHANNELS}-channel limit.`);
+  if(alreadyHave) notes.push(`You already follow ${alreadyHave} channel${alreadyHave===1?'':'s'} in this pack.`);
+  if(willSkip)     notes.push(`${willSkip} more couldn't be followed — you're at the ${MAX_CHANNELS}-channel limit.`);
   if(notes.length){
     noteEl.textContent   = notes.join(' ');
     noteEl.className     = 'pack-note' + (willSkip ? ' warn' : '');
@@ -7237,6 +7237,7 @@ function openPackConfirm(incomingChannels){
 
   const addBtn = document.getElementById('pack-confirm-add-btn');
   addBtn.style.display = toAdd.length ? '' : 'none';
+  addBtn.textContent = 'Follow channels';   // openFollowConfirm() changes it for a single channel
 
   document.getElementById('pack-confirm-backdrop').classList.add('show');
   a11yOpenModal(document.getElementById('pack-confirm-modal'), cancelIncomingPack);
@@ -7248,7 +7249,7 @@ async function confirmAddPack(){
   
   const toAdd    = _pendingPack.toAdd.slice(0, Math.max(0, CHANNEL_LIMIT - channels.length));
   if(!toAdd.length){
-    toast(`Channel limit reached (${CHANNEL_LIMIT}). Remove a channel to add more.`);
+    toast(`Channel limit reached (${CHANNEL_LIMIT}). Remove a channel to follow more.`);
     closePackConfirm();
     cleanPackUrlParam();
     return;
@@ -7266,7 +7267,7 @@ async function confirmAddPack(){
   STORE.channels = channels;
   STORE.hasLaunched = true;
   const count = toAdd.length;
-  toast(`Added ${count} channel${count===1?'':'s'} ✓ - Go to Feed tab to see latest videos`);
+  toast(count === 1 ? `Following ${toAdd[0].name || '1 channel'} ✓ - Go to Feed tab to see latest videos` : `Following ${count} more channels ✓ - Go to Feed tab to see latest videos`);
   packConfirmationApplying = true;
   closePackConfirm();
   cleanPackUrlParam();
@@ -7487,11 +7488,11 @@ async function followFromLink(value){
   const wanted = value.replace(/^@/, '').toLowerCase();
   const sameHandle = c => String(c.handle || '').replace(/^@/, '').toLowerCase() === wanted;
   if(STORE.channels.some(c => isId ? c.id === value : sameHandle(c))){
-    toast('Already in your list');
+    toast('You already follow this channel');
     return;
   }
   if(STORE.channels.length >= MAX_CHANNELS){
-    toast(`Channel limit reached (${MAX_CHANNELS}). Remove a channel to add more.`, 5000);
+    toast(`Channel limit reached (${MAX_CHANNELS}). Remove a channel to follow more.`, 5000);
     return;
   }
   const controller = new AbortController();
@@ -7510,7 +7511,7 @@ const followOverlay = showLoadingOverlay('Looking up channel…', '');
     if(!ch || !ch.id) throw new Error('Could not verify that exact channel.');
 clearTimeout(timer);
     hideLoadingOverlay(followOverlay);
-    if(STORE.channels.some(c => c.id === ch.id)){ toast('Already in your list'); return; }
+    if(STORE.channels.some(c => c.id === ch.id)){ toast('You already follow this channel'); return; }
     openFollowConfirm(ch);
   } catch(err){
 clearTimeout(timer);
@@ -7533,7 +7534,8 @@ function openFollowConfirm(ch){
     _pendingPack.toAdd[0] = verified;
     document.getElementById('pack-confirm-title').textContent = 'Follow this channel?';
     document.getElementById('pack-confirm-body').textContent =
-      'This adds the channel below to your list. Your existing channels and saved videos are untouched.';
+      "You'll follow the channel below. Your existing channels and saved videos are untouched.";
+    document.getElementById('pack-confirm-add-btn').textContent = 'Follow';
   }
 }
 
