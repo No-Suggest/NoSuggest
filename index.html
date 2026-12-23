@@ -104,7 +104,7 @@
       "name": "How do I save a playlist?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Tap Library, open the Playlists tab and tap Search Playlists. Type a topic, like \"class 12 physics\", or paste a YouTube playlist link. You can also switch between Channels, Videos and Playlists with Find at the top of any search page. Tap + Save on a result, or open a playlist and tap + Save at the top, to keep it in Library → Playlists. Nothing is saved until you tap Save. Tap ✓ Saved to remove it again, or tap × on it in the Library. Each saved playlist shows its thumbnail, title, channel and number of videos. Tap + Follow to add the creator's channel to your Feed. There is no limit on how many playlists you can save, and they are included in Export Backup. Mixes, Liked videos and Watch later can't be opened, because YouTube builds them from your account or its recommendations. The Playlists tab is hidden in Kids Mode, because a playlist's videos can change after it was saved."
+        "text": "Tap Library, open the Playlists tab and tap Search Playlists. Type a topic, like \"class 12 physics\", or paste a YouTube playlist link. You can also switch between Channels, Videos and Playlists with Find at the top of any search page. Tap + Save on a result, or open a playlist and tap + Save at the top, to keep it in Library → Playlists. Nothing is saved until you tap Save. The Save button then disappears. To remove a playlist, tap × on it in the Library. Each saved playlist shows its thumbnail, title, channel and number of videos. Tap + Follow to add the creator's channel to your Feed. There is no limit on how many playlists you can save, and they are included in Export Backup. Mixes, Liked videos and Watch later can't be opened, because YouTube builds them from your account or its recommendations. The Playlists tab is hidden in Kids Mode, because a playlist's videos can change after it was saved."
       }
     },
     {
@@ -861,6 +861,13 @@ body.kids-on .feed-remove-btn,body.kids-on #feed-add-bar{display:none !important
 .search-title-wrap h2{min-width:0}
 .search-title-wrap h2{margin-bottom:0}
 .search-header-top{margin-bottom:0}
+/* Search page title stays on one line; when "Search …" doesn't fit, a magnifier replaces the word
+   (the word stays readable to screen readers). */
+#search-header-title:not(.is-playlist){white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+#search-header-title .sh-icon{display:none;width:0.85em;height:0.85em;margin-right:0.3em;vertical-align:-0.06em;}
+#search-header-title.is-compact .sh-icon{display:inline-block;}
+#search-header-title.is-compact .sh-word{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
+@media(max-width:300px){#screen-search .search-header-top{flex-wrap:wrap;row-gap:2px;}#screen-search .search-title-wrap{flex-basis:100%;}#screen-search .yt-source{margin-left:38px;}}
 /* Search → "Find: Channels · Videos · Playlists" (one-of-three, radio semantics). */
 .search-type-row{display:flex;align-items:center;gap:10px;margin:0 0 0.75rem;min-width:0;}
 .search-type-row[hidden]{display:none;}
@@ -876,8 +883,6 @@ body.kids-on .feed-remove-btn,body.kids-on #feed-add-bar{display:none !important
 .search-pl-card .search-thumb-wrap img{position:relative;z-index:1;width:100%;height:100%;object-fit:cover;}
 .search-pl-card .pl-thumb-ph{position:absolute;width:30px;height:30px;color:rgba(255,255,255,0.45);}
 .search-pl-card .search-card-channel{padding:0 0.75rem 0.65rem;}
-/* Save / Saved for playlists: "✓ Saved" stays tappable (one tap removes it from the Library). */
-.ch-pill.pl-save-pill.is-saved{background:transparent;border-color:transparent;color:var(--accent);min-width:0;padding:0 4px;}
 #search-form{margin-top:0.9rem}
 .search-back-btn{flex-shrink:0;width:36px;height:36px;margin-left:-6px;display:grid;place-items:center;background:none;border:none;border-radius:50%;color:var(--text);cursor:pointer}
 .search-back-btn svg{width:22px;height:22px}
@@ -1551,7 +1556,7 @@ body.kids-on #player-desc-btn{display:none !important;}
               <span>How do I save a playlist?</span>
               <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
             </div>
-            <div class="faq-a">Tap Library, open the <strong>Playlists</strong> tab and tap <strong>Search Playlists</strong>. Type a topic, like "class 12 physics", or paste a YouTube playlist link. You can also switch between Channels, Videos and Playlists with <strong>Find</strong> at the top of any search page.<br><br>Tap <strong>+ Save</strong> on a result, or open a playlist and tap <strong>+ Save</strong> at the top, to keep it in <strong>Library → Playlists</strong>. Nothing is saved until you tap Save. Tap <strong>✓ Saved</strong> to remove it again, or tap × on it in the Library.<br><br>Each saved playlist shows its thumbnail, title, channel and number of videos. Tap + Follow to add the creator's channel to your Feed. There is no limit on how many playlists you can save, and they are included in Export Backup.<br><br>Mixes, Liked videos and Watch later can't be opened, because YouTube builds them from your account or its recommendations. The Playlists tab is hidden in Kids Mode, because a playlist's videos can change after it was saved.</div>
+            <div class="faq-a">Tap Library, open the <strong>Playlists</strong> tab and tap <strong>Search Playlists</strong>. Type a topic, like "class 12 physics", or paste a YouTube playlist link. You can also switch between Channels, Videos and Playlists with <strong>Find</strong> at the top of any search page.<br><br>Tap <strong>+ Save</strong> on a result, or open a playlist and tap <strong>+ Save</strong> at the top, to keep it in <strong>Library → Playlists</strong>. Nothing is saved until you tap Save. The Save button then disappears. To remove a playlist, tap × on it in the Library.<br><br>Each saved playlist shows its thumbnail, title, channel and number of videos. Tap + Follow to add the creator's channel to your Feed. There is no limit on how many playlists you can save, and they are included in Export Backup.<br><br>Mixes, Liked videos and Watch later can't be opened, because YouTube builds them from your account or its recommendations. The Playlists tab is hidden in Kids Mode, because a playlist's videos can change after it was saved.</div>
           </div>
 
           <div class="faq-item" onclick="toggleFaq(this)" role="button" tabindex="0">
@@ -6008,6 +6013,8 @@ const SEARCH_MODES = {
   }
 };
 const SEARCH_TYPES = ['channels', 'videos', 'playlists'];
+if(window.ResizeObserver) new ResizeObserver(() => fitSearchTitle()).observe(document.querySelector('#screen-search .search-header-top'));
+if(document.fonts){ document.fonts.ready.then(() => fitSearchTitle()); document.fonts.addEventListener?.('loadingdone', () => fitSearchTitle()); }
 let videoSearchGeneration = 0;
 let videoSearchController = null;
 let videoSearchOverlay = 0;
@@ -6055,6 +6062,15 @@ function showSearchError(msg){
   searchShownKey = '';
 }
 
+function fitSearchTitle(){
+  const t = document.getElementById('search-header-title');
+  t.classList.remove('is-compact');
+  if(!t.classList.contains('is-playlist') && t.querySelector('.sh-word') && t.scrollWidth > t.clientWidth) t.classList.add('is-compact');
+}
+function setSearchTitle(text){
+  const t = document.getElementById('search-header-title');
+  t.innerHTML = `<svg class="sh-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span class="sh-word">Search </span>${escHtml(text.replace(/^Search /, ''))}`;
+}
 /* Sets the title, placeholder, empty text and back label for the current mode. */
 function applySearchMode(){
   const isPlaylist = searchMode === 'playlist';   // one playlist open (from Library → Playlists or from playlist results)
@@ -6070,8 +6086,10 @@ function applySearchMode(){
     b.setAttribute('aria-checked', on ? 'true' : 'false');
     b.tabIndex = on ? 0 : -1;
   });
-  title.textContent = isPlaylist ? (playlistViewTitle || 'Playlist') : m.title;
+  if(isPlaylist) title.textContent = playlistViewTitle || 'Playlist';
+  else setSearchTitle(m.title);
   title.classList.toggle('is-playlist', isPlaylist);
+  fitSearchTitle();
   document.querySelector('#screen-search .search-header').classList.toggle('is-playlist', isPlaylist);
   document.getElementById('search-form').hidden = isPlaylist;
   input.placeholder = m.placeholder;
@@ -6435,12 +6453,12 @@ async function runPlaylist(listId){
   /* Never saved automatically: the header's + Save does that. A saved playlist gets fresh details. */
   const details = playlistDetailsFrom(listId, d.playlist, vids);
   updateSavedPlaylistDetails(listId, details);
-  renderSearchResults(vids, null, 'Playlist', key, '');
+  renderSearchResults(vids, null, 'Playlist', key, '', true);
   playlistState = st;
   const title = (details && details.title) || 'YouTube playlist';
   if(fromLibrary) setPlaylistViewTitle(title);
   const sub = [p.channel, st.count ? `${st.count} video${st.count === 1 ? '' : 's'}` : ''].filter(Boolean).join(' · ');
-  const follow = !STORE.kidsMode && validChannelId(p.channelId) ? followPillHtml(p.channelId, 'follow', p.channel, {small:true, hideDone:true}) : '';
+  const follow = !STORE.kidsMode && validChannelId(p.channelId) ? followPillHtml(p.channelId, 'follow', p.channel, {small:true}) : '';
   e.list.insertAdjacentHTML('afterbegin', `<div class="pl-header">
     ${fromLibrary ? '' : `<div class="pl-title">${escHtml(title)}</div>`}
     <div class="pl-sub-row">${sub ? `<div class="pl-sub">${escHtml(sub)}</div>` : '<div class="pl-sub"></div>'}${follow}${STORE.kidsMode ? '' : savePlaylistPillHtml(listId, title)}</div>
@@ -6471,14 +6489,14 @@ async function loadMorePlaylist(){
   st.next = typeof d.nextPageToken === 'string' ? d.nextPageToken : '';
   st.shown += vids.length;
   st.skipped += Number(d.skipped) || 0;
-  list.insertAdjacentHTML('beforeend', vids.map(v => videoResultHtml(v, arrivedAt)).join('') + playlistMoreHtml(st, st.skipped));
+  list.insertAdjacentHTML('beforeend', vids.map(v => videoResultHtml(v, arrivedAt, true)).join('') + playlistMoreHtml(st, st.skipped));
   searchResultIds.push(...vids.map(v => v.id));
   refreshResultButtons();
 }
 /* ── Library → Playlists ────────────────────────────────────────────────────────────────
    A playlist is saved only when the user taps + Save: on a playlist search result, or in the header
    of an opened playlist (from a search result, a pasted link or "Show the whole playlist").
-   "✓ Saved" removes it with one tap; the Library's × asks first. Mixes, Liked videos / Watch later
+   The pill then disappears; removing is done with the Library's ×, which asks first. Mixes, Liked videos / Watch later
    and private, deleted or empty playlists can't be opened, so can't be saved. Newest saved first;
    reopening never reorders. No limit on how many.
    Storage: ns_playlists = [{id, savedAt, title, channel, channelId, count, thumb, metadataFetchedAt, gone?}]
@@ -6711,29 +6729,24 @@ let playlistViewFrom = '';     // 'library' | 'results' while a playlist is open
 let searchStash = null;        // playlist results kept while one of them is open, so Back restores them as they were
 function savePlaylistPillHtml(listId, title){
   return `<button type="button" class="ch-pill sm pl-save-pill" data-save-pl="${esc(listId)}" data-title="${esc(title || '')}"
-    onclick="event.stopPropagation();togglePlaylistSave('${esc(listId)}')"></button>`;
+    onclick="event.stopPropagation();savePlaylistFromPill('${esc(listId)}')"></button>`;
 }
-/* Every playlist Save button shows the Library's current state: "+ Save" or "✓ Saved". */
+/* Same rule as video Save pills: shown only while the playlist is NOT in the Library.
+   Removing it is done from Library → Playlists (×, with a confirmation). */
 function syncPlaylistSaveButtons(){
   const saved = new Set(loadPlaylists().map(p => p.id));
-  document.querySelectorAll('[data-save-pl]').forEach(b => {
-    const on = saved.has(b.dataset.savePl), name = b.dataset.title || 'this playlist';
-    b.classList.toggle('is-saved', on);
-    b.textContent = on ? '✓ Saved' : '+ Save';
-    b.setAttribute('aria-pressed', on ? 'true' : 'false');
-    b.setAttribute('aria-label', on ? `Saved. Remove ${name} from your Library` : `Save ${name} to your Library`);
+  document.querySelectorAll('[data-save-pl]').forEach(btn => {
+    btn.hidden = saved.has(btn.dataset.savePl);
+    btn.textContent = '+ Save';
+    btn.setAttribute('aria-label', `Save ${btn.dataset.title || 'this playlist'} to your Library`);
   });
 }
-/* One tap saves, one tap removes (no confirm here; the confirm dialog is only on the Library's ×). */
-function togglePlaylistSave(listId){
+function savePlaylistFromPill(listId){
   if(STORE.kidsMode || !PLAYLIST_ID_RE.test(listId)) return;
-  if(isPlaylistSaved(listId)){
-    removeLibraryPlaylist(listId);
-    toast('Removed from your Library');
-  } else {
+  if(!isPlaylistSaved(listId)){
     const d = PLAYLIST_DATA[listId];
     rememberLibraryPlaylist(listId, d ? { title: d.title, channel: d.channel, channelId: d.channelId, count: d.count, thumb: d.thumb, metadataFetchedAt: metaStamp(d) } : null);
-    toast('Saved to your Library');
+    toast('Saved! ✓');
   }
   syncPlaylistSaveButtons();
 }
@@ -6854,7 +6867,7 @@ function channelResultHtml(ch){
   </div>`;
 }
 
-function videoResultHtml(v, arrivedAt){
+function videoResultHtml(v, arrivedAt, noActions){
   VIDEO_DATA[v.id] = { id: v.id, title: v.title, channelName: v.channel, channelId: v.channelId || '', thumb: v.thumb, publishedAt: v.publishedAt || '',
     metadataFetchedAt: metaStamp(v), ...(metaStamp(v) || v.basic ? {} : {graceFrom: arrivedAt}) };
   const timeStr = v.publishedAt ? timeAgo(v.publishedAt) : '';
@@ -6864,8 +6877,8 @@ function videoResultHtml(v, arrivedAt){
   const meta = [durationDisplay, timeStr, esc(v.views || '')].filter(Boolean).join(' • ');
   /* beta-12: channel name, then "+ Follow" and "+ Save" side by side (Save hidden once saved). */
   let channelRow = '';
-    const followPart = YOUTUBE_CHANNEL_ID_RE.test(v.channelId || '') ? followPillHtml(v.channelId, 'follow', v.channel, {small:true}) : '';
-    const savePart   = v.basic ? '' : savePillHtml(v.id, 'search', '', v.title, true);
+    const followPart = !noActions && YOUTUBE_CHANNEL_ID_RE.test(v.channelId || '') ? followPillHtml(v.channelId, 'follow', v.channel, {small:true}) : '';
+    const savePart   = noActions || v.basic ? '' : savePillHtml(v.id, 'search', '', v.title, true);
   if(v.channel || followPart || savePart){
     channelRow = `<div class="search-card-channel">
       ${v.channel ? `<span class="search-card-channel-name">${escHtml(v.channel)}</span>` : ''}
@@ -6891,7 +6904,7 @@ function videoResultHtml(v, arrivedAt){
 }
 
 /* Results keep YouTube's relevance order: videos and channels interleaved as returned. */
-function renderSearchResults(results, channelInfo, labelText, key, altQuery){
+function renderSearchResults(results, channelInfo, labelText, key, altQuery, noActions){
   const e = searchEls();
   Object.keys(SEARCH_CHANNEL_INFO).forEach(k => delete SEARCH_CHANNEL_INFO[k]);
   const remember = info => {
@@ -6904,7 +6917,7 @@ function renderSearchResults(results, channelInfo, labelText, key, altQuery){
   const arrivedAt = Date.now();
   const html = results.map(r => r.type === 'channel'
     ? (YOUTUBE_CHANNEL_ID_RE.test(r.id || '') ? channelResultHtml(r) : '')
-    : (YOUTUBE_VIDEO_ID_RE.test(r.id || '') ? videoResultHtml(r, arrivedAt) : '')).join('');
+    : (YOUTUBE_VIDEO_ID_RE.test(r.id || '') ? videoResultHtml(r, arrivedAt, noActions) : '')).join('');
   searchResultIds = results.filter(r => r.type !== 'channel' && !r.basic).map(r => r.id);
 
   const alt = altQuery ? `<div class="search-alt-hint">Not what you meant?
