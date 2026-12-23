@@ -566,6 +566,11 @@ body.kids-on .feed-remove-btn,body.kids-on #feed-add-bar{display:none !important
 .chv-title-wrap{flex:1;min-width:0;}
 .chv-title-wrap h2{font-family:'Fraunces',serif;font-size:1.3rem;font-weight:500;letter-spacing:-0.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .chv-sub{font-size:11px;color:var(--muted);font-family:'DM Mono',monospace;margin-top:2px;}
+.chv-live-wrap{flex-shrink:0;}
+/* Phones: the button drops to its own line, lined up under the channel name. */
+@media(max-width:600px){.chv-header{flex-wrap:wrap;row-gap:8px;}.chv-live-wrap{flex-basis:100%;padding-left:94px;}}
+.chv-grid .thumb-meta.chv-live-meta{white-space:normal;line-height:1.5;}
+.thumb-meta.is-live{color:var(--accent);font-weight:700;}
 .chv-grid{display:grid;grid-template-columns:repeat(auto-fill,calc(var(--thumb-w) + 4px));justify-content:center;justify-items:center;align-items:start;gap:12px;padding:1.25rem;}
 .chv-grid .video-thumb{width:auto;}
 .chv-body-status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
@@ -1813,6 +1818,7 @@ body.kids-on #player-desc-btn{display:none !important;}
         <h2 id="chv-title">Channel</h2>
         <div class="chv-sub" id="chv-sub"></div>
       </div>
+      <div class="chv-live-wrap"><button type="button" class="ch-pill" id="chv-live-btn" onclick="toggleChannelLive()">Show live streams</button></div>
     </div>
     <div class="screen-body" id="chv-body">
       <div class="chv-grid" id="chv-grid"></div>
@@ -4723,7 +4729,7 @@ function renderVideos(ch, allVideos, prioritizeFirst){
   el.innerHTML = videos.map((v, idx) => videoCardHtml(v, ch, prioritizeFirst && idx === 0)).join('');
 }
 
-function videoCardHtml(v, ch, highPriority){
+function videoCardHtml(v, ch, highPriority, metaHtml){
     VIDEO_DATA[v.id] = validChannelId(v.channelId) ? v : {...v, channelId: ch.id};
     const isNew    = isNewVideo(v.publishedAt);
     return `
@@ -4735,7 +4741,7 @@ function videoCardHtml(v, ch, highPriority){
       <div class="thumb-info">
         <div class="thumb-title">${escHtml(v.title)}</div>
         <div class="thumb-foot">
-          <div class="thumb-meta" style="${isNew ? 'color:var(--accent)' : ''}">${timeAgo(v.publishedAt)}</div>
+          ${metaHtml || `<div class="thumb-meta" style="${isNew ? 'color:var(--accent)' : ''}">${timeAgo(v.publishedAt)}</div>`}
         </div>
       </div>
     </div>`;
@@ -4754,6 +4760,7 @@ function openChannelVideos(chId){
   const ch = STORE.channels.find(c => c.id === chId);
   if(!ch) return;
   resetChannelMore(chId);
+  resetChannelLive(chId);
   channelVideosId = chId;
   showScreen('channel-videos');
   renderChannelVideosPage(true);
@@ -4778,7 +4785,7 @@ async function loadChannelVideosForPage(ch){
     setCachedVideos(ch.id, videos);
     if(isCurrent()) renderChannelVideosPage(false);
   } catch(e){
-    if(!isCurrent()) return;
+    if(!isCurrent() || chvLive.on) return;
     if(grid) grid.innerHTML = `<div class="chv-empty" style="grid-column:1/-1">${isListQuotaError(e)
       ? 'Videos are temporarily unavailable because NoSuggest has reached its daily YouTube API quota. Please try again after the quota resets.'
       : 'Could not load this channel\'s videos. Check your connection and try again.'}</div>`;
@@ -4849,8 +4856,9 @@ async function loadMoreChannelVideos(){
       chvMore.next = page.next;
     } else chvMore.next = '';
     chvMore.loading = false;
-    renderChannelVideosPage(false, shownBefore);
-    if(channelVideosCombined(ch.id).length === shownBefore) toast(chvMore.next ? 'No new videos on that page. Tap Load more again.' : 'No more videos from this channel.');
+    /* If the user switched to live streams meanwhile, redraw without moving focus or scroll. */
+    renderChannelVideosPage(false, chvLive.on ? undefined : shownBefore);
+    if(!chvLive.on && channelVideosCombined(ch.id).length === shownBefore) toast(chvMore.next ? 'No new videos on that page. Tap Load more again.' : 'No more videos from this channel.');
   } catch(e){
     if(!isCurrent()) return;
     chvMore.loading = false;
@@ -4883,7 +4891,7 @@ function channelMoreTileHtml(chId, shown){
 /* Redraws only the tile (loading / error), so the cards and scroll position stay put. */
 function renderChannelMoreTile(){
   const grid = document.getElementById('chv-grid'), ch = STORE.channels.find(c => c.id === channelVideosId);
-  if(!grid || !ch) return;
+  if(!grid || !ch || chvLive.on) return;
   const hadFocus = document.activeElement && document.activeElement.id === 'chv-more-tile';
   const old = document.getElementById('chv-more-tile');
   const html = channelMoreTileHtml(ch.id, channelVideosCombined(ch.id).length);
@@ -4898,6 +4906,9 @@ function renderChannelVideosPage(resetScroll, focusFrom){
   const ch   = STORE.channels.find(c => c.id === channelVideosId);
   const grid = document.getElementById('chv-grid');
   if(!ch || !grid) return;
+  const liveBtn = document.getElementById('chv-live-btn');
+  liveBtn.textContent = chvLive.on ? 'Show videos' : 'Show live streams';
+  if(chvLive.on){ renderChannelLivePage(ch, grid, resetScroll, focusFrom); return; }
   const videos = channelVideosCombined(ch.id);
   document.getElementById('chv-title').innerHTML  = escHtml(ch.name || 'Channel');
   document.getElementById('chv-avatar').innerHTML = channelAvatarMarkup(ch);
@@ -4914,10 +4925,140 @@ function renderChannelVideosPage(resetScroll, focusFrom){
     if(card) card.focus({preventScroll:true});
   } else if(st) st.textContent = '';
 }
+/* ── See more → "Show live streams" ──────────────────────────────────────────────────
+   The channel's UULV list (live, upcoming and past streams), fetched only on tap: 50 a page,
+   2 quota units each. Kept in memory apart from the videos list and dropped on leaving the
+   page, so switching back and forth costs nothing. */
+const LIVE_REFRESH_MS = 10 * 60 * 1000;   // same as the Worker's cache for this list
+const chvLive = { chId: '', on: false, videos: [], next: '', total: 0, loaded: false, loading: false, error: '', fetchedAt: 0, gen: 0 };
+function resetChannelLive(chId){
+  Object.assign(chvLive, { chId: chId || '', on: false, videos: [], next: '', total: 0, loaded: false, loading: false, error: '', fetchedAt: 0, gen: chvLive.gen + 1 });
+}
+function toggleChannelLive(){
+  const ch = STORE.channels.find(c => c.id === channelVideosId);
+  if(!ch || STORE.kidsMode) return;
+  chvLive.on = !chvLive.on;
+  if(chvLive.on){
+    /* Live status goes stale: after 10 minutes, switching back to streams starts again. */
+    if(chvLive.loaded && Date.now() - chvLive.fetchedAt > LIVE_REFRESH_MS){ resetChannelLive(ch.id); chvLive.on = true; }
+    renderChannelVideosPage(true);
+    if(!chvLive.loaded && !chvLive.loading) loadChannelLive();
+  } else {
+    renderChannelVideosPage(true);
+    if(!channelVideosList(ch.id)) loadChannelVideosForPage(ch);
+  }
+}
+/* Within one page: live now, then upcoming (soonest first), then past streams (latest first).
+   Later pages are only appended, so cards already on screen never move. */
+/* YouTube keeps a scheduled stream that never started as "upcoming" indefinitely. One whose start
+   time passed more than 6 hours ago is treated as a past stream and labelled as never started. */
+const STREAM_NO_SHOW_MS = 6 * 60 * 60 * 1000;
+function isNoShowStream(v, now){
+  if(!v || v.live !== 'upcoming') return false;
+  const t = Date.parse(v.scheduledStartTime || '');
+  return Number.isFinite(t) && (now || Date.now()) - t > STREAM_NO_SHOW_MS;
+}
+/* Adds the year only when the date is not in the current year. */
+function streamDateText(t, withTime){
+  const o = { day:'numeric', month:'short' };
+  if(t.getFullYear() !== new Date().getFullYear()) o.year = 'numeric';
+  if(withTime){ o.hour = 'numeric'; o.minute = '2-digit'; }
+  return t.toLocaleString('en-AU', o);
+}
+function sortStreams(list){
+  const now = Date.now();
+  const rank = v => v.live === 'live' ? 0 : v.live === 'upcoming' && !isNoShowStream(v, now) ? 1 : 2;
+  const at = v => Date.parse(v.actualStartTime || v.scheduledStartTime || v.publishedAt) || 0;
+  return list.slice().sort((a, b) => rank(a) - rank(b) || (rank(a) === 1 ? at(a) - at(b) : at(b) - at(a)));
+}
+async function loadChannelLive(){
+  const ch = STORE.channels.find(c => c.id === channelVideosId);
+  if(!ch || chvLive.loading || STORE.kidsMode) return;
+  if(chvLive.chId !== ch.id){ const on = chvLive.on; resetChannelLive(ch.id); chvLive.on = on; }
+  const gen = chvLive.gen, token = chvLive.loaded ? chvLive.next : '', shownBefore = chvLive.videos.length;
+  const isCurrent = () => gen === chvLive.gen && currentScreen === 'channel-videos' && channelVideosId === ch.id;
+  const redraw = focusFrom => { if(chvLive.on) renderChannelVideosPage(false, focusFrom); };
+  chvLive.loading = true; chvLive.error = '';
+  redraw();
+  try{
+    if(Date.now() < listQuotaPausedUntil) throw listQuotaError();
+    allowVerificationRetry();
+    const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 45000);
+    let res, body;
+    try{
+      res = await apiFetch(`${PROXY}/playlist?list=UULV${encodeURIComponent(ch.id.slice(2))}&live=1${token ? `&page=${encodeURIComponent(token)}` : ''}`, { signal: ctl.signal });
+      if(!res.ok){
+        const err = await apiResponseError(res, `Live streams fetch failed: ${res.status}`);
+        if(isListQuotaError(err)) listQuotaPausedUntil = Date.now() + LIST_QUOTA_PAUSE_MS;
+        throw err;
+      }
+      body = await res.json();
+    } finally { clearTimeout(timer); }
+    if(!isCurrent()) return;
+    if(!body || !Array.isArray(body.videos)) throw new Error('Invalid live streams response');
+    const seen = new Set(chvLive.videos.map(v => v.id));
+    const fresh = markArrival(body.videos.filter(v => v && typeof v.id === 'string' && YOUTUBE_VIDEO_ID_RE.test(v.id) && !seen.has(v.id) && seen.add(v.id)));
+    chvLive.videos = chvLive.videos.concat(sortStreams(fresh));
+    chvLive.next = CHANNEL_PAGE_TOKEN_RE.test(body.nextPageToken || '') ? body.nextPageToken : '';
+    chvLive.total = Number(body.total) || chvLive.total;
+    if(!chvLive.loaded) chvLive.fetchedAt = Date.now();
+    chvLive.loaded = true; chvLive.loading = false;
+    redraw(shownBefore || undefined);
+  } catch(e){
+    if(!isCurrent()) return;
+    chvLive.loading = false;
+    chvLive.error = isListQuotaError(e) || e.code === 'QUOTA_EXHAUSTED'
+      ? 'NoSuggest has reached its daily YouTube API quota. Try again after it resets.'
+      : 'Couldn\'t load live streams.';
+    redraw();
+  }
+}
+function streamMetaHtml(v){
+  const views = v.views || '';
+  let parts, isLive = v.live === 'live';
+  if(isLive) parts = ['● Live now'];
+  else if(isNoShowStream(v)){
+    const t = new Date(v.scheduledStartTime);
+    parts = ['Scheduled, didn\'t start', streamDateText(t, false)];
+  } else if(v.live === 'upcoming'){
+    const t = new Date(v.scheduledStartTime || '');
+    parts = ['Upcoming', isNaN(t) ? '' : streamDateText(t, true)];
+  } else {
+    const when = timeAgo(v.actualStartTime || v.publishedAt);
+    parts = [v.duration || '', when ? `${v.actualStartTime ? 'Streamed ' : ''}${when}` : '', views];
+  }
+  return `<div class="thumb-meta chv-live-meta${isLive ? ' is-live' : ''}">${parts.filter(Boolean).map(p => escHtml(p)).join(' • ')}</div>`;
+}
+function renderChannelLivePage(ch, grid, resetScroll, focusFrom){
+  const now = Date.now(), videos = chvLive.videos.filter(v => apiRecordUsable(v, now));
+  const count = videos.length;
+  document.getElementById('chv-title').innerHTML  = escHtml(ch.name || 'Channel');
+  document.getElementById('chv-avatar').innerHTML = channelAvatarMarkup(ch);
+  const of = chvLive.next && chvLive.total > count ? ` of ${chvLive.total}` : '';
+  document.getElementById('chv-sub').textContent = count ? `Showing ${count}${of} live stream${count === 1 && !of ? '' : 's'} · from YouTube` : '';
+  let tile = '';
+  if(chvLive.loading && count) tile = `<button type="button" class="chv-more-tile is-loading" id="chv-more-tile" aria-disabled="true" aria-busy="true"><span class="spin" aria-hidden="true"></span><span class="chv-more-label">Loading…</span></button>`;
+  else if(chvLive.error && count) tile = `<button type="button" class="chv-more-tile is-error" id="chv-more-tile" onclick="loadChannelLive()"><span class="chv-more-msg">${escHtml(chvLive.error)}</span><span class="chv-more-label">Tap to retry</span></button>`;
+  else if(chvLive.next) tile = `<button type="button" class="chv-more-tile" id="chv-more-tile" onclick="loadChannelLive()" aria-label="Load more live streams from this channel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg><span class="chv-more-label">Load more</span></button>`;
+  const empty = chvLive.loading ? 'Loading live streams…'
+    : chvLive.error ? `${escHtml(chvLive.error)}<br><button type="button" class="ch-pill" style="margin-top:12px" onclick="loadChannelLive()">Retry</button>`
+    : !chvLive.loaded ? '' : 'No live streams from this channel.';
+  grid.innerHTML = count
+    ? videos.map((v, i) => videoCardHtml(v, ch, i < 8 ? false : 'lazy', streamMetaHtml(v))).join('') + tile
+    : `<div class="chv-empty" style="grid-column:1/-1">${empty}</div>` + (chvLive.next && !chvLive.loading && !chvLive.error ? tile : '');
+  if(resetScroll){ const body = document.getElementById('chv-body'); if(body) body.scrollTop = 0; }
+  const st = document.getElementById('chv-more-status');
+  if(st) st.textContent = chvLive.loading ? 'Loading live streams' : chvLive.error || (chvLive.loaded ? (count ? `Showing ${count} live streams.` : 'No live streams from this channel.') : '');
+  if(Number.isInteger(focusFrom)){
+    const card = grid.querySelectorAll('.video-thumb')[focusFrom];
+    if(card) card.focus({preventScroll:true});
+  }
+}
 function closeChannelVideos(){
   const id = channelVideosId;
   channelVideosLoadGen++;
   resetChannelMore('');
+  resetChannelLive('');
   showScreen('feed');
   /* Return keyboard focus to the channel row the user came from. */
   const btn = id && document.querySelector(`#feed-ch-${CSS.escape(id)} .see-more-btn`);
