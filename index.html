@@ -2264,12 +2264,8 @@ document.addEventListener('keydown', e => {
 applyTheme(false);
 
 const PROXY = 'https://api.nosuggest.com';
-
-/* Turnstile verifies once; the Worker-signed session token is reused for every API
-   operation until its 5-minute expiry. It is kept in localStorage so every tab of this
-   browser shares it: a new tab picks up a live token instead of verifying again, and
-   a Web Lock makes tabs that open together wait for one verification. */
 const API_SESSION_STORAGE_KEY='ns_api_session_v1:'+PROXY;
+const API_SESSION_MAX_SECONDS=366*24*60*60;
 let apiSession=null, apiSessionUntil=0, apiSessionPending=null;
 let apiSessionBlockedUntil=0, apiSessionBlockedError=null;
 const API_VERIFY_COOLDOWN_MS=15000;
@@ -2296,7 +2292,7 @@ function restoreApiSession(){
   try{
     const saved=JSON.parse(localStorage.getItem(API_SESSION_STORAGE_KEY)||'null');
     if(saved && typeof saved.token==='string' && /^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(saved.token) &&
-       Number.isFinite(saved.until) && saved.until>Date.now() && saved.until<=Date.now()+300000){
+       Number.isFinite(saved.until) && saved.until>Date.now() && saved.until<=Date.now()+API_SESSION_MAX_SECONDS*1000){
       apiSession=saved.token;apiSessionUntil=saved.until;
     }else if(saved)localStorage.removeItem(API_SESSION_STORAGE_KEY);
   }catch(e){try{localStorage.removeItem(API_SESSION_STORAGE_KEY);}catch(ignore){}}
@@ -2316,11 +2312,18 @@ function clearApiSession(failedToken){
   }catch(e){try{localStorage.removeItem(API_SESSION_STORAGE_KEY);}catch(ignore){}}
 }
 restoreApiSession();
+/* Another tab saved a new token (verification or early renewal): switch to it at once, so this
+   tab does not keep using a retired token and take a 401 round trip. */
+window.addEventListener('storage', e => {
+  if(e.key !== API_SESSION_STORAGE_KEY) return;
+  if(e.newValue === null){ apiSession = null; apiSessionUntil = 0; return; }
+  restoreApiSession();
+});
 /* Fix 2: start verification early, only when the user is about to need it:
    - they tap or type in the channel/video search box
    - the app returns from the background
    Never on page navigation or when the player closes. Does nothing if a live
-   5-minute session exists or a verification is already running. */
+   session exists or a verification is already running. */
 function prewarmApiSession(){
   if(!STORE.hasLaunched || !STORE.policyAccepted || STORE.kidsMode) return;
   if(document.hidden || hasLiveApiSession() || apiSessionPending) return;
@@ -2422,7 +2425,64 @@ async function withApiSessionLock(task){
     throw e;
   }finally{clearTimeout(waitTimer);}
 }
+
+async function mintApiSession(sitekey,previous){
+  const token=await showVerification(sitekey);
+  verificationStatus(true);
+  const response=await fetch(PROXY+'/auth/session',{
+    method:'POST',headers:{'Content-Type':'application/json'},cache:'no-store',
+    body:JSON.stringify(previous?{token,previous}:{token})
+  });
+  if(!response.ok)throw new Error('Verification failed. Please try again.');
+  const session=await response.json();
+  const ttl=Number.isFinite(session.sessionTtl)?session.sessionTtl:session.expiresIn;
+  if(typeof session.token!=='string' || !/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(session.token) ||
+     !Number.isFinite(ttl) || ttl<=5 || ttl>API_SESSION_MAX_SECONDS)
+    throw new Error('Invalid verification response.');
+  saveApiSession(session.token,Date.now()+ttl*1000-5000);
+  return apiSession;
+}
+/* Early renewal: the Worker said this token's budget is running low (X-Session-Renew).
+   Get a new token in the background while the current one keeps working.
+   Runs in Kids Mode too (the Feed still spends budget there); not on the Kids lock screen.
+   App hidden (other tab, minimised, screen off), Kids lock screen or a video open: the request is
+   remembered (apiRenewDeferred) and runs when the app is visible again / unlocked / the player
+   closes, because cache hits never carry the signal and it may not come again soon.
+   A video opened while a renewal is running: if Turnstile then wants the checkbox it is withdrawn
+   (PLAYER_OPEN, see renderVerification/openPlayer) and the renewal is remembered the same way.
+   Background renewal therefore never draws over the player. Other failures are silent, with a
+   60 s pause before the next attempt. */
+const API_RENEW_RETRY_MS=60000;
+let apiRenewPending=null, apiRenewRetryAt=0, apiRenewDeferred=null;
+function noteSessionRenew(response,usedToken){
+  try{ if(response && response.headers.get('X-Session-Renew')==='1') renewApiSessionSoon(usedToken); }catch(e){}
+}
+function renewApiSessionSoon(oldToken){
+  if(!oldToken || apiRenewPending || apiSessionPending || Date.now()<apiRenewRetryAt) return;
+  if(!STORE.hasLaunched || !STORE.policyAccepted) return;
+  if(hasLiveApiSession() && apiSession!==oldToken){ apiRenewDeferred=null; return; }   /* already replaced (maybe by another tab) */
+  if(document.hidden || kidsLocked() || isPlayerOpen()){ apiRenewDeferred=oldToken; return; }
+  apiRenewDeferred=null;
+  apiRenewPending=withApiSessionLock(async()=>{
+    restoreApiSession();
+    if(apiSession && apiSession!==oldToken && Date.now()<apiSessionUntil) return apiSession; /* another tab renewed */
+    try{
+      const sitekey=await getSitekey();
+      await loadTurnstile();
+      return await mintApiSession(sitekey,oldToken);
+    }finally{verificationStatus(false);}
+  }).catch(e=>{
+    if(e&&e.code==='PLAYER_OPEN') apiRenewDeferred=oldToken;   /* withdrawn for the player: retry when it closes */
+    else apiRenewRetryAt=Date.now()+API_RENEW_RETRY_MS;
+  }).finally(()=>{apiRenewPending=null;});
+}
 /* opts.userInPlayer: the request comes from a tap inside the open player (see above). */
+/* Run a renewal that was put off (app hidden, Kids Mode locked or a video open). Called when the
+   app becomes visible, when Kids Mode unlocks and when the player closes; never behind a video. */
+function runDeferredApiRenew(){
+  if(!apiRenewDeferred || document.hidden || kidsLocked() || isPlayerOpen()) return;
+  renewApiSessionSoon(apiRenewDeferred);
+}
 async function ensureApiSession(opts){
   if(opts&&opts.userInPlayer&&!hasLiveApiSession()){
     playerUserSessionWaiters++;
@@ -2431,6 +2491,7 @@ async function ensureApiSession(opts){
   }
   if(hasLiveApiSession())return apiSession;
   if(apiSessionPending)return apiSessionPending;
+  if(apiRenewPending){ await apiRenewPending; if(hasLiveApiSession())return apiSession; }
   if(Date.now()<apiSessionBlockedUntil && apiSessionBlockedError)throw apiSessionBlockedError;
   apiSessionPending=withApiSessionLock(async()=>{
     if(hasLiveApiSession())return apiSession; /* another tab finished while this one waited */
@@ -2438,18 +2499,7 @@ async function ensureApiSession(opts){
     try{
       const sitekey=await getSitekey();
       await loadTurnstile();
-      const token=await showVerification(sitekey);
-      verificationStatus(true);
-      const response=await fetch(PROXY+'/auth/session',{
-        method:'POST',headers:{'Content-Type':'application/json'},cache:'no-store',
-        body:JSON.stringify({token})
-      });
-      if(!response.ok)throw new Error('Verification failed. Please try again.');
-      const session=await response.json();
-      if(typeof session.token!=='string' || !/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(session.token) ||
-         !Number.isFinite(session.expiresIn) || session.expiresIn<=5 || session.expiresIn>300)
-        throw new Error('Invalid verification response.');
-      saveApiSession(session.token,Date.now()+session.expiresIn*1000-5000);
+      await mintApiSession(sitekey);
       apiSessionBlockedUntil=0;apiSessionBlockedError=null;
       setTimeout(repairMissingChannelAvatars,0);
       return apiSession;
@@ -2492,6 +2542,7 @@ async function apiFetch(url,options={}){
     if(options.signal?.aborted)throw Object.assign(new Error('Aborted'),{name:'AbortError'});
     response=await request();
   }
+  noteSessionRenew(response,session);
   return response;
 }
 
@@ -3754,6 +3805,7 @@ async function silentApiJson(path, timeoutMs, meta){
   try{
     const res = await fetch(`${PROXY}${path}`, {signal: ctl.signal, headers: {Authorization: 'Bearer ' + token}});
     if(res.status === 401){ clearApiSession(token); return null; }   // session ended: stop quietly, never prompt
+    noteSessionRenew(res, token);   // budget running low: renew in the background (same rules as prewarm)
     if(meta) meta.notFound = res.headers.get('X-Channel-Not-Found') === 'true';
     return res.ok ? await res.json() : null;
   }catch(e){ return null; }
@@ -3951,6 +4003,7 @@ function getStarted(){
   if(error)error.style.display='none';STORE.policyAccepted=true;
   STORE.hasLaunched = true;
   showScreen('feed');
+  prewarmApiSession();   /* first visit: verify in the background straight away */
   setTimeout(runPendingLink, 400);
 }
 
@@ -4170,6 +4223,9 @@ function hideKidsGate(){
   document.getElementById('kids-gate').classList.remove('show');
   document.getElementById('app').removeAttribute('inert');
   a11yCloseModal();
+  /* Every unlock path (add time, remove limit, exit Kids Mode) comes through here; the lock flag
+     is cleared just before or after, so check on the next tick. */
+  setTimeout(runDeferredApiRenew, 0);
 }
 function closeKidsGate(){
   if(kidsGateMode === 'timeup' && kidsLocked()) return;   // only PIN choices can leave the lock
@@ -4535,7 +4591,7 @@ async function initFeed(newChannelId){
   body.appendChild(sentinel);
 
   // Show the unified overlay during Turnstile/session phase.
-  // Only needed when there is no live 5-min session already.
+  // Only needed when there is no live session already.
   let userReload = false;
   try{ userReload = sessionStorage.getItem('ns_user_reload') === '1'; sessionStorage.removeItem('ns_user_reload'); }catch(e){}
   let feedOverlayHidden = !userReload && (hasLiveApiSession() || !channels.some(c => !getCachedVideos(c.id) && !getStaleCachedVideos(c.id)));
@@ -5741,6 +5797,8 @@ function closePlayer(){
       maintenanceAfterPlayer = false;
       runForegroundMaintenance(true).catch(() => {});
     }
+    /* A renewal put off while hidden, which could not run because the video was open. */
+    runDeferredApiRenew();
   }, 220);
   
   a11yCloseModal();
@@ -8278,6 +8336,7 @@ document.addEventListener('visibilitychange', () => {
        search or feed refresh does not wait. Skipped while a video is open, so the
        checkbox never appears over the YouTube player. */
     if(!playerOpen && !kidsLocked()) prewarmApiSession();
+    runDeferredApiRenew();   /* budget-low signal that arrived while hidden (checks player/lock itself) */
     /* Run foreground maintenance on resume. This covers the critical case
        where a PWA is minimised for days/weeks without reloading (e.g. a user
        who plays music all day and never closes the app). The 3-hour throttle
