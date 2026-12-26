@@ -2924,6 +2924,7 @@ function feedNeedsHourlyRefresh(){
   if(feedLastFullLoadAt && now - feedLastFullLoadAt < FEED_HOURLY_RETRY_MS) return false;
   return STORE.channels.some(ch => {
     const ts = videoCacheTs(ch.id);
+    if(now - (feedFailedAt.get(ch.id) || 0) < CACHE_TTL) return false;   /* failed recently: wait */
     return ts !== null && ts <= now && now - ts >= CACHE_TTL;
   });
 }
@@ -4510,6 +4511,12 @@ async function fetchVideosCV(channelId, handle, externalSignal) {
   return markArrival(videos);
 }
 
+/* Channels whose last fetch failed (channelId → time). They are retried with the next hourly
+   refresh, not every 10 minutes, so one broken channel does not keep bringing the Feed overlay
+   back. A successful fetch, or the connection coming back, forgets the failure. */
+const feedFailedAt = new Map();
+window.addEventListener('online', () => feedFailedAt.clear());
+
 async function fetchVideosCVWithRetry(channelId, handle, externalSignal) {
   const RETRY_DELAY = 2000;  
   let lastError;
@@ -4517,7 +4524,9 @@ async function fetchVideosCVWithRetry(channelId, handle, externalSignal) {
   for (let attempt = 1; attempt <= 3; attempt++) {
     if (externalSignal && externalSignal.aborted) throw new Error('Superseded — feed reloaded');
     try {
-      return await fetchVideosCV(channelId, handle, externalSignal);
+      const videos = await fetchVideosCV(channelId, handle, externalSignal);
+      feedFailedAt.delete(channelId);
+      return videos;
     } catch(e) {
       lastError = e;
       console.warn(`[NoSuggest] ${channelId} attempt ${attempt} failed:`, e.message);
@@ -4525,12 +4534,13 @@ async function fetchVideosCVWithRetry(channelId, handle, externalSignal) {
       /* Cancelled because a video is open: no retries now; closePlayer() reloads the Feed. */
       if (e.code === 'PLAYER_OPEN') { feedRefreshOnShow = true; throw e; }
       if (/^Verification |^Invalid verification/.test(e.message)) throw e;
-      if (isListQuotaError(e)) throw e;   // daily quota will not recover in 2 s: no retries
+      if (isListQuotaError(e)) { feedFailedAt.set(channelId, Date.now()); throw e; }   // daily quota will not recover in 2 s: no retries
       if (attempt < 3) await new Promise(r => setTimeout(r, RETRY_DELAY));
     }
   }
 
   console.error(`[NoSuggest] ${channelId} failed all 3 attempts`);
+  feedFailedAt.set(channelId, Date.now());
   throw lastError;
 }
 
