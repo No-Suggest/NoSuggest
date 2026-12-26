@@ -1199,6 +1199,17 @@ body.kids-on #player-desc-btn{display:none !important;}
     pointer-events:auto;
   }
   #ns-loading-overlay.show{display:flex;}
+  /* Feed-only refresh overlay: covers the Feed screen (header + list) and nothing else, so the
+     nav bar and every other screen stay usable while the Feed refreshes behind it. */
+  #feed-busy{
+    position:absolute;inset:0;z-index:60;
+    display:none;align-items:center;justify-content:center;
+    padding:24px;
+    background:var(--scrim-strong);
+    backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+    pointer-events:auto;
+  }
+  #feed-busy.show{display:flex;}
   .nlo-card{
     display:flex;flex-direction:column;align-items:center;gap:20px;
     width:min(340px,calc(100vw - 40px));
@@ -1353,6 +1364,14 @@ body.kids-on #player-desc-btn{display:none !important;}
         <h3>No channels yet</h3>
         <p>Add some YouTube channels to start watching without distractions</p>
         <button class="btn" style="width:auto;padding:0.75rem 1.75rem" onclick="openAddChannelOnboarding()">Follow YouTube Channels</button>
+      </div>
+    </div>
+    <div id="feed-busy" role="status" aria-live="polite" aria-hidden="true">
+      <div class="nlo-card">
+        <div class="nlo-orbit" aria-hidden="true"></div>
+        <div class="nlo-bar" aria-hidden="true"></div>
+        <div class="nlo-title" id="feed-busy-title">Refreshing your Feed…</div>
+        <div class="nlo-sub" id="feed-busy-sub"></div>
       </div>
     </div>
   </div>
@@ -2299,6 +2318,7 @@ function restoreApiSession(){
 }
 function saveApiSession(token,until){
   apiSession=token;apiSessionUntil=until;
+  if(apiRenewDeferred && token!==apiRenewDeferred) clearApiRenewQueue();   /* old token replaced here (renewal or 401 recovery) */
   setTimeout(() => { try{ refreshStaleApiMetadata(); }catch(e){} }, 800);
   try{localStorage.setItem(API_SESSION_STORAGE_KEY,JSON.stringify({token,until}));}catch(e){}
 }
@@ -2318,6 +2338,8 @@ window.addEventListener('storage', e => {
   if(e.key !== API_SESSION_STORAGE_KEY) return;
   if(e.newValue === null){ apiSession = null; apiSessionUntil = 0; return; }
   restoreApiSession();
+  /* A queued renewal for the token another tab just replaced is no longer needed. */
+  if(apiRenewDeferred && apiSession && apiSession !== apiRenewDeferred) clearApiRenewQueue();
 });
 /* Fix 2: start verification early, only when the user is about to need it:
    - they tap or type in the channel/video search box
@@ -2372,12 +2394,14 @@ const isPlayerOpen=()=>{const o=document.getElementById('player-overlay');return
 function playerOpenError(){return Object.assign(new Error('Paused while a video is open.'),{code:'PLAYER_OPEN'});}
 function notifyVerificationInteractive(){verificationInteractiveHooks.forEach(fn=>{try{fn();}catch(e){}});}
 let verificationQueue=Promise.resolve();
-function showVerification(sitekey,action='nosuggest_session'){
-  const result=verificationQueue.then(()=>renderVerification(sitekey,action));
+/* background: early renewal only (see renewApiSessionSoon). Foreground and Description
+   verification pass nothing and behave exactly as before. */
+function showVerification(sitekey,action='nosuggest_session',background=false){
+  const result=verificationQueue.then(()=>renderVerification(sitekey,action,background));
   verificationQueue=result.then(()=>{},()=>{});
   return result;
 }
-function renderVerification(sitekey,action){
+function renderVerification(sitekey,action,background){
   return new Promise((resolve,reject)=>{
     const backdrop=document.getElementById('api-verify-backdrop');
     const widget=document.getElementById('api-verify-widget');
@@ -2396,7 +2420,7 @@ function renderVerification(sitekey,action){
         sitekey,action,appearance:'interaction-only',theme:currentResolvedTheme(),
         size:window.innerWidth<350?'compact':'normal',
         callback:token=>finish(null,token),
-        'before-interactive-callback':()=>{if(isPlayerOpen()&&playerUserSessionWaiters===0){finish(playerOpenError());return;}cancelInteractiveVerification=()=>finish(playerOpenError());notifyVerificationInteractive();backdrop.classList.add('interactive');document.getElementById('api-verify-modal').setAttribute('aria-hidden','false');verificationStatus(false);},
+        'before-interactive-callback':()=>{if(isPlayerOpen()&&playerUserSessionWaiters===0){finish(playerOpenError());return;}/* Background renewal only: the app was hidden or Kids Mode locked after Turnstile started; nobody can tick it, so withdraw and keep it queued (no cooldown). Not applied when a tap inside the player is waiting on this run. */if(background&&playerUserSessionWaiters===0&&(document.hidden||kidsLocked())){finish(renewDeferredError());return;}cancelInteractiveVerification=()=>finish(playerOpenError());notifyVerificationInteractive();backdrop.classList.add('interactive');document.getElementById('api-verify-modal').setAttribute('aria-hidden','false');verificationStatus(false);},
         'after-interactive-callback':()=>{backdrop.classList.remove('interactive');document.getElementById('api-verify-modal').setAttribute('aria-hidden','true');verificationStatus(true);},
         'error-callback':()=>finish(new Error('Verification failed. Please retry.')),
         'expired-callback':()=>finish(new Error('Verification expired. Please retry.')),
@@ -2427,7 +2451,7 @@ async function withApiSessionLock(task){
 }
 
 async function mintApiSession(sitekey,previous){
-  const token=await showVerification(sitekey);
+  const token=await showVerification(sitekey,'nosuggest_session',!!previous);
   verificationStatus(true);
   const response=await fetch(PROXY+'/auth/session',{
     method:'POST',headers:{'Content-Type':'application/json'},cache:'no-store',
@@ -2450,39 +2474,62 @@ async function mintApiSession(sitekey,previous){
    closes, because cache hits never carry the signal and it may not come again soon.
    A video opened while a renewal is running: if Turnstile then wants the checkbox it is withdrawn
    (PLAYER_OPEN, see renderVerification/openPlayer) and the renewal is remembered the same way.
-   Background renewal therefore never draws over the player. Other failures are silent, with a
-   60 s pause before the next attempt. */
+   Background renewal therefore never draws over the player.
+   The state is checked again just before Turnstile starts (after the cross-tab lock, the sitekey
+   fetch and the script load, which can take a while): if the app was hidden, Kids Mode locked or
+   a video opened in the meantime, the renewal stays queued with no cooldown.
+   Other failures are silent: the renewal stays queued and one timer retries it after 60 s
+   (through runDeferredApiRenew, so the same hidden/lock/player rules apply). One timer at most.
+   The queue is cleared once the old token has been replaced, here or in another tab. */
 const API_RENEW_RETRY_MS=60000;
-let apiRenewPending=null, apiRenewRetryAt=0, apiRenewDeferred=null;
+let apiRenewPending=null, apiRenewRetryAt=0, apiRenewDeferred=null, apiRenewTimer=0;
+const apiRenewBlocked=()=>document.hidden || kidsLocked() || isPlayerOpen();
+function clearApiRenewQueue(){
+  apiRenewDeferred=null;
+  if(apiRenewTimer){ clearTimeout(apiRenewTimer); apiRenewTimer=0; }
+}
+function renewDeferredError(){ return Object.assign(new Error('Renewal deferred.'),{code:'RENEW_DEFERRED'}); }
 function noteSessionRenew(response,usedToken){
   try{ if(response && response.headers.get('X-Session-Renew')==='1') renewApiSessionSoon(usedToken); }catch(e){}
 }
 function renewApiSessionSoon(oldToken){
   if(!oldToken || apiRenewPending || apiSessionPending || Date.now()<apiRenewRetryAt) return;
   if(!STORE.hasLaunched || !STORE.policyAccepted) return;
-  if(hasLiveApiSession() && apiSession!==oldToken){ apiRenewDeferred=null; return; }   /* already replaced (maybe by another tab) */
-  if(document.hidden || kidsLocked() || isPlayerOpen()){ apiRenewDeferred=oldToken; return; }
-  apiRenewDeferred=null;
+  if(hasLiveApiSession() && apiSession!==oldToken){ clearApiRenewQueue(); return; }   /* already replaced (maybe by another tab) */
+  if(apiRenewBlocked()){ apiRenewDeferred=oldToken; return; }
+  clearApiRenewQueue();
+  const replaced=()=>apiSession && apiSession!==oldToken && Date.now()<apiSessionUntil;
   apiRenewPending=withApiSessionLock(async()=>{
     restoreApiSession();
-    if(apiSession && apiSession!==oldToken && Date.now()<apiSessionUntil) return apiSession; /* another tab renewed */
+    if(replaced()) return apiSession; /* another tab renewed */
+    if(apiRenewBlocked()) throw renewDeferredError();   /* state changed while waiting for the lock */
     try{
       const sitekey=await getSitekey();
       await loadTurnstile();
+      restoreApiSession();
+      if(replaced()) return apiSession;
+      /* Last check before Turnstile can draw anything: the fetch and script load can be slow. */
+      if(apiRenewBlocked()) throw renewDeferredError();
       return await mintApiSession(sitekey,oldToken);
     }finally{verificationStatus(false);}
-  }).catch(e=>{
-    if(e&&e.code==='PLAYER_OPEN') apiRenewDeferred=oldToken;   /* withdrawn for the player: retry when it closes */
-    else apiRenewRetryAt=Date.now()+API_RENEW_RETRY_MS;
+  }).then(()=>{ if(replaced()) clearApiRenewQueue(); })
+    .catch(e=>{
+    if(e&&(e.code==='PLAYER_OPEN'||e.code==='RENEW_DEFERRED')){ apiRenewDeferred=oldToken; return; }   /* run by the visible/unlock/player-close hooks */
+    /* Temporary failure: keep it queued and retry once after the cooldown. */
+    apiRenewDeferred=oldToken;
+    apiRenewRetryAt=Date.now()+API_RENEW_RETRY_MS;
+    if(apiRenewTimer) clearTimeout(apiRenewTimer);
+    apiRenewTimer=setTimeout(()=>{ apiRenewTimer=0; runDeferredApiRenew(); }, API_RENEW_RETRY_MS+50);
   }).finally(()=>{apiRenewPending=null;});
 }
-/* opts.userInPlayer: the request comes from a tap inside the open player (see above). */
-/* Run a renewal that was put off (app hidden, Kids Mode locked or a video open). Called when the
-   app becomes visible, when Kids Mode unlocks and when the player closes; never behind a video. */
+/* Run a renewal that was put off (app hidden, Kids Mode locked, a video open, or a failure
+   cooldown). Called when the app becomes visible, when Kids Mode unlocks, when the player closes
+   and by the retry timer; never behind a video. */
 function runDeferredApiRenew(){
-  if(!apiRenewDeferred || document.hidden || kidsLocked() || isPlayerOpen()) return;
+  if(!apiRenewDeferred || apiRenewBlocked()) return;
   renewApiSessionSoon(apiRenewDeferred);
 }
+/* opts.userInPlayer: the request comes from a tap inside the open player (see above). */
 async function ensureApiSession(opts){
   if(opts&&opts.userInPlayer&&!hasLiveApiSession()){
     playerUserSessionWaiters++;
@@ -2968,8 +3015,89 @@ function feedNetStart(gen){
 }
 function feedNetDone(gen){
   if(gen !== feedNetGen || feedNetPending <= 0) return;
-  if(--feedNetPending === 0) setFeedReloadLoading(false);
+  if(--feedNetPending === 0){ setFeedReloadLoading(false); feedBusyLoadSettled(gen); }
+  else feedBusyProgress();
 }
+
+/* ── Feed refresh overlay ───────────────────────────────────────────────────────────────
+   Shown on the Feed screen only, while the Feed is being refetched from the backend:
+     - a full load that sends requests (hourly refresh, Reload after 10 min, app open with
+       lists 1 hour+ old, first load); a load served entirely from the device shows nothing
+     - a newly followed channel whose videos are still being fetched (it then appears pinned)
+   It hides after the last request has settled, the rows are in place and the final sort has
+   run, so the Feed is only ever seen fully sorted. Metadata maintenance never uses it.
+   It lives inside #screen-feed: other screens and the nav bar stay usable, and a user who
+   returns to the Feed mid-refresh sees it until the refresh completes.
+   Fallback: hidden after FEED_BUSY_MAX_MS (longer while a Turnstile check is still running,
+   up to FEED_BUSY_HARD_MAX_MS); anything still in flight then appears as before. */
+const FEED_BUSY_MAX_MS = 20000, FEED_BUSY_HARD_MAX_MS = 90000;
+const feedBusy = { gen: 0, total: 0, adds: new Map(), timer: 0, since: 0, settleTimer: 0 };
+function feedBusyActive(){ return !!feedBusy.gen || feedBusy.adds.size > 0; }
+function afterFeedFrames(fn){ requestAnimationFrame(() => requestAnimationFrame(fn)); }
+function renderFeedBusy(){
+  const el = document.getElementById('feed-busy');
+  if(!el) return;
+  const on = feedBusyActive();
+  const parts = [document.querySelector('#screen-feed .feed-header'), document.getElementById('feed-body')];
+  if(on){
+    const title = document.getElementById('feed-busy-title'), sub = document.getElementById('feed-busy-sub');
+    if(feedBusy.gen){
+      title.textContent = 'Refreshing your Feed…';
+      const done = Math.max(0, feedBusy.total - feedNetPending);
+      sub.textContent = feedBusy.total > 1 ? `${Math.min(done, feedBusy.total)} of ${feedBusy.total} updated` : '';
+    } else {
+      const names = [...feedBusy.adds.values()];
+      title.textContent = names.length === 1 ? 'Adding channel…' : `Adding ${names.length} channels…`;
+      sub.textContent = names.length === 1 ? names[0] : '';
+    }
+    if(!el.classList.contains('show')){
+      const a = document.activeElement;
+      if(a && a.closest && a.closest('#screen-feed') && typeof a.blur === 'function') a.blur();
+      parts.forEach(p => p && p.setAttribute('inert', ''));
+      el.classList.add('show'); el.setAttribute('aria-hidden', 'false');
+    }
+    if(!feedBusy.timer){ feedBusy.since = Date.now(); feedBusy.timer = setTimeout(feedBusyTimeout, FEED_BUSY_MAX_MS); }
+  } else {
+    if(el.classList.contains('show')){
+      el.classList.remove('show'); el.setAttribute('aria-hidden', 'true');
+      parts.forEach(p => p && p.removeAttribute('inert'));
+    }
+    clearTimeout(feedBusy.timer); feedBusy.timer = 0;
+    clearTimeout(feedBusy.settleTimer); feedBusy.settleTimer = 0;
+  }
+}
+function feedBusyTimeout(){
+  feedBusy.timer = 0;
+  if(!feedBusyActive()) return;
+  /* A Turnstile check (possibly waiting for the user's tick) holds every request: keep waiting. */
+  if(apiSessionPending && Date.now() - feedBusy.since < FEED_BUSY_HARD_MAX_MS){
+    feedBusy.timer = setTimeout(feedBusyTimeout, 2000); return;
+  }
+  console.warn('[NoSuggest] Feed overlay timed out; remaining channels will appear as they arrive.');
+  feedBusy.gen = 0; feedBusy.adds.clear();
+  renderFeedBusy();
+}
+function feedBusyLoadStart(gen, total){
+  feedBusy.gen = total > 0 ? gen : 0; feedBusy.total = total;
+  clearTimeout(feedBusy.settleTimer); feedBusy.settleTimer = 0;
+  renderFeedBusy();
+}
+function feedBusyProgress(){ if(feedBusy.gen) renderFeedBusy(); }
+/* The last request of this load settled. The rows and the final sort are applied in the next
+   animation frame(s), so wait two frames, and for a deferred sort to run, before hiding. */
+function feedBusyLoadSettled(gen){
+  if(feedBusy.gen !== gen) return;
+  const check = () => {
+    feedBusy.settleTimer = 0;
+    if(feedBusy.gen !== gen) return;
+    if(typeof feedSortPending !== 'undefined' && feedSortPending){ feedBusy.settleTimer = setTimeout(check, 150); return; }
+    feedBusy.gen = 0;
+    renderFeedBusy();
+  };
+  afterFeedFrames(check);
+}
+function feedBusyAddStart(ch){ feedBusy.adds.set(ch.id, ch.name || ''); renderFeedBusy(); }
+function feedBusyAddEnd(id){ if(feedBusy.adds.delete(id)) renderFeedBusy(); }
 function videoCacheTs(channelId){
   try{ const ts = JSON.parse(localStorage.getItem('ft_vc_v2_' + channelId) || 'null')?.ts; return Number.isFinite(ts) ? ts : null; }
   catch(e){ return null; }
@@ -4482,9 +4610,10 @@ function feedFetchVideos(ch, signal){
 }
 
 async function loadChannelVideos(ch, gen, body){
+  let busy = false;
   try{
     let videos = getCachedVideos(ch.id);
-    if(!videos) videos = await sharedAddFetch(ch);
+    if(!videos){ busy = true; feedBusyAddStart(ch); videos = await sharedAddFetch(ch); }
     if(feedGeneration !== gen) return;
     requestAnimationFrame(() => { appendChannelToFeed(ch, videos, body); });
   } catch(e){
@@ -4493,6 +4622,10 @@ async function loadChannelVideos(ch, gen, body){
     if(feedGeneration !== gen) return;
     requestAnimationFrame(() => { appendChannelToFeed(ch, null, body, feedFailReason(e)); });
     if(isListQuotaError(e)) toast(LIST_QUOTA_FEED_MESSAGE, 7000);
+  } finally {
+    /* After the frame that appends and pins the row. A newer full load that took over this
+       channel keeps the Feed covered with its own entry. */
+    if(busy) afterFeedFrames(() => feedBusyAddEnd(ch.id));
   }
 }
 
@@ -4529,6 +4662,7 @@ async function initFeed(newChannelId){
   if(reloadBtn) reloadBtn.style.display = channels.length ? '' : 'none';
 
   if(!channels.length){
+    if(!newChannelId){ feedBusy.gen = 0; renderFeedBusy(); }
     body.innerHTML = '';
     body.appendChild(empty);
     empty.style.display = 'flex';
@@ -4790,6 +4924,9 @@ if(!feedOverlayHidden){ feedOverlayHidden = true; hideLoadingOverlay(feedOverlay
       }
     }, delay);
   });
+  /* Requests counted above: cover the Feed until they settle and it is sorted. None: the Feed
+     came entirely from the device and is already in order, so nothing is shown. */
+  feedBusyLoadStart(myGen, feedNetPending);
 }
 
 /* Video data map — keyed by videoId. Avoids quote-escaping bugs in onclick
@@ -8300,6 +8437,28 @@ function restoreFeedScroll(top){
 }
 const FEED_RESUME_REFRESH_MS = 60 * 60 * 1000;
 setInterval(() => { expireStaleApiMetadata(); purgeExpiredResume(); }, 60 * 60 * 1000);
+/* Hourly Feed refresh while the app stays open and visible (no resume event needed).
+   Same age check as the resume path (feedNeedsHourlyRefresh: a list 1 hour+ old, no Feed load
+   in progress, 10-minute retry gap). A tick is skipped when the app is hidden, a video is open,
+   Kids Mode is locked, a Feed load is running, or nobody has used the app for FEED_TICK_IDLE_MS
+   (an unattended open tab does not spend API calls). The first input after an idle spell runs
+   the check straight away, like returning to the app.
+   Runs on any screen: the Feed refreshes behind its own overlay. */
+const FEED_TICK_MS = 60 * 1000, FEED_TICK_IDLE_MS = 30 * 60 * 1000;
+let feedLastUserInput = Date.now();
+['pointerdown','keydown','wheel','touchstart'].forEach(t =>
+  document.addEventListener(t, () => {
+    const wasIdle = Date.now() - feedLastUserInput > FEED_TICK_IDLE_MS;
+    feedLastUserInput = Date.now();
+    if(wasIdle) setTimeout(feedHourlyTick, 0);
+  }, { capture: true, passive: true }));
+function feedHourlyTick(){
+  if(document.hidden || isPlayerOpen() || kidsLocked()) return;
+  if(Date.now() - feedLastUserInput > FEED_TICK_IDLE_MS) return;
+  if(feedNetPending > 0 || feedBusyActive()) return;
+  if(feedNeedsHourlyRefresh()) refreshFeedKeepingScroll();
+}
+setInterval(feedHourlyTick, FEED_TICK_MS);
 document.addEventListener('visibilitychange', () => {
   const overlay = document.getElementById('player-overlay');
   if(document.hidden){
@@ -8327,9 +8486,11 @@ document.addEventListener('visibilitychange', () => {
     if(awayMs >= FEED_RESUME_REFRESH_MS && feedEverInitialized && STORE.hasLaunched && STORE.policyAccepted){
       /* Never refresh behind an open video: it would spend API calls and could show the
          Turnstile checkbox over the player. It runs when Feed is next shown instead. */
-      if(currentScreen === 'feed' && !playerOpen) refreshFeedKeepingScroll();
+      /* On another screen too: the Feed refreshes behind its own overlay while the user
+         carries on elsewhere. Only an open video defers it. */
+      if(!playerOpen) refreshFeedKeepingScroll();
       else feedRefreshOnShow = true;   /* runs when the player closes, or when Feed is next shown */
-    } else if(currentScreen === 'feed' && !playerOpen && feedNeedsHourlyRefresh()){
+    } else if(!playerOpen && feedNeedsHourlyRefresh()){
       refreshFeedKeepingScroll();      /* short absence, but the Feed itself is an hour old */
     }
     /* Back from the background with no live session: start Turnstile now, so the next
