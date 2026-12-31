@@ -905,6 +905,7 @@ body.kids-on .feed-remove-btn,body.kids-on #feed-add-bar{display:none !important
 .pl-more-note{font-size:11px;color:var(--faint);font-family:'DM Mono',monospace;text-align:center;}
 #player-pl{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;color:var(--muted);font-size:13px;}
   #player-pl[hidden]{display:none;}
+  #player-pl button{display:inline-flex;align-items:center;gap:6px;}
   #player-pl button:disabled{opacity:.4;}
 .pl-sub-row{display:flex;align-items:center;gap:8px 10px;margin-top:3px;min-width:0;}
 .pl-sub-row .pl-sub{flex:1 1 auto;min-width:0;margin-top:0;}
@@ -923,7 +924,8 @@ body.kids-on .feed-remove-btn,body.kids-on #feed-add-bar{display:none !important
 }
 #search-header-title.is-playlist{font-size:1.15rem;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word;}
 /* END PLAYLIST */
-.search-cap-notice{padding:0.6rem 0.2rem 0.9rem;font-size:12px;color:var(--muted);font-family:'DM Mono',monospace;text-align:center;}
+.ch-pill[hidden],.search-type-btn[hidden],#feed-add-channel-btn[hidden]{display:none !important;}
+  .search-cap-notice{padding:0.6rem 0.2rem 0.9rem;font-size:12px;color:var(--muted);font-family:'DM Mono',monospace;text-align:center;}
 
 .saved-header{padding:calc(var(--safe-top) + 1.2rem) 1.25rem 1rem;border-bottom:1px solid var(--border);background:var(--bg);position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;}
 .saved-header h2{font-family:'Fraunces',serif;font-size:1.4rem;font-weight:500;letter-spacing:-0.02em;}
@@ -1667,8 +1669,16 @@ body.kids-on #player-desc-btn{display:none !important;}
         </a>
       </div>
       <div class="badge-cell">
-        <a href="https://lovableapp.org" target="_blank" rel="noopener noreferrer" aria-label="Lovable App">
+        <a href="https://lovableapp.org/products/nosuggest-com" target="_blank" rel="noopener noreferrer" aria-label="Lovable App">
           <img src="https://lovableapp.org/lovable-app-badge.svg" alt="Lovable App Badge" width="160" loading="lazy"/>
+        </a>
+      </div>
+      <div class="badge-cell">
+        <span style="display:inline-block;text-align:center;font-family:system-ui,sans-serif;line-height:1;"><a href="https://tools.launchllama.co/products/nosuggest" target="_blank" rel="noopener noreferrer" style="display:block;line-height:0;"> <img src="https://tools.launchllama.co/featured-badge-white.jpg?v=5" alt="Launch Llama Tools" width="200" height="52" style="display:block;border:0;" /> </a><a href="https://launchmcp.co/?utm_source=badge&utm_medium=referral" target="_blank" rel="noopener noreferrer" style="display:block;margin-top:-2px;padding-top:0;font-size:7px;font-weight:600;color:#888;text-decoration:none;line-height:1;letter-spacing:0.02em;">Launch MCP</a></span>
+      </div>
+      <div class="badge-cell">
+        <a href="https://launchsaga.com/p/nosuggest?ref=badge" target="_blank" rel="noopener">
+          <img src="https://launchsaga.com/main/badge/nosuggest" alt="NoSuggest is featured on LaunchSaga" height="72" style="height:72px;width:auto">
         </a>
       </div>
     <div class="badge-cell">
@@ -2039,9 +2049,9 @@ body.kids-on #player-desc-btn{display:none !important;}
     </div>
     <div class="player-info">
       <div id="player-pl" hidden>
-          <button type="button" class="pl-more-btn" id="player-pl-prev" onclick="plStep(-1)">Previous</button>
+          <button type="button" class="pl-more-btn" id="player-pl-prev" onclick="plStep(-1)"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg> Previous</button>
           <span id="player-pl-pos" aria-live="polite"></span>
-          <button type="button" class="pl-more-btn" id="player-pl-next" onclick="plStep(1)">Next</button>
+          <button type="button" class="pl-more-btn" id="player-pl-next" onclick="plStep(1)">Next <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M16 5h2v14h-2zM4 5l11 7-11 7z"/></svg></button>
         </div>
         <div class="player-title" id="player-title"></div>
       <div class="player-actions">
@@ -6126,6 +6136,7 @@ function updateFeedAddBar(){
   const n = STORE.channels.length, atLimit = n >= MAX_CHANNELS;
   text.textContent = atLimit ? `${n} of ${MAX_CHANNELS} channels · limit reached` : `${n} of ${MAX_CHANNELS} channels`;
   bar.classList.toggle('at-limit', atLimit);
+  document.getElementById('feed-add-channel-btn').hidden = atLimit;
 }
 function feedRemoveBtnHtml(ch){
   return `<button type="button" class="feed-remove-btn" onclick="confirmRemoveChannel('${esc(ch.id)}')" aria-haspopup="dialog" title="Remove channel" aria-label="Remove ${escHtml(ch.name || 'channel')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg></button>`;
@@ -6444,6 +6455,7 @@ function applySearchMode(){
   back.setAttribute('aria-label', isPlaylist ? (playlistViewFrom === 'results' ? 'Back to playlist results' : 'Back to Playlists')
     : searchBackTarget() === 'feed' ? 'Back to Feed' : 'Back to Library');
   document.getElementById('search-type-row').hidden = isPlaylist;
+  syncChannelSearchAccess();
   document.querySelectorAll('#search-type-seg .search-type-btn').forEach(b => {
     const on = b.dataset.type === searchMode;
     b.setAttribute('aria-checked', on ? 'true' : 'false');
@@ -6463,6 +6475,7 @@ function applySearchMode(){
    opts.returnTo: 'saved' (Library) or 'feed' — where Back goes. */
 function openSearchMode(mode, opts){
   if(!SEARCH_MODES[mode] || STORE.kidsMode) return;
+  if(mode === 'channels' && channelsFull()){ toast('Unfollow a channel to search for more.'); return; }
   const o = opts || {};
   cancelVideoSearch();
   document.getElementById('search-input').value = '';
@@ -6520,9 +6533,10 @@ function setSearchType(type){
 document.getElementById('search-type-seg').addEventListener('keydown', e => {
   if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(e.key)) return;
   e.preventDefault();
-  const i = Math.max(0, SEARCH_TYPES.indexOf(searchMode)), n = SEARCH_TYPES.length;
-  const next = e.key === 'Home' ? SEARCH_TYPES[0] : e.key === 'End' ? SEARCH_TYPES[n - 1]
-    : SEARCH_TYPES[(i + (e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : -1) + n) % n];
+  const types = SEARCH_TYPES.filter(t => t !== 'channels' || !channelsFull() || searchMode === 'channels');
+  const i = Math.max(0, types.indexOf(searchMode)), n = types.length;
+  const next = e.key === 'Home' ? types[0] : e.key === 'End' ? types[n - 1]
+    : types[(i + (e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : -1) + n) % n];
   setSearchType(next);
   const b = document.querySelector(`#search-type-seg [data-type="${next}"]`);
   if(b) b.focus();
@@ -7209,6 +7223,12 @@ function restorePlaylistResults(){
 }
 /* ── END PLAYLIST ── */
 
+/* At the channel limit, channel search is unreachable so it can't spend quota. */
+const channelsFull = () => STORE.channels.length >= CHANNEL_LIMIT;
+function syncChannelSearchAccess(){
+  const b = document.querySelector('#search-type-seg [data-type="channels"]');
+  if(b) b.hidden = channelsFull() && searchMode !== 'channels';
+}
 function followPillHtml(channelId, kind, name, opts){
   /* kind: 'add' on channel rows, 'follow' on video cards. Final state is set by refreshResultButtons().
      opts.hideDone (Library cards): hidden once followed, at the channel limit, or in Kids Mode. */
@@ -7302,6 +7322,7 @@ function renderSearchResults(results, channelInfo, labelText, key, altQuery, noA
 /* Every Add / Follow button reflects the current channel list: following, limit reached, or available.
    Buttons are matched by channel ID, never by name. */
 function refreshResultButtons(){
+  syncChannelSearchAccess();
   const followed = new Set(STORE.channels.map(c => c.id));
   const atLimit  = STORE.channels.length >= MAX_CHANNELS;
   /* Library cards (Saved Videos, Continue Watching): show "+ Follow" only when it can be used. */
@@ -7319,27 +7340,17 @@ function refreshResultButtons(){
     const id = btn.dataset.followCh, kind = btn.dataset.kind, name = btn.dataset.name || 'this channel';
       btn.classList.remove('is-busy');
       btn.classList.toggle('is-done', followed.has(id));
+      btn.hidden = atLimit && !followed.has(id);
       if(followed.has(id)){
         btn.disabled = true;
       btn.textContent = '✓ Following';
       btn.setAttribute('aria-label', `Already following ${name}`);
-    } else if(atLimit){
-      btn.disabled = true;
-      btn.textContent = 'Limit reached';
-      btn.setAttribute('aria-label', `${name}: channel limit reached`);
     } else {
       btn.disabled = false;
       btn.textContent = '+ Follow';
       btn.setAttribute('aria-label', `Follow ${name}`);
     }
   });
-  let notice = list.querySelector('.search-cap-notice');
-  const anyBlocked = atLimit && list.querySelector('[data-follow-ch]:not([data-hide-done])');
-  if(anyBlocked && !notice){
-    list.insertAdjacentHTML('afterbegin', `<div class="search-cap-notice">Channel limit (${MAX_CHANNELS}) reached. Remove a channel to follow another.</div>`);
-  } else if(!anyBlocked && notice){
-    notice.remove();
-  }
 }
 
 /* One tap, no popup. Channel details come from the search response; only a pasted video link
