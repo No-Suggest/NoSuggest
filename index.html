@@ -1049,6 +1049,9 @@ body.kids-on #player-desc-btn{display:none !important;}
 .more-chev{width:16px;height:16px;color:var(--faint);flex-shrink:0;}
 .saved-video-card{display:flex;gap:12px;padding:0.85rem 1.25rem;border-bottom:1px solid var(--border);cursor:pointer;transition:background 0.12s;align-items:flex-start;}
 .saved-video-card:hover{background:var(--bg2);}
+.pl-card{flex-wrap:wrap;row-gap:10px;}
+.pl-play-row{flex-basis:100%;display:flex;justify-content:flex-end;gap:8px;padding-top:10px;border-top:1px solid var(--border);}
+.pl-play-row:empty{display:none;}
 .saved-thumb-wrap{position:relative;flex-shrink:0;width:var(--thumb-w);min-width:var(--thumb-w);height:var(--thumb-h);background:var(--thumb-bg);border-radius:6px;overflow:hidden;}
 .saved-thumb-wrap img{width:var(--thumb-w);height:var(--thumb-h);object-fit:contain;display:block;}
 .saved-card-info{flex:1;min-width:0;}
@@ -7048,11 +7051,12 @@ function renderPlaylistsList(){
         <div class="saved-card-title${v.usable ? '' : ' pl-untitled'}">${escHtml(v.title)}</div>
         ${v.sub ? `<div class="saved-card-meta">${escHtml(v.sub)}</div>` : ''}
         <div class="saved-card-meta" style="margin-top:2px">Saved ${timeAgo(p.savedAt)}</div>
-        <div class="card-actions">${plButtons(p.id)}${!p.gone && validChannelId(p.channelId) ? followPillHtml(p.channelId, 'follow', v.usable ? p.channel : '', {hideDone:true, small:true}) : ''}</div>
+        <div class="card-actions">${!p.gone && validChannelId(p.channelId) ? followPillHtml(p.channelId, 'follow', v.usable ? p.channel : '', {hideDone:true, small:true}) : ''}</div>
       </div>
       <button type="button" class="saved-remove-btn" onclick="event.stopPropagation();confirmRemoveItem('playlist','${esc(p.id)}')" aria-haspopup="dialog" title="Remove" aria-label="Remove ${escHtml(v.title)} from Playlists">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
       </button>
+      <div class="pl-play-row">${plButtons(p.id)}</div>
     </div>`;
   }).join('');
   refreshResultButtons();
