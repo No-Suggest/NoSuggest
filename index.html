@@ -160,7 +160,7 @@
       "name": "How do I stop YouTube's autoplay?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "NoSuggest does not automatically start another video after the selected video ends, so there is no next-video autoplay queue to switch off. Regular YouTube automatically starts a new video the moment the last one ends, based on watch history and inferred interest — that's the autoplay behaviour most people are trying to disable. NoSuggest's feed simply doesn't do this: when a video finishes, playback stops and you're back at your list of channels. There's no 'up next' queue, no countdown before the next video starts, and no autoplay toggle to remember to turn off on every device, because the feature doesn't exist in NoSuggest in the first place."
+        "text": "NoSuggest never autoplays. The one time videos follow each other is when you press Play all, Resume or Play from beginning on a saved playlist. Regular YouTube automatically starts a new video the moment the last one ends, based on watch history and inferred interest — that's the autoplay behaviour most people are trying to disable. NoSuggest's feed simply doesn't do this: when a video finishes, playback stops and you're back at your list of channels. There's no countdown and no autoplay setting to remember to turn off on every device."
       }
     },
     {
@@ -168,7 +168,7 @@
       "name": "How do I watch YouTube without Shorts?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "NoSuggest's feed never shows Shorts. There's no Shorts shelf, no Shorts autoplay loop, and no way for one to surface by accident — you only see the regular long-form uploads from the channels you've chosen to follow, listed in a simple feed. Videos still play through YouTube's own official embedded player, so playback works exactly like regular YouTube; the difference is everything around it — the Shorts feed, the recommended videos, and the autoplay next-up queue — is simply not there."
+        "text": "NoSuggest's feed never shows Shorts. There's no Shorts shelf, no Shorts autoplay loop, and no way for one to surface by accident — you only see the regular long-form uploads from the channels you've chosen to follow, listed in a simple feed. Videos still play through YouTube's own official embedded player, so playback works exactly like regular YouTube; the difference is everything around it — the Shorts feed, the recommended videos, and autoplay — is simply not there."
       }
     }
   ]
@@ -903,6 +903,10 @@ body.kids-on .feed-remove-btn,body.kids-on #feed-add-bar{display:none !important
 .pl-more-btn:disabled{opacity:0.6;cursor:default;}
 .pl-more-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
 .pl-more-note{font-size:11px;color:var(--faint);font-family:'DM Mono',monospace;text-align:center;}
+#player-pl{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;color:var(--muted);font-size:13px;}
+  #player-pl[hidden]{display:none;}
+  #player-pl button{display:inline-flex;align-items:center;gap:6px;}
+  #player-pl button:disabled{opacity:.4;}
 .pl-sub-row{display:flex;align-items:center;gap:8px 10px;margin-top:3px;min-width:0;}
 .pl-sub-row .pl-sub{flex:1 1 auto;min-width:0;margin-top:0;}
 .pl-sub-row .ch-pill[hidden]{display:none;}
@@ -920,7 +924,8 @@ body.kids-on .feed-remove-btn,body.kids-on #feed-add-bar{display:none !important
 }
 #search-header-title.is-playlist{font-size:1.15rem;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word;}
 /* END PLAYLIST */
-.search-cap-notice{padding:0.6rem 0.2rem 0.9rem;font-size:12px;color:var(--muted);font-family:'DM Mono',monospace;text-align:center;}
+.ch-pill[hidden],.search-type-btn[hidden],#feed-add-channel-btn[hidden]{display:none !important;}
+  .search-cap-notice{padding:0.6rem 0.2rem 0.9rem;font-size:12px;color:var(--muted);font-family:'DM Mono',monospace;text-align:center;}
 
 .saved-header{padding:calc(var(--safe-top) + 1.2rem) 1.25rem 1rem;border-bottom:1px solid var(--border);background:var(--bg);position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;}
 .saved-header h2{font-family:'Fraunces',serif;font-size:1.4rem;font-weight:500;letter-spacing:-0.02em;}
@@ -1239,6 +1244,7 @@ body.kids-on #player-desc-btn{display:none !important;}
   @keyframes nlo-shimmer{0%{transform:translateX(-120%)}100%{transform:translateX(240%)}}
   .nlo-title{font-size:17px;font-weight:600;color:var(--text);letter-spacing:.01em;line-height:1.35;}
   .nlo-sub{font:12px/1.5 'DM Mono',monospace;color:var(--muted);min-height:16px;}
+  .nlo-sub.nlo-sub-label{font-family:inherit;font-weight:600;}
   
 /* Thumbnails stay 160×90 at every width. Below 360px the text moves under the image. */
 @media(max-width:359px){
@@ -1370,8 +1376,8 @@ body.kids-on #player-desc-btn{display:none !important;}
       <div class="nlo-card">
         <div class="nlo-orbit" aria-hidden="true"></div>
         <div class="nlo-bar" aria-hidden="true"></div>
-        <div class="nlo-title" id="feed-busy-title">Refreshing your Feed…</div>
-        <div class="nlo-sub" id="feed-busy-sub"></div>
+        <div class="nlo-title" id="feed-busy-title"></div>
+        <div class="nlo-sub nlo-sub-label" id="feed-busy-sub">Refreshing your Feed…</div>
       </div>
     </div>
   </div>
@@ -1631,7 +1637,7 @@ body.kids-on #player-desc-btn{display:none !important;}
               <span>How do I stop YouTube's autoplay?</span>
               <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
             </div>
-            <div class="faq-a">NoSuggest does not automatically start another video after the selected video ends, so there is no next-video autoplay queue to switch off. Regular YouTube automatically starts a new video the moment the last one ends, based on watch history and inferred interest — that's the autoplay behaviour most people are trying to disable.<br><br>NoSuggest's feed simply doesn't do this: when a video finishes, playback stops and you're back at your list of channels. There's no "up next" queue, no countdown before the next video starts, and no autoplay toggle to remember to turn off on every device, because the feature doesn't exist in NoSuggest in the first place.</div>
+            <div class="faq-a">NoSuggest never autoplays. The one time videos follow each other is when you press Play all, Resume or Play from beginning on a saved playlist. Regular YouTube automatically starts a new video the moment the last one ends, based on watch history and inferred interest — that's the autoplay behaviour most people are trying to disable.<br><br>NoSuggest's feed simply doesn't do this: when a video finishes, playback stops and you're back at your list of channels. There's no countdown and no autoplay setting to remember to turn off on every device.</div>
           </div>
 
           <div class="faq-item" onclick="toggleFaq(this)" role="button" tabindex="0">
@@ -1639,7 +1645,7 @@ body.kids-on #player-desc-btn{display:none !important;}
               <span>How do I watch YouTube without Shorts?</span>
               <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
             </div>
-            <div class="faq-a">NoSuggest's feed never shows Shorts. There's no Shorts shelf, no Shorts autoplay loop, and no way for one to surface by accident — you only see the regular long-form uploads from the channels you've chosen to follow, listed in a simple feed.<br><br>Videos still play through YouTube's own official embedded player, so playback works exactly like regular YouTube; the difference is everything around it — the Shorts feed, the recommended videos, and the autoplay next-up queue — is simply not there.</div>
+            <div class="faq-a">NoSuggest's feed never shows Shorts. There's no Shorts shelf, no Shorts autoplay loop, and no way for one to surface by accident — you only see the regular long-form uploads from the channels you've chosen to follow, listed in a simple feed.<br><br>Videos still play through YouTube's own official embedded player, so playback works exactly like regular YouTube; the difference is everything around it — the Shorts feed, the recommended videos, and autoplay — is simply not there.</div>
           </div>
 
         </div>
@@ -1663,8 +1669,16 @@ body.kids-on #player-desc-btn{display:none !important;}
         </a>
       </div>
       <div class="badge-cell">
-        <a href="https://lovableapp.org" target="_blank" rel="noopener noreferrer" aria-label="Lovable App">
+        <a href="https://lovableapp.org/products/nosuggest-com" target="_blank" rel="noopener noreferrer" aria-label="Lovable App">
           <img src="https://lovableapp.org/lovable-app-badge.svg" alt="Lovable App Badge" width="160" loading="lazy"/>
+        </a>
+      </div>
+      <div class="badge-cell">
+        <span style="display:inline-block;text-align:center;font-family:system-ui,sans-serif;line-height:1;"><a href="https://tools.launchllama.co/products/nosuggest" target="_blank" rel="noopener noreferrer" style="display:block;line-height:0;"> <img src="https://tools.launchllama.co/featured-badge-white.jpg?v=5" alt="Launch Llama Tools" width="200" height="52" style="display:block;border:0;" /> </a><a href="https://launchmcp.co/?utm_source=badge&utm_medium=referral" target="_blank" rel="noopener noreferrer" style="display:block;margin-top:-2px;padding-top:0;font-size:7px;font-weight:600;color:#888;text-decoration:none;line-height:1;letter-spacing:0.02em;">Launch MCP</a></span>
+      </div>
+      <div class="badge-cell">
+        <a href="https://launchsaga.com/p/nosuggest?ref=badge" target="_blank" rel="noopener">
+          <img src="https://launchsaga.com/main/badge/nosuggest" alt="NoSuggest is featured on LaunchSaga" height="72" style="height:72px;width:auto">
         </a>
       </div>
     <div class="badge-cell">
@@ -2034,7 +2048,12 @@ body.kids-on #player-desc-btn{display:none !important;}
       <a id="player-watch-yt-link" href="#" target="_blank" rel="noopener">Watch on YouTube</a>
     </div>
     <div class="player-info">
-      <div class="player-title" id="player-title"></div>
+      <div id="player-pl" hidden>
+          <button type="button" class="pl-more-btn" id="player-pl-prev" onclick="plStep(-1)"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg> Previous</button>
+          <span id="player-pl-pos" aria-live="polite"></span>
+          <button type="button" class="pl-more-btn" id="player-pl-next" onclick="plStep(1)">Next <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M16 5h2v14h-2zM4 5l11 7-11 7z"/></svg></button>
+        </div>
+        <div class="player-title" id="player-title"></div>
       <div class="player-actions">
         <div class="player-meta" id="player-meta"></div>
         <div class="player-btns">
@@ -2910,8 +2929,8 @@ let feedGeneration = 0;
   document.addEventListener('visibilitychange', () => { if(!document.hidden && currentScreen === 'feed') onFeedShown(); });
 
 let feedRefreshOnShow = false;   /* Fix 3: set after a long absence while away from Feed */
-/* Hourly Feed refresh on return (See more, Library, Settings, Help, the player, or the
-   background): true when any channel list shown in the Feed is 1 hour old or more.
+/* Periodic ("hourly") Feed refresh on return (See more, Library, Settings, Help, the player, or the
+   background): true when any channel list shown in the Feed is CACHE_TTL old or more.
    Failed channels (no list) are ignored, nothing runs while a load is still fetching,
    and a refresh that could not update (offline) is retried at most every 10 minutes,
    so moving between screens never loops requests. */
@@ -2936,7 +2955,10 @@ let feedAbortController = null;
    call it. */
 let releaseFeedLoadOverlays = null;
 
-const CACHE_TTL = 60 * 60 * 1000;   /* 60 min: older channel lists are shown, then refetched in the background */
+/* ▶ FEED REFRESH INTERVAL, in minutes. Change this one value to save API quota (180 = 3 hours).
+   Used for: channel list age, refresh on return, refresh while open, and failed-channel retry. */
+const FEED_REFRESH_MINUTES = 60;
+const CACHE_TTL = FEED_REFRESH_MINUTES * 60 * 1000;   /* older channel lists are shown, then refetched in the background */
 
 /* Reads a channel's cached list. The wrapper timestamp must be a real past time inside maxAge,
    and every video is checked against its own original metadata age (falling back to the
@@ -3023,7 +3045,7 @@ function feedNetDone(gen){
 /* ── Feed refresh overlay ───────────────────────────────────────────────────────────────
    Shown on the Feed screen only, while the Feed is being refetched from the backend:
      - a full load that sends requests (hourly refresh, Reload after 10 min, app open with
-       lists 1 hour+ old, first load); a load served entirely from the device shows nothing
+       lists older than CACHE_TTL, first load); a load served entirely from the device shows nothing
      - a newly followed channel whose videos are still being fetched (it then appears pinned)
    It hides after the last request has settled, the rows are in place and the final sort has
    run, so the Feed is only ever seen fully sorted. Metadata maintenance never uses it.
@@ -3043,14 +3065,15 @@ function renderFeedBusy(){
   if(on){
     const title = document.getElementById('feed-busy-title'), sub = document.getElementById('feed-busy-sub');
     if(feedBusy.gen){
-      title.textContent = 'Refreshing your Feed…';
       const done = Math.max(0, feedBusy.total - feedNetPending);
-      sub.textContent = feedBusy.total > 1 ? `${Math.min(done, feedBusy.total)} of ${feedBusy.total} updated` : '';
+      title.textContent = `${Math.min(done, feedBusy.total)} of ${feedBusy.total} updated`;
+      sub.textContent = 'Refreshing your Feed…';
     } else {
       const names = [...feedBusy.adds.values()];
       title.textContent = names.length === 1 ? 'Adding channel…' : `Adding ${names.length} channels…`;
       sub.textContent = names.length === 1 ? names[0] : '';
     }
+    sub.classList.toggle('nlo-sub-label', !!feedBusy.gen);
     if(!el.classList.contains('show')){
       const a = document.activeElement;
       if(a && a.closest && a.closest('#screen-feed') && typeof a.blur === 'function') a.blur();
@@ -3612,6 +3635,7 @@ function pickMore(name){
 }
 
 function showScreen(name, opts){
+  if(name !== currentScreen) cancelPlaylistStart();
   if(currentScreen === 'search' && name !== 'search') cancelVideoSearch();
   expireStaleApiMetadata(); purgeExpiredResume();
   document.querySelectorAll('.screen').forEach(s => {
@@ -4191,6 +4215,7 @@ function toggleKidsMode(){
 }
 function applyKidsMode(){
   const on = STORE.kidsMode;
+  if(on) cancelPlaylistStart();
   document.body.classList.toggle('kids-on', on);
   document.getElementById('kids-banner').classList.toggle('show', on);
   
@@ -5543,8 +5568,13 @@ function decodeVideoTitle(value){
   const safe = raw.replace(/</g, '&lt;').replace(/>/g, '&gt;');
   return new DOMParser().parseFromString('<!doctype html><title>' + safe + '</title>', 'text/html').title;
 }
-function openPlayer(videoId, title, channelName, publishedAt, thumb){
+function openPlayer(videoId, title, channelName, publishedAt, thumb, plStart){
   if(kidsLocked()) return;
+  if(plStart === undefined){
+    cancelPlaylistStart();   /* an explicit single video supersedes a pending playlist */
+    plQueue = null;
+  }
+  plBar();
   if(cancelInteractiveVerification && playerUserSessionWaiters === 0) cancelInteractiveVerification();
   closeDescription(true);
   const myPlayerGeneration = ++playerGeneration;
@@ -5567,7 +5597,7 @@ function openPlayer(videoId, title, channelName, publishedAt, thumb){
   const blockedText = blocked.querySelector('p');
   const watchLink = document.getElementById('player-watch-yt-link');
   const resumeEntry  = getResumeEntry(videoId);
-  const startSeconds = resumeEntry ? resumeEntry.t : 0;
+  const startSeconds = plStart !== undefined ? plStart : (resumeEntry ? resumeEntry.t : 0);
 
   let triedFallbackDomain = false;
   let resumeToastShown = false;
@@ -5722,7 +5752,8 @@ function openPlayer(videoId, title, channelName, publishedAt, thumb){
         height: '100%', width: '100%', videoId,
         host,
         playerVars: {
-          autoplay:1, rel:0, iv_load_policy:3, fs:1, playsinline:1,
+          /* Re-evaluate on every embed creation, including a host fallback. */
+          autoplay: plStart !== undefined && document.hidden ? 0 : 1, rel:0, iv_load_policy:3, fs:1, playsinline:1,
           cc_load_policy:0, origin:window.location.origin, start:startSeconds
         },
         events: {
@@ -5732,6 +5763,10 @@ function openPlayer(videoId, title, channelName, publishedAt, thumb){
             clearPlayerReadyTimer();
             if(stall){ stall.readyCount++; checkBlinking(); }
             if(!isCurrentPlayer() || activeHost !== host) return;
+            /* The tab may have gone hidden between embed creation and readiness. */
+            if(plStart !== undefined && document.hidden){
+              try{ e.target.pauseVideo(); }catch(err){}
+            }
             if(startSeconds > 0 && !resumeToastShown){
               resumeToastShown = true;
               toast('Resuming from ' + formatSeconds(startSeconds), 3500);
@@ -5770,7 +5805,9 @@ currentVideoData.title = d.title;
               checkBlinking();
               if(!isCurrentPlayer() || activeHost !== host) return;
             }
-            if(e.data === YT.PlayerState.ENDED){
+            if(e.data === YT.PlayerState.ENDED && plQueue){
+              plStep(1);
+            } else if(e.data === YT.PlayerState.ENDED){
               videoEndedNaturally = true;
               deleteResumeEntry(videoId);
               releaseScreenWakeLock();
@@ -5780,6 +5817,7 @@ currentVideoData.title = d.title;
               releaseScreenWakeLock();
             } else if(e.data === YT.PlayerState.PLAYING){
               requestScreenWakeLock();
+              if(plQueue) plQueue.fails = 0;
             }
           },
           onError: e => {
@@ -5787,6 +5825,8 @@ currentVideoData.title = d.title;
             clearPlayerReadyTimer();
             clearPlayerStallWatch();
             const code = Number(e.data);
+            /* Playlist already moved past this player's first video: reopen so it gets every fallback. */
+            if(plQueue && currentVideoData.id !== videoId){ plPlay(plQueue.i, 0, true); return; }
             /* Any error from the privacy-enhanced (nocookie) player gets one retry on the
                standard youtube.com player, whatever the code. Some networks (school, work,
                DNS filters) block or restrict youtube-nocookie.com and the player then reports
@@ -5798,6 +5838,8 @@ currentVideoData.title = d.title;
               : (code === 2 || code === 100)
                 ? "This video isn't available in the embedded player."
                 : "This video couldn't be played here. You can still open it on YouTube.";
+            /* Skip unplayable videos, but stop after 3 in a row (likely a blocked network). */
+            if(plQueue && ++plQueue.fails < 3){ toast('Skipping a video that can\'t be played'); plStep(1, true); return; }
             showPlayerFailure(message);
           }
         }
@@ -5867,11 +5909,140 @@ function formatSeconds(s){
   return m + ':' + String(sec).padStart(2, '0');
 }
 
+/* ── Play all: saved playlists only, started by the user. Progress lives inside the saved record,
+   so removing the playlist removes it. Never part of backups or Continue Watching. ── */
+let plQueue = null, plBusy = false, plStartRequest = null;
+/* The controller is also the request identity: an older response cannot clear or start a newer one. */
+function cancelPlaylistStart(){
+  const request = plStartRequest;
+  if(!request) return;
+  plStartRequest = null;
+  request.controller.abort();
+}
+function plSetProg(listId, prog){
+  const list = loadPlaylists(), r = list.find(x => x.id === listId);
+  if(!r) return;
+  if(prog) r.prog = prog; else delete r.prog;
+  savePlaylists(list);
+}
+function plSave(t){
+  const q = plQueue;
+  if(q) plSetProg(q.id, { cur: q.vids[q.i].id, nxt: q.vids[q.i+1]?.id || '', i: q.i, t: Math.floor(t) || 0 });
+}
+function plButtons(id){
+  const r = loadPlaylists().find(x => x.id === id);
+  if(!r || r.gone) return '';
+  const b = (label, fromStart) => `<button type="button" class="pl-more-btn" onkeydown="event.stopPropagation()" onclick="event.stopPropagation();startPlaylist('${esc(id)}',${fromStart})">${label}</button>`;
+  return r.prog ? b('Resume', false) + b('Play from beginning', true) : b('Play all', true);
+}
+async function plPage(q, signal){
+  const res = await apiFetch(`${PROXY}/playlist?list=${encodeURIComponent(q.id)}${q.next ? '&page=' + encodeURIComponent(q.next) : ''}`, {signal});
+  if(!res.ok) throw new Error('playlist ' + res.status);
+  const d = await res.json();
+  q.vids.push(...cleanPlaylistVideos(d.videos));
+  q.next = typeof d.nextPageToken === 'string' ? d.nextPageToken : '';
+  q.total = Number(d.playlist?.count) || q.total;
+}
+async function startPlaylist(id, fromStart){
+  if(plBusy || STORE.kidsMode) return;
+  const saved = loadPlaylists().find(x => x.id === id);
+  if(!saved || saved.gone) return;
+  const screen = currentScreen;
+  const inLaunchView = () => currentScreen === screen && (screen === 'saved' ? getLibraryTab() === 'playlists'
+    : screen === 'search' && searchMode === 'playlist' && playlistViewFrom === 'library' && playlistViewId === id);
+  if(!inLaunchView()) return;
+  if(plStartRequest?.id === id && plStartRequest.fromStart === fromStart) return;
+  cancelPlaylistStart();
+  const request = { id, fromStart, controller: new AbortController() };
+  plStartRequest = request;
+  const stillCurrent = () => plStartRequest === request && !STORE.kidsMode && inLaunchView()
+    && loadPlaylists().some(x => x.id === id && !x.gone);
+  const prog = fromStart ? null : saved.prog;
+  const q = { id, vids: [], next: '', total: 0, i: 0, fails: 0 };
+  toast('Loading playlist…');
+  try{
+    do{
+      await plPage(q, request.controller.signal);
+      if(!stillCurrent()) return;
+    }while(q.next && (!q.vids.length || (prog && !q.vids.some(v => v.id === prog.cur))));
+    if(!q.vids.length){ toast('This playlist has no playable videos.'); return; }
+    let i = 0, t = 0;
+    if(prog){
+      i = q.vids.findIndex(v => v.id === prog.cur);
+      if(i >= 0) t = prog.t;
+      else{ i = q.vids.findIndex(v => v.id === prog.nxt); if(i < 0) i = Math.min(prog.i, q.vids.length - 1); }
+    }
+    plQueue = q; plPlay(i, t, true);
+  }catch(e){
+    if(stillCurrent()) toast('Could not load the playlist. Try again.');
+  }finally{
+    if(plStartRequest === request) plStartRequest = null;
+  }
+}
+function plPlay(i, t, fresh){
+  const q = plQueue, v = q.vids[i];
+  q.i = i; plSave(t);
+  if(fresh || !ytPlayer?.loadVideoById){
+    if(ytPlayer){ try{ ytPlayer.destroy(); }catch(e){} ytPlayer = null; }
+    openPlayer(v.id, v.title, v.channelName || '', v.publishedAt || '', v.thumb || '', t);
+  }else{
+    closeDescription(true);
+    currentVideoData = { id: v.id, title: decodeVideoTitle(v.title), channelName: v.channelName || '', publishedAt: v.publishedAt, thumb: v.thumb || '',
+      channelId: validChannelId(v.channelId), metadataFetchedAt: metaStamp(v) || Date.now() };
+    document.getElementById('player-title').textContent = currentVideoData.title || 'Video';
+    document.getElementById('player-channel-name').textContent = currentVideoData.channelName;
+    document.getElementById('player-meta').textContent = timeAgo(v.publishedAt);
+    updatePlayerSaveBtn(v.id);
+    /* Hidden page: only cue, never start playback in the background. */
+    ytPlayer[document.hidden ? 'cueVideoById' : 'loadVideoById']({ videoId: v.id, startSeconds: t });
+  }
+  plBar();
+}
+function plBar(){
+  const bar = document.getElementById('player-pl'), q = plQueue;
+  bar.hidden = !q;
+  if(!q) return;
+  document.getElementById('player-pl-pos').textContent = `${q.i + 1} of ${Math.max(q.total, q.vids.length)}`;
+  document.getElementById('player-pl-prev').disabled = q.i === 0;
+  document.getElementById('player-pl-next').disabled = q.i + 1 >= q.vids.length && !q.next;
+}
+async function plStep(d, fresh){
+  const q = plQueue;
+  if(!q || plBusy) return;
+  const i = q.i + d;
+  if(i < 0) return;
+  if(i >= q.vids.length && q.next){
+    plBusy = true;
+    try{ await plPage(q); }catch(e){ toast('Could not load more videos. Press Next to try again.'); return; }
+    finally{ plBusy = false; }
+    if(plQueue !== q) return;
+  }
+  if(i >= q.vids.length){
+    plSetProg(q.id, null); plQueue = null; videoEndedNaturally = true; closePlayer(); toast('End of playlist');
+    return;
+  }
+  plPlay(i, 0, fresh);
+}
+function plRefreshButtons(){
+  const box = document.getElementById('pl-play');
+  if(box) box.innerHTML = plButtons(box.dataset.pl);
+  if(currentScreen === 'saved' && getLibraryTab() === 'playlists') renderPlaylistsList();
+}
+
 function captureResumeOnPause(){
   if(!currentVideoData || !ytPlayer) return;
   try{
     const current  = ytPlayer.getCurrentTime();
     const duration = ytPlayer.getDuration();
+    const info = ytPlayer.getVideoData ? ytPlayer.getVideoData() : null;
+    const live = !!(info && info.isLive);
+    if(plQueue){
+      /* Skip while the next video is still loading: the time would belong to the previous one. */
+      if(info && info.video_id && info.video_id !== currentVideoData.id) return;
+      if(live || duration > 0) plSave(live ? 0 : current);
+      return;
+    }
+    if(live){ deleteResumeEntry(currentVideoData.id); return; }   /* live streams are never resumed */
     if(!duration || duration <= 0) return;
     const remaining = duration - current;
     if(current < 30){
@@ -5922,6 +6093,8 @@ function closePlayer(){
   releaseScreenWakeLock();
 
   if(!videoEndedNaturally) captureResumeOnPause();
+  plQueue = null;
+  plRefreshButtons();
   if(document.fullscreenElement) document.exitFullscreen().catch(()=>{});
   const overlay = document.getElementById('player-overlay');
   overlay.classList.remove('open');
@@ -5998,6 +6171,7 @@ function updateFeedAddBar(){
   const n = STORE.channels.length, atLimit = n >= MAX_CHANNELS;
   text.textContent = atLimit ? `${n} of ${MAX_CHANNELS} channels · limit reached` : `${n} of ${MAX_CHANNELS} channels`;
   bar.classList.toggle('at-limit', atLimit);
+  document.getElementById('feed-add-channel-btn').hidden = atLimit;
 }
 function feedRemoveBtnHtml(ch){
   return `<button type="button" class="feed-remove-btn" onclick="confirmRemoveChannel('${esc(ch.id)}')" aria-haspopup="dialog" title="Remove channel" aria-label="Remove ${escHtml(ch.name || 'channel')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg></button>`;
@@ -6316,6 +6490,7 @@ function applySearchMode(){
   back.setAttribute('aria-label', isPlaylist ? (playlistViewFrom === 'results' ? 'Back to playlist results' : 'Back to Playlists')
     : searchBackTarget() === 'feed' ? 'Back to Feed' : 'Back to Library');
   document.getElementById('search-type-row').hidden = isPlaylist;
+  syncChannelSearchAccess();
   document.querySelectorAll('#search-type-seg .search-type-btn').forEach(b => {
     const on = b.dataset.type === searchMode;
     b.setAttribute('aria-checked', on ? 'true' : 'false');
@@ -6335,6 +6510,8 @@ function applySearchMode(){
    opts.returnTo: 'saved' (Library) or 'feed' — where Back goes. */
 function openSearchMode(mode, opts){
   if(!SEARCH_MODES[mode] || STORE.kidsMode) return;
+  cancelPlaylistStart();
+  if(mode === 'channels' && channelsFull()){ toast('Unfollow a channel to search for more.'); return; }
   const o = opts || {};
   cancelVideoSearch();
   document.getElementById('search-input').value = '';
@@ -6392,9 +6569,10 @@ function setSearchType(type){
 document.getElementById('search-type-seg').addEventListener('keydown', e => {
   if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(e.key)) return;
   e.preventDefault();
-  const i = Math.max(0, SEARCH_TYPES.indexOf(searchMode)), n = SEARCH_TYPES.length;
-  const next = e.key === 'Home' ? SEARCH_TYPES[0] : e.key === 'End' ? SEARCH_TYPES[n - 1]
-    : SEARCH_TYPES[(i + (e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : -1) + n) % n];
+  const types = SEARCH_TYPES.filter(t => t !== 'channels' || !channelsFull() || searchMode === 'channels');
+  const i = Math.max(0, types.indexOf(searchMode)), n = types.length;
+  const next = e.key === 'Home' ? types[0] : e.key === 'End' ? types[n - 1]
+    : types[(i + (e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : -1) + n) % n];
   setSearchType(next);
   const b = document.querySelector(`#search-type-seg [data-type="${next}"]`);
   if(b) b.focus();
@@ -6630,7 +6808,7 @@ async function showVideoLinkCard(videoId, listId){
 
 /* ── PLAYLIST: a pasted playlist link is shown like video search results, in playlist order.
    One page (up to 50) at a time; "Load more" fetches the next page. Playback is the normal
-   one-video-at-a-time player: no autoplay, no queue. Worker: /playlist?list=&page= */
+   one-video-at-a-time player. Saved playlists also offer Play all. Worker: /playlist?list=&page= */
 const PLAYLIST_ID_RE = /^(?:PL|OL|UU|FL)[A-Za-z0-9_-]{10,64}$/;
 let playlistState = null;   // { listId, key, next, count, shown }
 function appendPlaylistHint(listId){
@@ -6695,6 +6873,7 @@ async function runPlaylist(listId){
   const sub = [p.channel, st.count ? `${st.count} video${st.count === 1 ? '' : 's'}` : ''].filter(Boolean).join(' · ');
   const follow = !STORE.kidsMode && validChannelId(p.channelId) ? followPillHtml(p.channelId, 'follow', p.channel, {small:true}) : '';
   e.list.insertAdjacentHTML('afterbegin', `<div class="pl-header">
+    ${fromLibrary && playlistViewFrom === 'library' && !STORE.kidsMode && isPlaylistSaved(listId) ? `<div class="card-actions" id="pl-play" data-pl="${esc(listId)}">${plButtons(listId)}</div>` : ''}
     ${fromLibrary ? '' : `<div class="pl-title">${escHtml(title)}</div>`}
     <div class="pl-sub-row">${sub ? `<div class="pl-sub">${escHtml(sub)}</div>` : '<div class="pl-sub"></div>'}${follow}${STORE.kidsMode ? '' : savePlaylistPillHtml(listId, title)}</div>
   </div>`);
@@ -6759,7 +6938,8 @@ function normalizePlaylistRecord(r){
     channelId: validChannelId(r.channelId),
     count:   playlistCount(r.count),
     thumb:   importedHttpsUrl(r.thumb),
-    metadataFetchedAt: importedMetaStamp(r.metadataFetchedAt)
+    metadataFetchedAt: importedMetaStamp(r.metadataFetchedAt),
+    ...(r.prog && YOUTUBE_VIDEO_ID_RE.test(r.prog.cur) ? { prog: { cur: r.prog.cur, nxt: String(r.prog.nxt || '').slice(0, 20), i: Math.max(0, r.prog.i | 0), t: Math.max(0, r.prog.t | 0) } } : {})
   };
   if(r.gone === 1) rec.gone = 1;
   return rec;
@@ -6868,7 +7048,7 @@ function renderPlaylistsList(){
         <div class="saved-card-title${v.usable ? '' : ' pl-untitled'}">${escHtml(v.title)}</div>
         ${v.sub ? `<div class="saved-card-meta">${escHtml(v.sub)}</div>` : ''}
         <div class="saved-card-meta" style="margin-top:2px">Saved ${timeAgo(p.savedAt)}</div>
-        <div class="card-actions">${!p.gone && validChannelId(p.channelId) ? followPillHtml(p.channelId, 'follow', v.usable ? p.channel : '', {hideDone:true, small:true}) : ''}</div>
+        <div class="card-actions">${plButtons(p.id)}${!p.gone && validChannelId(p.channelId) ? followPillHtml(p.channelId, 'follow', v.usable ? p.channel : '', {hideDone:true, small:true}) : ''}</div>
       </div>
       <button type="button" class="saved-remove-btn" onclick="event.stopPropagation();confirmRemoveItem('playlist','${esc(p.id)}')" aria-haspopup="dialog" title="Remove" aria-label="Remove ${escHtml(v.title)} from Playlists">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
@@ -6882,6 +7062,7 @@ function renderPlaylistsList(){
 let playlistViewId = '', playlistViewTitle = '';
 function openSavedPlaylist(listId){
   if(STORE.kidsMode || !PLAYLIST_ID_RE.test(listId)) return;
+  cancelPlaylistStart();
   const rec = loadPlaylists().find(p => p.id === listId);
   cancelVideoSearch();
   document.getElementById('search-input').value = '';
@@ -6951,7 +7132,7 @@ function expirePlaylistMetadata(now){
     if(!(p.title || p.channel || p.thumb || p.count)) return p;
     changed = true;
     const st = metaStamp(p);
-    return { id: p.id, savedAt: p.savedAt, ...emptyPlaylistDetails(), channelId: p.channelId,
+    return { id: p.id, savedAt: p.savedAt, ...emptyPlaylistDetails(), channelId: p.channelId, prog: p.prog,
       metadataFetchedAt: st > now + META_CLOCK_SKEW_MS ? 0 : st, ...(p.gone ? { gone: 1 } : {}) };
   });
   if(!changed) return;
@@ -7079,6 +7260,12 @@ function restorePlaylistResults(){
 }
 /* ── END PLAYLIST ── */
 
+/* At the channel limit, channel search is unreachable so it can't spend quota. */
+const channelsFull = () => STORE.channels.length >= CHANNEL_LIMIT;
+function syncChannelSearchAccess(){
+  const b = document.querySelector('#search-type-seg [data-type="channels"]');
+  if(b) b.hidden = channelsFull() && searchMode !== 'channels';
+}
 function followPillHtml(channelId, kind, name, opts){
   /* kind: 'add' on channel rows, 'follow' on video cards. Final state is set by refreshResultButtons().
      opts.hideDone (Library cards): hidden once followed, at the channel limit, or in Kids Mode. */
@@ -7172,6 +7359,7 @@ function renderSearchResults(results, channelInfo, labelText, key, altQuery, noA
 /* Every Add / Follow button reflects the current channel list: following, limit reached, or available.
    Buttons are matched by channel ID, never by name. */
 function refreshResultButtons(){
+  syncChannelSearchAccess();
   const followed = new Set(STORE.channels.map(c => c.id));
   const atLimit  = STORE.channels.length >= MAX_CHANNELS;
   /* Library cards (Saved Videos, Continue Watching): show "+ Follow" only when it can be used. */
@@ -7189,27 +7377,17 @@ function refreshResultButtons(){
     const id = btn.dataset.followCh, kind = btn.dataset.kind, name = btn.dataset.name || 'this channel';
       btn.classList.remove('is-busy');
       btn.classList.toggle('is-done', followed.has(id));
+      btn.hidden = atLimit && !followed.has(id);
       if(followed.has(id)){
         btn.disabled = true;
       btn.textContent = '✓ Following';
       btn.setAttribute('aria-label', `Already following ${name}`);
-    } else if(atLimit){
-      btn.disabled = true;
-      btn.textContent = 'Limit reached';
-      btn.setAttribute('aria-label', `${name}: channel limit reached`);
     } else {
       btn.disabled = false;
       btn.textContent = '+ Follow';
       btn.setAttribute('aria-label', `Follow ${name}`);
     }
   });
-  let notice = list.querySelector('.search-cap-notice');
-  const anyBlocked = atLimit && list.querySelector('[data-follow-ch]:not([data-hide-done])');
-  if(anyBlocked && !notice){
-    list.insertAdjacentHTML('afterbegin', `<div class="search-cap-notice">Channel limit (${MAX_CHANNELS}) reached. Remove a channel to follow another.</div>`);
-  } else if(!anyBlocked && notice){
-    notice.remove();
-  }
 }
 
 /* One tap, no popup. Channel details come from the search response; only a pasted video link
@@ -7273,6 +7451,7 @@ function visibleLibraryTabs(){ return STORE.kidsMode ? LIBRARY_TABS.filter(t => 
 function getLibraryTab(){ return visibleLibraryTabs().includes(libraryTab) ? libraryTab : 'saved'; }
 function isContinuePaneVisible(){ return currentScreen === 'saved' && getLibraryTab() === 'continue'; }
 function setLibraryTab(tab){
+  if(tab !== 'playlists') cancelPlaylistStart();
   libraryTab = visibleLibraryTabs().includes(tab) ? tab : 'saved';
   applyLibraryTab();
   const body = document.getElementById('saved-body');
@@ -8445,10 +8624,9 @@ function restoreFeedScroll(top){
     requestAnimationFrame(step);
   })();
 }
-const FEED_RESUME_REFRESH_MS = 60 * 60 * 1000;
 setInterval(() => { expireStaleApiMetadata(); purgeExpiredResume(); }, 60 * 60 * 1000);
 /* Hourly Feed refresh while the app stays open and visible (no resume event needed).
-   Same age check as the resume path (feedNeedsHourlyRefresh: a list 1 hour+ old, no Feed load
+   Same age check as the resume path (feedNeedsHourlyRefresh: a list CACHE_TTL old, no Feed load
    in progress, 10-minute retry gap). A tick is skipped when the app is hidden, a video is open,
    Kids Mode is locked, a Feed load is running, or nobody has used the app for FEED_TICK_IDLE_MS
    (an unattended open tab does not spend API calls). The first input after an idle spell runs
@@ -8484,16 +8662,16 @@ document.addEventListener('visibilitychange', () => {
         if(ytPlayer.getPlayerState() === YT.PlayerState.PLAYING) requestScreenWakeLock();
       } catch(e){}
     }
-    /* Fix 3: back after 30+ minutes away. Re-run the feed load: it shows the cached
+    /* Fix 3: back after CACHE_TTL or longer away. Re-run the feed load: it shows the cached
        videos straight away and silently refetches only channels whose cache is older
-       than CACHE_TTL (30 min). The Worker edge-caches each channel for 10 min, so
+       than CACHE_TTL. The Worker edge-caches each channel for 10 min, so
        repeat requests from many users still reuse one YouTube call. If the user is on another
        screen, the refresh runs when they next open Feed. */
     const awayMs = _lastHiddenAt ? Date.now() - _lastHiddenAt : 0;
     /* Back after 60+ minutes counts as a new open for the More menu nudge. */
     if(awayMs >= 60 * 60 * 1000 && STORE.hasLaunched && STORE.policyAccepted) initSessionBanner();
     const playerOpen = !!(overlay && overlay.classList.contains('open'));
-    if(awayMs >= FEED_RESUME_REFRESH_MS && feedEverInitialized && STORE.hasLaunched && STORE.policyAccepted){
+    if(awayMs >= CACHE_TTL && feedEverInitialized && STORE.hasLaunched && STORE.policyAccepted){
       /* Never refresh behind an open video: it would spend API calls and could show the
          Turnstile checkbox over the player. It runs when Feed is next shown instead. */
       /* On another screen too: the Feed refreshes behind its own overlay while the user
@@ -8501,7 +8679,7 @@ document.addEventListener('visibilitychange', () => {
       if(!playerOpen) refreshFeedKeepingScroll();
       else feedRefreshOnShow = true;   /* runs when the player closes, or when Feed is next shown */
     } else if(!playerOpen && feedNeedsHourlyRefresh()){
-      refreshFeedKeepingScroll();      /* short absence, but the Feed itself is an hour old */
+      refreshFeedKeepingScroll();      /* short absence, but the Feed itself is due */
     }
     /* Back from the background with no live session: start Turnstile now, so the next
        search or feed refresh does not wait. Skipped while a video is open, so the
