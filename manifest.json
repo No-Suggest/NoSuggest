@@ -95,6 +95,9 @@
       "label": "NoSuggest settings"
     }
   ],
+  "related_applications": [
+    { "platform": "play", "id": "com.nosuggest.www.twa" }
+  ],
   "share_target": {
     "action": "https://www.nosuggest.com/",
     "method": "GET",

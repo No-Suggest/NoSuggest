@@ -136,7 +136,7 @@
       "name": "Is NoSuggest available on the App Store or Google Play?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "NoSuggest is not listed on the App Store or Google Play Store. It is a Progressive Web App (PWA), which means it installs directly from the browser with no app store needed. iPhone / iPad: Open nosuggest.com in Safari → tap the Share button → Add to Home Screen. Android: Open nosuggest.com in Chrome → tap Install App. It will appear and behave like a native app on your home screen."
+        "text": "Yes, on Google Play for Android. It is not listed on the Apple App Store. Android: search for NoSuggest on Google Play, or open nosuggest.com and tap the prompt to get the Android app. iPhone / iPad: open nosuggest.com in Safari, tap the Share button, then Add to Home Screen. Computer: use nosuggest.com in any browser."
       }
     },
     {
@@ -144,7 +144,7 @@
       "name": "Is there a free app to watch YouTube without recommendations?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Yes. NoSuggest is completely free, with no ads and no premium tier, and works on iPhone, iPad, Android, and desktop through any browser. It's a Progressive Web App rather than an App Store or Play Store download, so there's nothing to install from a store — just add it to your home screen and it behaves like a native app. See \"Is NoSuggest available on the App Store or Google Play?\" above for exact install steps on each device."
+        "text": "Yes. NoSuggest is completely free, with no ads and no premium tier, and works on iPhone, iPad, Android, and desktop. On Android you can get it from Google Play. On iPhone and iPad, add it to your home screen from Safari. On a computer, use it in your browser. See \"Is NoSuggest available on the App Store or Google Play?\" for the steps."
       }
     },
     {
@@ -369,6 +369,11 @@ body.show-install-strip .screen-body{padding-bottom:calc(116px + var(--safe-bot)
 
 #nav-install-strip{position:fixed;bottom:calc(64px + var(--safe-bot));left:0;right:0;z-index:99;display:none;align-items:center;justify-content:center;gap:8px;padding:7px 1rem;background:linear-gradient(135deg,rgba(var(--accent-rgb),0.08),rgba(var(--accent-rgb),0.04));border-top:1px solid rgba(var(--accent-rgb),0.2);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);cursor:pointer;}
 #nav-install-strip.show{display:flex;}
+.desktop-play-qr{display:none;flex-direction:column;align-items:center;gap:6px;margin-top:1rem;}
+.desktop-play-qr svg{border-radius:8px;}
+.desktop-play-qr p{font-size:12px;color:var(--muted);}
+@media(min-width:769px){body.desktop-device .desktop-play-qr{display:flex;}
+  body.kids-on #screen-settings .desktop-play-qr{display:none;}}
 #nav-install-strip span{font-size:12px;font-weight:600;color:var(--accent);letter-spacing:0.02em;}
 #nav-install-strip .strip-dismiss{margin-left:auto;background:none;border:none;color:var(--faint);font-size:16px;cursor:pointer;padding:0 2px;line-height:1;}
 
@@ -404,6 +409,20 @@ a.dsm-btn{display:flex;align-items:center;justify-content:center;text-align:cent
 .setup-logo .logo-icon svg{width:36px;height:36px;fill:var(--bg);}
 .setup-logo h1{font-family:'Fraunces',serif;font-size:2.2rem;font-weight:700;letter-spacing:-0.03em;color:var(--text);line-height:1;margin-bottom:0.4rem;}
 .setup-logo p{font-size:14px;color:var(--muted);font-weight:300;}
+.badge-strip{width:100%;flex-shrink:0;padding-bottom:1rem;}
+#screen-setup:not(.active) .badge-strip{display:none;} /* no third-party requests for returning users */
+.badge-strip-title{text-align:center;font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:var(--muted);margin:0.5rem 0 0.75rem;}
+.badge-viewport{overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);}
+.badge-track{display:flex;width:max-content;animation:badge-scroll 110s linear infinite;}
+.badge-group{display:flex;align-items:center;gap:16px;padding-right:16px;}
+.badge-group a{display:flex;flex-shrink:0;}
+.badge-group img{height:40px !important;width:auto !important;max-width:220px;object-fit:contain;}
+.badge-viewport:hover .badge-track,.badge-viewport:active .badge-track{animation-play-state:paused;}
+.badge-viewport:has(:focus-visible){overflow-x:auto;}
+.badge-viewport:has(:focus-visible) .badge-track{animation:none;}
+.badge-viewport:has(:focus-visible) .badge-group[aria-hidden]{display:none;}
+@keyframes badge-scroll{to{transform:translateX(-50%);}}
+@media(prefers-reduced-motion:reduce){.badge-viewport{overflow-x:auto;}.badge-track{animation:none;}.badge-group[aria-hidden]{display:none;}}
 .setup-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:1.5rem;margin-bottom:1rem;}
 .btn{width:100%;padding:0.9rem;background:var(--accent);color:var(--on-accent);border:none;border-radius:var(--radius-sm);font-family:'Outfit',sans-serif;font-size:15px;font-weight:600;cursor:pointer;transition:opacity 0.15s,transform 0.1s;margin-top:1rem;letter-spacing:0.01em;}
 .btn:active{transform:scale(0.98);opacity:0.9;}
@@ -1034,6 +1053,8 @@ body.kids-on #player-desc-btn{display:none !important;}
 #more-sheet a.more-row{text-decoration:none;}
 #more-sheet.review-highlight #more-review{background:rgba(var(--accent-rgb),.10);box-shadow:inset 0 0 0 1px var(--accent);}
 #more-sheet.review-highlight #more-review .more-label{color:var(--accent);}
+#more-sheet.share-highlight #more-share{background:rgba(var(--accent-rgb),.10);box-shadow:inset 0 0 0 1px var(--accent);}
+#more-sheet.share-highlight #more-share .more-label{color:var(--accent);}
 #more-sheet.show{transform:translate(-50%,0);opacity:1;visibility:visible;transition:transform .22s cubic-bezier(.32,.72,0,1),opacity .18s ease;}
 .more-handle{width:36px;height:4px;border-radius:2px;background:var(--border2);margin:4px auto 8px;}
 .more-title{font:600 11px 'DM Mono',monospace;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);padding:0 10px 6px;}
@@ -1334,6 +1355,11 @@ body.kids-on #player-desc-btn{display:none !important;}
       Install NoSuggest App
     </button>
 
+    <div class="desktop-play-qr">
+      <svg viewBox="0 0 49 49" width="128" height="128" shape-rendering="crispEdges" role="img" aria-label="QR code for NoSuggest on Google Play"><rect width="49" height="49" fill="#fff"/><path fill="#000" d="M4 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM7 4h1v1h-1zM8 4h1v1h-1zM9 4h1v1h-1zM10 4h1v1h-1zM12 4h1v1h-1zM15 4h1v1h-1zM19 4h1v1h-1zM20 4h1v1h-1zM23 4h1v1h-1zM24 4h1v1h-1zM25 4h1v1h-1zM26 4h1v1h-1zM27 4h1v1h-1zM29 4h1v1h-1zM35 4h1v1h-1zM36 4h1v1h-1zM38 4h1v1h-1zM39 4h1v1h-1zM40 4h1v1h-1zM41 4h1v1h-1zM42 4h1v1h-1zM43 4h1v1h-1zM44 4h1v1h-1zM4 5h1v1h-1zM10 5h1v1h-1zM12 5h1v1h-1zM15 5h1v1h-1zM16 5h1v1h-1zM17 5h1v1h-1zM19 5h1v1h-1zM20 5h1v1h-1zM21 5h1v1h-1zM27 5h1v1h-1zM28 5h1v1h-1zM29 5h1v1h-1zM30 5h1v1h-1zM32 5h1v1h-1zM38 5h1v1h-1zM44 5h1v1h-1zM4 6h1v1h-1zM6 6h1v1h-1zM7 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM13 6h1v1h-1zM14 6h1v1h-1zM15 6h1v1h-1zM16 6h1v1h-1zM17 6h1v1h-1zM20 6h1v1h-1zM22 6h1v1h-1zM23 6h1v1h-1zM24 6h1v1h-1zM28 6h1v1h-1zM29 6h1v1h-1zM30 6h1v1h-1zM32 6h1v1h-1zM34 6h1v1h-1zM36 6h1v1h-1zM38 6h1v1h-1zM40 6h1v1h-1zM41 6h1v1h-1zM42 6h1v1h-1zM44 6h1v1h-1zM4 7h1v1h-1zM6 7h1v1h-1zM7 7h1v1h-1zM8 7h1v1h-1zM10 7h1v1h-1zM12 7h1v1h-1zM13 7h1v1h-1zM14 7h1v1h-1zM18 7h1v1h-1zM19 7h1v1h-1zM20 7h1v1h-1zM22 7h1v1h-1zM23 7h1v1h-1zM26 7h1v1h-1zM29 7h1v1h-1zM30 7h1v1h-1zM31 7h1v1h-1zM38 7h1v1h-1zM40 7h1v1h-1zM41 7h1v1h-1zM42 7h1v1h-1zM44 7h1v1h-1zM4 8h1v1h-1zM6 8h1v1h-1zM7 8h1v1h-1zM8 8h1v1h-1zM10 8h1v1h-1zM17 8h1v1h-1zM19 8h1v1h-1zM22 8h1v1h-1zM23 8h1v1h-1zM26 8h1v1h-1zM31 8h1v1h-1zM32 8h1v1h-1zM33 8h1v1h-1zM35 8h1v1h-1zM38 8h1v1h-1zM40 8h1v1h-1zM41 8h1v1h-1zM42 8h1v1h-1zM44 8h1v1h-1zM4 9h1v1h-1zM10 9h1v1h-1zM14 9h1v1h-1zM17 9h1v1h-1zM21 9h1v1h-1zM22 9h1v1h-1zM23 9h1v1h-1zM30 9h1v1h-1zM35 9h1v1h-1zM36 9h1v1h-1zM38 9h1v1h-1zM44 9h1v1h-1zM4 10h1v1h-1zM5 10h1v1h-1zM6 10h1v1h-1zM7 10h1v1h-1zM8 10h1v1h-1zM9 10h1v1h-1zM10 10h1v1h-1zM12 10h1v1h-1zM14 10h1v1h-1zM16 10h1v1h-1zM18 10h1v1h-1zM20 10h1v1h-1zM22 10h1v1h-1zM24 10h1v1h-1zM26 10h1v1h-1zM28 10h1v1h-1zM30 10h1v1h-1zM32 10h1v1h-1zM34 10h1v1h-1zM36 10h1v1h-1zM38 10h1v1h-1zM39 10h1v1h-1zM40 10h1v1h-1zM41 10h1v1h-1zM42 10h1v1h-1zM43 10h1v1h-1zM44 10h1v1h-1zM12 11h1v1h-1zM13 11h1v1h-1zM15 11h1v1h-1zM16 11h1v1h-1zM19 11h1v1h-1zM21 11h1v1h-1zM22 11h1v1h-1zM23 11h1v1h-1zM26 11h1v1h-1zM27 11h1v1h-1zM28 11h1v1h-1zM33 11h1v1h-1zM35 11h1v1h-1zM4 12h1v1h-1zM6 12h1v1h-1zM7 12h1v1h-1zM9 12h1v1h-1zM10 12h1v1h-1zM11 12h1v1h-1zM14 12h1v1h-1zM16 12h1v1h-1zM17 12h1v1h-1zM21 12h1v1h-1zM22 12h1v1h-1zM25 12h1v1h-1zM26 12h1v1h-1zM30 12h1v1h-1zM31 12h1v1h-1zM32 12h1v1h-1zM33 12h1v1h-1zM34 12h1v1h-1zM36 12h1v1h-1zM38 12h1v1h-1zM41 12h1v1h-1zM43 12h1v1h-1zM44 12h1v1h-1zM4 13h1v1h-1zM5 13h1v1h-1zM11 13h1v1h-1zM13 13h1v1h-1zM15 13h1v1h-1zM19 13h1v1h-1zM21 13h1v1h-1zM23 13h1v1h-1zM27 13h1v1h-1zM29 13h1v1h-1zM32 13h1v1h-1zM34 13h1v1h-1zM35 13h1v1h-1zM36 13h1v1h-1zM38 13h1v1h-1zM39 13h1v1h-1zM40 13h1v1h-1zM42 13h1v1h-1zM44 13h1v1h-1zM4 14h1v1h-1zM6 14h1v1h-1zM7 14h1v1h-1zM8 14h1v1h-1zM10 14h1v1h-1zM13 14h1v1h-1zM14 14h1v1h-1zM16 14h1v1h-1zM18 14h1v1h-1zM20 14h1v1h-1zM22 14h1v1h-1zM26 14h1v1h-1zM27 14h1v1h-1zM33 14h1v1h-1zM34 14h1v1h-1zM40 14h1v1h-1zM42 14h1v1h-1zM43 14h1v1h-1zM5 15h1v1h-1zM6 15h1v1h-1zM9 15h1v1h-1zM11 15h1v1h-1zM23 15h1v1h-1zM24 15h1v1h-1zM28 15h1v1h-1zM29 15h1v1h-1zM31 15h1v1h-1zM36 15h1v1h-1zM43 15h1v1h-1zM8 16h1v1h-1zM9 16h1v1h-1zM10 16h1v1h-1zM13 16h1v1h-1zM15 16h1v1h-1zM18 16h1v1h-1zM21 16h1v1h-1zM23 16h1v1h-1zM26 16h1v1h-1zM27 16h1v1h-1zM29 16h1v1h-1zM30 16h1v1h-1zM33 16h1v1h-1zM35 16h1v1h-1zM36 16h1v1h-1zM39 16h1v1h-1zM41 16h1v1h-1zM42 16h1v1h-1zM44 16h1v1h-1zM7 17h1v1h-1zM13 17h1v1h-1zM14 17h1v1h-1zM16 17h1v1h-1zM17 17h1v1h-1zM18 17h1v1h-1zM19 17h1v1h-1zM21 17h1v1h-1zM28 17h1v1h-1zM31 17h1v1h-1zM32 17h1v1h-1zM33 17h1v1h-1zM35 17h1v1h-1zM36 17h1v1h-1zM38 17h1v1h-1zM42 17h1v1h-1zM44 17h1v1h-1zM5 18h1v1h-1zM6 18h1v1h-1zM7 18h1v1h-1zM8 18h1v1h-1zM10 18h1v1h-1zM13 18h1v1h-1zM15 18h1v1h-1zM16 18h1v1h-1zM19 18h1v1h-1zM20 18h1v1h-1zM22 18h1v1h-1zM25 18h1v1h-1zM26 18h1v1h-1zM28 18h1v1h-1zM30 18h1v1h-1zM33 18h1v1h-1zM34 18h1v1h-1zM35 18h1v1h-1zM36 18h1v1h-1zM38 18h1v1h-1zM39 18h1v1h-1zM41 18h1v1h-1zM42 18h1v1h-1zM43 18h1v1h-1zM44 18h1v1h-1zM4 19h1v1h-1zM5 19h1v1h-1zM9 19h1v1h-1zM11 19h1v1h-1zM16 19h1v1h-1zM17 19h1v1h-1zM19 19h1v1h-1zM23 19h1v1h-1zM24 19h1v1h-1zM25 19h1v1h-1zM27 19h1v1h-1zM36 19h1v1h-1zM38 19h1v1h-1zM40 19h1v1h-1zM41 19h1v1h-1zM4 20h1v1h-1zM6 20h1v1h-1zM7 20h1v1h-1zM8 20h1v1h-1zM10 20h1v1h-1zM12 20h1v1h-1zM15 20h1v1h-1zM19 20h1v1h-1zM22 20h1v1h-1zM23 20h1v1h-1zM25 20h1v1h-1zM26 20h1v1h-1zM29 20h1v1h-1zM40 20h1v1h-1zM43 20h1v1h-1zM5 21h1v1h-1zM6 21h1v1h-1zM7 21h1v1h-1zM9 21h1v1h-1zM11 21h1v1h-1zM12 21h1v1h-1zM13 21h1v1h-1zM21 21h1v1h-1zM22 21h1v1h-1zM27 21h1v1h-1zM28 21h1v1h-1zM29 21h1v1h-1zM30 21h1v1h-1zM31 21h1v1h-1zM36 21h1v1h-1zM37 21h1v1h-1zM39 21h1v1h-1zM43 21h1v1h-1zM4 22h1v1h-1zM7 22h1v1h-1zM8 22h1v1h-1zM10 22h1v1h-1zM15 22h1v1h-1zM16 22h1v1h-1zM17 22h1v1h-1zM20 22h1v1h-1zM21 22h1v1h-1zM28 22h1v1h-1zM30 22h1v1h-1zM31 22h1v1h-1zM32 22h1v1h-1zM36 22h1v1h-1zM37 22h1v1h-1zM40 22h1v1h-1zM41 22h1v1h-1zM42 22h1v1h-1zM6 23h1v1h-1zM8 23h1v1h-1zM13 23h1v1h-1zM15 23h1v1h-1zM18 23h1v1h-1zM23 23h1v1h-1zM24 23h1v1h-1zM28 23h1v1h-1zM30 23h1v1h-1zM31 23h1v1h-1zM32 23h1v1h-1zM33 23h1v1h-1zM35 23h1v1h-1zM39 23h1v1h-1zM41 23h1v1h-1zM42 23h1v1h-1zM43 23h1v1h-1zM44 23h1v1h-1zM5 24h1v1h-1zM6 24h1v1h-1zM7 24h1v1h-1zM9 24h1v1h-1zM10 24h1v1h-1zM11 24h1v1h-1zM12 24h1v1h-1zM13 24h1v1h-1zM17 24h1v1h-1zM19 24h1v1h-1zM22 24h1v1h-1zM23 24h1v1h-1zM26 24h1v1h-1zM30 24h1v1h-1zM32 24h1v1h-1zM33 24h1v1h-1zM34 24h1v1h-1zM35 24h1v1h-1zM37 24h1v1h-1zM38 24h1v1h-1zM39 24h1v1h-1zM40 24h1v1h-1zM41 24h1v1h-1zM42 24h1v1h-1zM43 24h1v1h-1zM4 25h1v1h-1zM6 25h1v1h-1zM7 25h1v1h-1zM13 25h1v1h-1zM17 25h1v1h-1zM22 25h1v1h-1zM23 25h1v1h-1zM27 25h1v1h-1zM29 25h1v1h-1zM32 25h1v1h-1zM33 25h1v1h-1zM34 25h1v1h-1zM35 25h1v1h-1zM38 25h1v1h-1zM39 25h1v1h-1zM40 25h1v1h-1zM43 25h1v1h-1zM44 25h1v1h-1zM6 26h1v1h-1zM10 26h1v1h-1zM14 26h1v1h-1zM16 26h1v1h-1zM19 26h1v1h-1zM25 26h1v1h-1zM26 26h1v1h-1zM27 26h1v1h-1zM28 26h1v1h-1zM29 26h1v1h-1zM32 26h1v1h-1zM33 26h1v1h-1zM34 26h1v1h-1zM37 26h1v1h-1zM41 26h1v1h-1zM43 26h1v1h-1zM4 27h1v1h-1zM6 27h1v1h-1zM7 27h1v1h-1zM9 27h1v1h-1zM11 27h1v1h-1zM13 27h1v1h-1zM17 27h1v1h-1zM19 27h1v1h-1zM20 27h1v1h-1zM22 27h1v1h-1zM23 27h1v1h-1zM24 27h1v1h-1zM26 27h1v1h-1zM29 27h1v1h-1zM30 27h1v1h-1zM32 27h1v1h-1zM38 27h1v1h-1zM39 27h1v1h-1zM44 27h1v1h-1zM4 28h1v1h-1zM8 28h1v1h-1zM10 28h1v1h-1zM11 28h1v1h-1zM12 28h1v1h-1zM14 28h1v1h-1zM15 28h1v1h-1zM16 28h1v1h-1zM17 28h1v1h-1zM20 28h1v1h-1zM21 28h1v1h-1zM23 28h1v1h-1zM26 28h1v1h-1zM27 28h1v1h-1zM28 28h1v1h-1zM29 28h1v1h-1zM30 28h1v1h-1zM31 28h1v1h-1zM33 28h1v1h-1zM37 28h1v1h-1zM39 28h1v1h-1zM42 28h1v1h-1zM4 29h1v1h-1zM5 29h1v1h-1zM6 29h1v1h-1zM7 29h1v1h-1zM8 29h1v1h-1zM9 29h1v1h-1zM11 29h1v1h-1zM13 29h1v1h-1zM17 29h1v1h-1zM18 29h1v1h-1zM20 29h1v1h-1zM22 29h1v1h-1zM23 29h1v1h-1zM28 29h1v1h-1zM30 29h1v1h-1zM31 29h1v1h-1zM33 29h1v1h-1zM35 29h1v1h-1zM36 29h1v1h-1zM38 29h1v1h-1zM41 29h1v1h-1zM42 29h1v1h-1zM43 29h1v1h-1zM4 30h1v1h-1zM5 30h1v1h-1zM6 30h1v1h-1zM8 30h1v1h-1zM10 30h1v1h-1zM12 30h1v1h-1zM13 30h1v1h-1zM15 30h1v1h-1zM17 30h1v1h-1zM18 30h1v1h-1zM19 30h1v1h-1zM21 30h1v1h-1zM22 30h1v1h-1zM23 30h1v1h-1zM24 30h1v1h-1zM25 30h1v1h-1zM26 30h1v1h-1zM28 30h1v1h-1zM34 30h1v1h-1zM35 30h1v1h-1zM36 30h1v1h-1zM38 30h1v1h-1zM39 30h1v1h-1zM41 30h1v1h-1zM43 30h1v1h-1zM44 30h1v1h-1zM6 31h1v1h-1zM7 31h1v1h-1zM9 31h1v1h-1zM11 31h1v1h-1zM12 31h1v1h-1zM13 31h1v1h-1zM15 31h1v1h-1zM16 31h1v1h-1zM17 31h1v1h-1zM23 31h1v1h-1zM24 31h1v1h-1zM25 31h1v1h-1zM26 31h1v1h-1zM27 31h1v1h-1zM30 31h1v1h-1zM31 31h1v1h-1zM35 31h1v1h-1zM36 31h1v1h-1zM38 31h1v1h-1zM39 31h1v1h-1zM40 31h1v1h-1zM41 31h1v1h-1zM4 32h1v1h-1zM7 32h1v1h-1zM10 32h1v1h-1zM13 32h1v1h-1zM15 32h1v1h-1zM16 32h1v1h-1zM18 32h1v1h-1zM20 32h1v1h-1zM22 32h1v1h-1zM23 32h1v1h-1zM25 32h1v1h-1zM26 32h1v1h-1zM27 32h1v1h-1zM28 32h1v1h-1zM29 32h1v1h-1zM30 32h1v1h-1zM31 32h1v1h-1zM32 32h1v1h-1zM34 32h1v1h-1zM35 32h1v1h-1zM36 32h1v1h-1zM37 32h1v1h-1zM39 32h1v1h-1zM40 32h1v1h-1zM41 32h1v1h-1zM43 32h1v1h-1zM44 32h1v1h-1zM5 33h1v1h-1zM7 33h1v1h-1zM8 33h1v1h-1zM9 33h1v1h-1zM14 33h1v1h-1zM16 33h1v1h-1zM18 33h1v1h-1zM19 33h1v1h-1zM20 33h1v1h-1zM22 33h1v1h-1zM23 33h1v1h-1zM26 33h1v1h-1zM28 33h1v1h-1zM29 33h1v1h-1zM30 33h1v1h-1zM31 33h1v1h-1zM33 33h1v1h-1zM34 33h1v1h-1zM39 33h1v1h-1zM43 33h1v1h-1zM4 34h1v1h-1zM8 34h1v1h-1zM10 34h1v1h-1zM11 34h1v1h-1zM13 34h1v1h-1zM18 34h1v1h-1zM19 34h1v1h-1zM20 34h1v1h-1zM24 34h1v1h-1zM28 34h1v1h-1zM29 34h1v1h-1zM31 34h1v1h-1zM32 34h1v1h-1zM33 34h1v1h-1zM36 34h1v1h-1zM37 34h1v1h-1zM38 34h1v1h-1zM39 34h1v1h-1zM41 34h1v1h-1zM7 35h1v1h-1zM8 35h1v1h-1zM9 35h1v1h-1zM14 35h1v1h-1zM16 35h1v1h-1zM20 35h1v1h-1zM21 35h1v1h-1zM24 35h1v1h-1zM27 35h1v1h-1zM30 35h1v1h-1zM32 35h1v1h-1zM33 35h1v1h-1zM38 35h1v1h-1zM40 35h1v1h-1zM42 35h1v1h-1zM43 35h1v1h-1zM44 35h1v1h-1zM5 36h1v1h-1zM6 36h1v1h-1zM8 36h1v1h-1zM9 36h1v1h-1zM10 36h1v1h-1zM11 36h1v1h-1zM12 36h1v1h-1zM17 36h1v1h-1zM18 36h1v1h-1zM19 36h1v1h-1zM20 36h1v1h-1zM21 36h1v1h-1zM22 36h1v1h-1zM23 36h1v1h-1zM24 36h1v1h-1zM25 36h1v1h-1zM30 36h1v1h-1zM33 36h1v1h-1zM34 36h1v1h-1zM35 36h1v1h-1zM36 36h1v1h-1zM37 36h1v1h-1zM38 36h1v1h-1zM39 36h1v1h-1zM40 36h1v1h-1zM41 36h1v1h-1zM42 36h1v1h-1zM44 36h1v1h-1zM12 37h1v1h-1zM14 37h1v1h-1zM16 37h1v1h-1zM18 37h1v1h-1zM22 37h1v1h-1zM23 37h1v1h-1zM24 37h1v1h-1zM27 37h1v1h-1zM29 37h1v1h-1zM32 37h1v1h-1zM35 37h1v1h-1zM36 37h1v1h-1zM40 37h1v1h-1zM41 37h1v1h-1zM43 37h1v1h-1zM44 37h1v1h-1zM4 38h1v1h-1zM5 38h1v1h-1zM6 38h1v1h-1zM7 38h1v1h-1zM8 38h1v1h-1zM9 38h1v1h-1zM10 38h1v1h-1zM12 38h1v1h-1zM13 38h1v1h-1zM17 38h1v1h-1zM18 38h1v1h-1zM21 38h1v1h-1zM25 38h1v1h-1zM26 38h1v1h-1zM27 38h1v1h-1zM28 38h1v1h-1zM29 38h1v1h-1zM33 38h1v1h-1zM34 38h1v1h-1zM35 38h1v1h-1zM36 38h1v1h-1zM38 38h1v1h-1zM40 38h1v1h-1zM41 38h1v1h-1zM43 38h1v1h-1zM4 39h1v1h-1zM10 39h1v1h-1zM12 39h1v1h-1zM14 39h1v1h-1zM15 39h1v1h-1zM19 39h1v1h-1zM22 39h1v1h-1zM23 39h1v1h-1zM24 39h1v1h-1zM25 39h1v1h-1zM26 39h1v1h-1zM28 39h1v1h-1zM29 39h1v1h-1zM30 39h1v1h-1zM36 39h1v1h-1zM40 39h1v1h-1zM44 39h1v1h-1zM4 40h1v1h-1zM6 40h1v1h-1zM7 40h1v1h-1zM8 40h1v1h-1zM10 40h1v1h-1zM13 40h1v1h-1zM14 40h1v1h-1zM16 40h1v1h-1zM17 40h1v1h-1zM18 40h1v1h-1zM19 40h1v1h-1zM20 40h1v1h-1zM22 40h1v1h-1zM25 40h1v1h-1zM26 40h1v1h-1zM28 40h1v1h-1zM29 40h1v1h-1zM30 40h1v1h-1zM31 40h1v1h-1zM33 40h1v1h-1zM36 40h1v1h-1zM37 40h1v1h-1zM38 40h1v1h-1zM39 40h1v1h-1zM40 40h1v1h-1zM42 40h1v1h-1zM4 41h1v1h-1zM6 41h1v1h-1zM7 41h1v1h-1zM8 41h1v1h-1zM10 41h1v1h-1zM12 41h1v1h-1zM18 41h1v1h-1zM19 41h1v1h-1zM22 41h1v1h-1zM23 41h1v1h-1zM28 41h1v1h-1zM29 41h1v1h-1zM31 41h1v1h-1zM32 41h1v1h-1zM33 41h1v1h-1zM40 41h1v1h-1zM41 41h1v1h-1zM44 41h1v1h-1zM4 42h1v1h-1zM6 42h1v1h-1zM7 42h1v1h-1zM8 42h1v1h-1zM10 42h1v1h-1zM12 42h1v1h-1zM13 42h1v1h-1zM15 42h1v1h-1zM17 42h1v1h-1zM19 42h1v1h-1zM22 42h1v1h-1zM23 42h1v1h-1zM24 42h1v1h-1zM25 42h1v1h-1zM26 42h1v1h-1zM28 42h1v1h-1zM30 42h1v1h-1zM32 42h1v1h-1zM36 42h1v1h-1zM39 42h1v1h-1zM42 42h1v1h-1zM43 42h1v1h-1zM44 42h1v1h-1zM4 43h1v1h-1zM10 43h1v1h-1zM13 43h1v1h-1zM16 43h1v1h-1zM17 43h1v1h-1zM21 43h1v1h-1zM22 43h1v1h-1zM23 43h1v1h-1zM24 43h1v1h-1zM25 43h1v1h-1zM26 43h1v1h-1zM27 43h1v1h-1zM30 43h1v1h-1zM31 43h1v1h-1zM32 43h1v1h-1zM35 43h1v1h-1zM36 43h1v1h-1zM37 43h1v1h-1zM40 43h1v1h-1zM41 43h1v1h-1zM43 43h1v1h-1zM4 44h1v1h-1zM5 44h1v1h-1zM6 44h1v1h-1zM7 44h1v1h-1zM8 44h1v1h-1zM9 44h1v1h-1zM10 44h1v1h-1zM12 44h1v1h-1zM15 44h1v1h-1zM19 44h1v1h-1zM20 44h1v1h-1zM21 44h1v1h-1zM22 44h1v1h-1zM23 44h1v1h-1zM24 44h1v1h-1zM25 44h1v1h-1zM26 44h1v1h-1zM29 44h1v1h-1zM32 44h1v1h-1zM34 44h1v1h-1zM35 44h1v1h-1zM36 44h1v1h-1zM41 44h1v1h-1zM43 44h1v1h-1z"/></svg>
+      <p>On Android? Scan to get the app</p>
+    </div>
+
     <div style="text-align:center;padding:0.75rem 1rem 0">
       <p style="font-size:12px;color:var(--muted);line-height:1.8">
         No notifications · No autoplay · No recommendations<br/>
@@ -1349,9 +1375,47 @@ body.kids-on #player-desc-btn{display:none !important;}
         <a href="https://nosuggest.com/accessibility" target="_blank" rel="noopener" style="color:var(--muted);text-decoration:underline">Accessibility</a>
         &nbsp;·&nbsp;
         <a href="#" onclick="event.preventDefault();openContact()" style="color:var(--muted);text-decoration:underline">Contact</a>
-        &nbsp;·&nbsp;
-        <a href="https://startupfa.me/s/nosuggest" target="_blank" rel="noopener" style="color:var(--muted);text-decoration:underline">Startup Fame</a>
       </p>
+    </div>
+
+    <div class="badge-strip" role="region" aria-label="Featured on">
+      <p class="badge-strip-title">Featured on</p>
+      <div class="badge-viewport">
+        <div class="badge-track">
+          <div class="badge-group">
+          <a href="https://rankcert.com/product/nosuggest" target="_blank" rel="nofollow noopener" aria-label="RankCert"> <img data-src="https://rankcert.com/badge/nosuggest?style=card&amp;theme=dark" alt="Nosuggest on RankCert" width="240" height="64"/> </a>
+          <a href="https://startupfa.me/s/nosuggest?utm_source=www.nosuggest.com" target="_blank" rel="noopener noreferrer" aria-label="Startup Fame"> <img data-src="https://startupfa.me/badge?t=classic&amp;theme=dark" alt="NoSuggest - Featured on Startup Fame" width="171" height="54"/> </a>
+          <a href="https://launchigniter.com/product/nosuggest?ref=badge-nosuggest" target="_blank" rel="noopener noreferrer" aria-label="LaunchIgniter"> <img data-src="https://launchigniter.com/api/badge/nosuggest?theme=dark" alt="Featured on LaunchIgniter" width="212" height="55"/> </a>
+          <a href="https://lovableapp.org/products/nosuggest-com" target="_blank" rel="noopener noreferrer" aria-label="Lovable App"> <img data-src="https://lovableapp.org/lovable-app-badge.svg" alt="Lovable App Badge" width="160"/> </a>
+          <a href="https://tools.launchllama.co/products/nosuggest" target="_blank" rel="noopener noreferrer" style="display:block;line-height:0;"> <img data-src="https://tools.launchllama.co/featured-badge-white.jpg?v=5" alt="Launch Llama Tools" width="200" height="52" style="display:block;border:0;" /> </a>
+          <a href="https://launchsaga.com/p/nosuggest?ref=badge" target="_blank" rel="noopener"> <img data-src="https://launchsaga.com/main/badge/nosuggest" alt="NoSuggest is featured on LaunchSaga" height="72" style="height:72px;width:auto"> </a>
+          <a href="https://www.tinyshelf.co/?ref=nosuggest.com" target="_blank" rel="noopener noreferrer" title="Featured on TinyShelf" aria-label="TinyShelf"> <img data-src="https://www.tinyshelf.co/badge/tinyshelf-badge-dark-f4d1216a.svg" alt="Featured on TinyShelf" width="216" height="64"/> </a>
+          <a href="https://nicklaunches.com/products/nosuggest/" target="_blank" rel="noopener noreferrer" title="NoSuggest on Nick Launches" aria-label="Nick Launches"> <img data-src="https://nicklaunches.com/badges/featured-dark.png" alt="NoSuggest on Nick Launches" width="244" height="56"/> </a>
+          <a href="https://builtbyindies.com/products/nosuggest?utm_source=badge&amp;utm_medium=embed&amp;utm_campaign=live" target="_blank" rel="noopener noreferrer" title="NoSuggest on BuiltByIndies" aria-label="BuiltByIndies"> <img data-src="https://builtbyindies.com/badge/f64f260a-57e6-41ee-ac1e-63b8d3b1f9cd.svg?theme=dark" alt="NoSuggest on BuiltByIndies" height="60" style="height:60px;width:auto;"/> </a>
+          <a href="https://saascity.io" target="_blank" rel="noopener noreferrer" aria-label="SaaSCity"> <img data-src="https://saascity.io/badges/featured-dark.svg" alt="Featured on SaaSCity" width="150" height="54"/> </a>
+          <a href="https://www.saasbottle.com/products/nosuggest-ae8610" target="_blank" rel="noopener noreferrer" aria-label="SaaSBottle"> <img data-src="https://www.saasbottle.com/badges/featured-light.svg" alt="Featured on SaaSBottle" width="220" height="54"/> </a>
+          <a href="https://tinylaunch.com" target="_blank" rel="noopener noreferrer" aria-label="TinyLaunch"> <img data-src="https://tinylaunch.com/tinylaunch_badge_featured_on.svg" alt="TinyLaunch Badge" style="width:202px;height:auto;"/> </a>
+          <a href="https://saasearch.io/product/nosuggest?utm_source=badge&amp;utm_medium=referral&amp;utm_campaign=verified_badge&amp;ref=saasearch" target="_blank" rel="noopener noreferrer" aria-label="SaaSearch"> <img data-src="https://saasearch.io/api/badge/nosuggest?theme=light&amp;variant=verified" alt="Verified on SaaSearch" style="height:48px;width:auto;"/> </a>
+          <a href="https://twelve.tools" target="_blank" rel="noopener noreferrer" aria-label="Twelve Tools"> <img data-src="https://twelve.tools/badge2-dark.svg" alt="Featured on Twelve Tools" width="148" height="40"/> </a>
+          <a href="https://whatisnew.today/p/nosuggest?ref=badge" target="_blank" rel="noopener noreferrer" aria-label="What’s New Today"> <img data-src="https://whatisnew.today/badge/nosuggest.svg?theme=dark" alt="NoSuggest on What’s New Today" width="172" height="40"/> </a>
+          <a href="https://fazier.com/launches/nosuggest.com" target="_blank" rel="noopener noreferrer" aria-label="Fazier"> <img data-src="https://fazier.com/api/v1//public/badges/launch_badges.svg?badge_type=launched&theme=light" width="120" alt="Fazier badge"/> </a>
+          <a href="https://smollaunch.com/products/nosuggest" target="_blank" rel="noopener" aria-label="Smol Launch"> <img data-src="https://smollaunch.com/badges/featured-dark.svg" alt="Featured on Smol Launch"/> </a>
+          <a href="https://findly.tools/nosuggest" target="_blank" rel="noopener" aria-label="Findly Tools"> <img data-src="https://findly.tools/badges/findly-tools-badge-dark.svg" alt="Featured on Findly Tools"/> </a>
+          <a href="https://turbo0.com/item/nosuggest" target="_blank" rel="noopener noreferrer" aria-label="Turbo0"> <img data-src="https://img.turbo0.com/badge-listed-dark.svg" alt="Listed on Turbo0"/> </a>
+          <a href="https://launchit.fast" target="_blank" rel="noopener noreferrer" aria-label="LaunchIt"> <img data-src="https://launchit.fast/img/launching.svg" alt="Featured on LaunchIt"/> </a>
+          <a href="https://dofollow.tools" target="_blank" rel="noopener noreferrer" aria-label="Dofollow.Tools"> <img data-src="https://dofollow.tools/badge/badge_dark.svg" alt="Featured on Dofollow.Tools" width="200" height="54"/> </a>
+          <a href="https://marketingdb.live" target="_blank" rel="noopener noreferrer" aria-label="MarketingDB"> <img data-src="https://marketingdb.live/badge.svg" alt="Launched on MarketingDB" width="190" height="44"/> </a>
+          <a href="https://deepbolt.xyz" target="_blank" rel="noopener noreferrer" aria-label="DeepBolt"> <img data-src="https://deepbolt.xyz/deepbolt-badge.svg" width="160" alt="DeepBolt"/> </a>
+          <a href="https://tiantianwa.com" target="_blank" rel="noopener noreferrer" aria-label="TianTianWa"> <img data-src="https://tiantianwa.com/tiantianwa-badge.svg" width="160" alt="TianTianWa"/> </a>
+          <a href="https://altern.ai/ai/nosuggest" target="_blank" rel="noopener" aria-label="Altern"> <img data-src="https://data.altern.ai/alternbadge.png" alt="Featured on Altern" width="200" height="43"/> </a>
+          <a href="https://huobidex.com" target="_blank" rel="noopener noreferrer" aria-label="Huobidex"> <img data-src="https://huobidex.com/huobidex-badge.svg" width="160" alt="Huobidex"/> </a>
+          <a href="https://launchaf.com/" target="_blank" rel="noopener" aria-label="LaunchAF" data-launchaf-badge="true"> <img data-src="https://launchaf.com/api/badge/light?v=launchaf-blue-2026-2" alt="Featured on LaunchAF" width="200" height="56"/> </a>
+          <a href="https://saaslineup.com/product/nosuggest?ref=badge" target="_blank" rel="dofollow noopener" aria-label="SaaSLineup"> <img data-src="https://saaslineup.com/badge/nosuggest.svg" alt="Featured on SaaSLineup" width="160" height="44"/> </a>
+          <a href="https://seewhatshipped.com/badge/nosuggest-com-ff2f67dc85bf468263d8f0becc2a903b?ref=badge" target="_blank" rel="noopener" aria-label="See What Shipped"><img data-src="https://seewhatshipped.com/launch-badge.svg" alt="NoSuggest on See What Shipped" width="172" height="40"/></a>
+          <a aria-label="Product Hunt" href="https://www.producthunt.com/products/nosuggest" rel="noopener" target="_blank"><img alt="NoSuggest on Product Hunt" data-src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=nosuggest&amp;theme=dark"/></a>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -1534,6 +1598,10 @@ body.kids-on #player-desc-btn{display:none !important;}
 
       
       <div class="settings-section" style="padding-top:0"><div class="settings-label">Privacy &amp; Data</div><div class="settings-card"><div class="settings-row" style="cursor:pointer" onclick="deleteAllNoSuggestData()" role="button" tabindex="0"><div class="settings-row-icon" style="color:var(--danger)">×</div><div class="settings-row-text"><div class="settings-row-label">Delete all NoSuggest data</div><div class="settings-row-sub">Removes local channels, saved videos, Continue Watching, Kids Mode, preferences and caches. Does not delete anything from YouTube.</div></div><div class="settings-row-action" style="color:var(--danger)">Delete</div></div></div></div>
+      <div class="settings-section" style="padding-top:0"><div class="desktop-play-qr">
+      <svg viewBox="0 0 49 49" width="128" height="128" shape-rendering="crispEdges" role="img" aria-label="QR code for NoSuggest on Google Play"><rect width="49" height="49" fill="#fff"/><path fill="#000" d="M4 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM7 4h1v1h-1zM8 4h1v1h-1zM9 4h1v1h-1zM10 4h1v1h-1zM12 4h1v1h-1zM15 4h1v1h-1zM19 4h1v1h-1zM20 4h1v1h-1zM23 4h1v1h-1zM24 4h1v1h-1zM25 4h1v1h-1zM26 4h1v1h-1zM27 4h1v1h-1zM29 4h1v1h-1zM35 4h1v1h-1zM36 4h1v1h-1zM38 4h1v1h-1zM39 4h1v1h-1zM40 4h1v1h-1zM41 4h1v1h-1zM42 4h1v1h-1zM43 4h1v1h-1zM44 4h1v1h-1zM4 5h1v1h-1zM10 5h1v1h-1zM12 5h1v1h-1zM15 5h1v1h-1zM16 5h1v1h-1zM17 5h1v1h-1zM19 5h1v1h-1zM20 5h1v1h-1zM21 5h1v1h-1zM27 5h1v1h-1zM28 5h1v1h-1zM29 5h1v1h-1zM30 5h1v1h-1zM32 5h1v1h-1zM38 5h1v1h-1zM44 5h1v1h-1zM4 6h1v1h-1zM6 6h1v1h-1zM7 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM13 6h1v1h-1zM14 6h1v1h-1zM15 6h1v1h-1zM16 6h1v1h-1zM17 6h1v1h-1zM20 6h1v1h-1zM22 6h1v1h-1zM23 6h1v1h-1zM24 6h1v1h-1zM28 6h1v1h-1zM29 6h1v1h-1zM30 6h1v1h-1zM32 6h1v1h-1zM34 6h1v1h-1zM36 6h1v1h-1zM38 6h1v1h-1zM40 6h1v1h-1zM41 6h1v1h-1zM42 6h1v1h-1zM44 6h1v1h-1zM4 7h1v1h-1zM6 7h1v1h-1zM7 7h1v1h-1zM8 7h1v1h-1zM10 7h1v1h-1zM12 7h1v1h-1zM13 7h1v1h-1zM14 7h1v1h-1zM18 7h1v1h-1zM19 7h1v1h-1zM20 7h1v1h-1zM22 7h1v1h-1zM23 7h1v1h-1zM26 7h1v1h-1zM29 7h1v1h-1zM30 7h1v1h-1zM31 7h1v1h-1zM38 7h1v1h-1zM40 7h1v1h-1zM41 7h1v1h-1zM42 7h1v1h-1zM44 7h1v1h-1zM4 8h1v1h-1zM6 8h1v1h-1zM7 8h1v1h-1zM8 8h1v1h-1zM10 8h1v1h-1zM17 8h1v1h-1zM19 8h1v1h-1zM22 8h1v1h-1zM23 8h1v1h-1zM26 8h1v1h-1zM31 8h1v1h-1zM32 8h1v1h-1zM33 8h1v1h-1zM35 8h1v1h-1zM38 8h1v1h-1zM40 8h1v1h-1zM41 8h1v1h-1zM42 8h1v1h-1zM44 8h1v1h-1zM4 9h1v1h-1zM10 9h1v1h-1zM14 9h1v1h-1zM17 9h1v1h-1zM21 9h1v1h-1zM22 9h1v1h-1zM23 9h1v1h-1zM30 9h1v1h-1zM35 9h1v1h-1zM36 9h1v1h-1zM38 9h1v1h-1zM44 9h1v1h-1zM4 10h1v1h-1zM5 10h1v1h-1zM6 10h1v1h-1zM7 10h1v1h-1zM8 10h1v1h-1zM9 10h1v1h-1zM10 10h1v1h-1zM12 10h1v1h-1zM14 10h1v1h-1zM16 10h1v1h-1zM18 10h1v1h-1zM20 10h1v1h-1zM22 10h1v1h-1zM24 10h1v1h-1zM26 10h1v1h-1zM28 10h1v1h-1zM30 10h1v1h-1zM32 10h1v1h-1zM34 10h1v1h-1zM36 10h1v1h-1zM38 10h1v1h-1zM39 10h1v1h-1zM40 10h1v1h-1zM41 10h1v1h-1zM42 10h1v1h-1zM43 10h1v1h-1zM44 10h1v1h-1zM12 11h1v1h-1zM13 11h1v1h-1zM15 11h1v1h-1zM16 11h1v1h-1zM19 11h1v1h-1zM21 11h1v1h-1zM22 11h1v1h-1zM23 11h1v1h-1zM26 11h1v1h-1zM27 11h1v1h-1zM28 11h1v1h-1zM33 11h1v1h-1zM35 11h1v1h-1zM4 12h1v1h-1zM6 12h1v1h-1zM7 12h1v1h-1zM9 12h1v1h-1zM10 12h1v1h-1zM11 12h1v1h-1zM14 12h1v1h-1zM16 12h1v1h-1zM17 12h1v1h-1zM21 12h1v1h-1zM22 12h1v1h-1zM25 12h1v1h-1zM26 12h1v1h-1zM30 12h1v1h-1zM31 12h1v1h-1zM32 12h1v1h-1zM33 12h1v1h-1zM34 12h1v1h-1zM36 12h1v1h-1zM38 12h1v1h-1zM41 12h1v1h-1zM43 12h1v1h-1zM44 12h1v1h-1zM4 13h1v1h-1zM5 13h1v1h-1zM11 13h1v1h-1zM13 13h1v1h-1zM15 13h1v1h-1zM19 13h1v1h-1zM21 13h1v1h-1zM23 13h1v1h-1zM27 13h1v1h-1zM29 13h1v1h-1zM32 13h1v1h-1zM34 13h1v1h-1zM35 13h1v1h-1zM36 13h1v1h-1zM38 13h1v1h-1zM39 13h1v1h-1zM40 13h1v1h-1zM42 13h1v1h-1zM44 13h1v1h-1zM4 14h1v1h-1zM6 14h1v1h-1zM7 14h1v1h-1zM8 14h1v1h-1zM10 14h1v1h-1zM13 14h1v1h-1zM14 14h1v1h-1zM16 14h1v1h-1zM18 14h1v1h-1zM20 14h1v1h-1zM22 14h1v1h-1zM26 14h1v1h-1zM27 14h1v1h-1zM33 14h1v1h-1zM34 14h1v1h-1zM40 14h1v1h-1zM42 14h1v1h-1zM43 14h1v1h-1zM5 15h1v1h-1zM6 15h1v1h-1zM9 15h1v1h-1zM11 15h1v1h-1zM23 15h1v1h-1zM24 15h1v1h-1zM28 15h1v1h-1zM29 15h1v1h-1zM31 15h1v1h-1zM36 15h1v1h-1zM43 15h1v1h-1zM8 16h1v1h-1zM9 16h1v1h-1zM10 16h1v1h-1zM13 16h1v1h-1zM15 16h1v1h-1zM18 16h1v1h-1zM21 16h1v1h-1zM23 16h1v1h-1zM26 16h1v1h-1zM27 16h1v1h-1zM29 16h1v1h-1zM30 16h1v1h-1zM33 16h1v1h-1zM35 16h1v1h-1zM36 16h1v1h-1zM39 16h1v1h-1zM41 16h1v1h-1zM42 16h1v1h-1zM44 16h1v1h-1zM7 17h1v1h-1zM13 17h1v1h-1zM14 17h1v1h-1zM16 17h1v1h-1zM17 17h1v1h-1zM18 17h1v1h-1zM19 17h1v1h-1zM21 17h1v1h-1zM28 17h1v1h-1zM31 17h1v1h-1zM32 17h1v1h-1zM33 17h1v1h-1zM35 17h1v1h-1zM36 17h1v1h-1zM38 17h1v1h-1zM42 17h1v1h-1zM44 17h1v1h-1zM5 18h1v1h-1zM6 18h1v1h-1zM7 18h1v1h-1zM8 18h1v1h-1zM10 18h1v1h-1zM13 18h1v1h-1zM15 18h1v1h-1zM16 18h1v1h-1zM19 18h1v1h-1zM20 18h1v1h-1zM22 18h1v1h-1zM25 18h1v1h-1zM26 18h1v1h-1zM28 18h1v1h-1zM30 18h1v1h-1zM33 18h1v1h-1zM34 18h1v1h-1zM35 18h1v1h-1zM36 18h1v1h-1zM38 18h1v1h-1zM39 18h1v1h-1zM41 18h1v1h-1zM42 18h1v1h-1zM43 18h1v1h-1zM44 18h1v1h-1zM4 19h1v1h-1zM5 19h1v1h-1zM9 19h1v1h-1zM11 19h1v1h-1zM16 19h1v1h-1zM17 19h1v1h-1zM19 19h1v1h-1zM23 19h1v1h-1zM24 19h1v1h-1zM25 19h1v1h-1zM27 19h1v1h-1zM36 19h1v1h-1zM38 19h1v1h-1zM40 19h1v1h-1zM41 19h1v1h-1zM4 20h1v1h-1zM6 20h1v1h-1zM7 20h1v1h-1zM8 20h1v1h-1zM10 20h1v1h-1zM12 20h1v1h-1zM15 20h1v1h-1zM19 20h1v1h-1zM22 20h1v1h-1zM23 20h1v1h-1zM25 20h1v1h-1zM26 20h1v1h-1zM29 20h1v1h-1zM40 20h1v1h-1zM43 20h1v1h-1zM5 21h1v1h-1zM6 21h1v1h-1zM7 21h1v1h-1zM9 21h1v1h-1zM11 21h1v1h-1zM12 21h1v1h-1zM13 21h1v1h-1zM21 21h1v1h-1zM22 21h1v1h-1zM27 21h1v1h-1zM28 21h1v1h-1zM29 21h1v1h-1zM30 21h1v1h-1zM31 21h1v1h-1zM36 21h1v1h-1zM37 21h1v1h-1zM39 21h1v1h-1zM43 21h1v1h-1zM4 22h1v1h-1zM7 22h1v1h-1zM8 22h1v1h-1zM10 22h1v1h-1zM15 22h1v1h-1zM16 22h1v1h-1zM17 22h1v1h-1zM20 22h1v1h-1zM21 22h1v1h-1zM28 22h1v1h-1zM30 22h1v1h-1zM31 22h1v1h-1zM32 22h1v1h-1zM36 22h1v1h-1zM37 22h1v1h-1zM40 22h1v1h-1zM41 22h1v1h-1zM42 22h1v1h-1zM6 23h1v1h-1zM8 23h1v1h-1zM13 23h1v1h-1zM15 23h1v1h-1zM18 23h1v1h-1zM23 23h1v1h-1zM24 23h1v1h-1zM28 23h1v1h-1zM30 23h1v1h-1zM31 23h1v1h-1zM32 23h1v1h-1zM33 23h1v1h-1zM35 23h1v1h-1zM39 23h1v1h-1zM41 23h1v1h-1zM42 23h1v1h-1zM43 23h1v1h-1zM44 23h1v1h-1zM5 24h1v1h-1zM6 24h1v1h-1zM7 24h1v1h-1zM9 24h1v1h-1zM10 24h1v1h-1zM11 24h1v1h-1zM12 24h1v1h-1zM13 24h1v1h-1zM17 24h1v1h-1zM19 24h1v1h-1zM22 24h1v1h-1zM23 24h1v1h-1zM26 24h1v1h-1zM30 24h1v1h-1zM32 24h1v1h-1zM33 24h1v1h-1zM34 24h1v1h-1zM35 24h1v1h-1zM37 24h1v1h-1zM38 24h1v1h-1zM39 24h1v1h-1zM40 24h1v1h-1zM41 24h1v1h-1zM42 24h1v1h-1zM43 24h1v1h-1zM4 25h1v1h-1zM6 25h1v1h-1zM7 25h1v1h-1zM13 25h1v1h-1zM17 25h1v1h-1zM22 25h1v1h-1zM23 25h1v1h-1zM27 25h1v1h-1zM29 25h1v1h-1zM32 25h1v1h-1zM33 25h1v1h-1zM34 25h1v1h-1zM35 25h1v1h-1zM38 25h1v1h-1zM39 25h1v1h-1zM40 25h1v1h-1zM43 25h1v1h-1zM44 25h1v1h-1zM6 26h1v1h-1zM10 26h1v1h-1zM14 26h1v1h-1zM16 26h1v1h-1zM19 26h1v1h-1zM25 26h1v1h-1zM26 26h1v1h-1zM27 26h1v1h-1zM28 26h1v1h-1zM29 26h1v1h-1zM32 26h1v1h-1zM33 26h1v1h-1zM34 26h1v1h-1zM37 26h1v1h-1zM41 26h1v1h-1zM43 26h1v1h-1zM4 27h1v1h-1zM6 27h1v1h-1zM7 27h1v1h-1zM9 27h1v1h-1zM11 27h1v1h-1zM13 27h1v1h-1zM17 27h1v1h-1zM19 27h1v1h-1zM20 27h1v1h-1zM22 27h1v1h-1zM23 27h1v1h-1zM24 27h1v1h-1zM26 27h1v1h-1zM29 27h1v1h-1zM30 27h1v1h-1zM32 27h1v1h-1zM38 27h1v1h-1zM39 27h1v1h-1zM44 27h1v1h-1zM4 28h1v1h-1zM8 28h1v1h-1zM10 28h1v1h-1zM11 28h1v1h-1zM12 28h1v1h-1zM14 28h1v1h-1zM15 28h1v1h-1zM16 28h1v1h-1zM17 28h1v1h-1zM20 28h1v1h-1zM21 28h1v1h-1zM23 28h1v1h-1zM26 28h1v1h-1zM27 28h1v1h-1zM28 28h1v1h-1zM29 28h1v1h-1zM30 28h1v1h-1zM31 28h1v1h-1zM33 28h1v1h-1zM37 28h1v1h-1zM39 28h1v1h-1zM42 28h1v1h-1zM4 29h1v1h-1zM5 29h1v1h-1zM6 29h1v1h-1zM7 29h1v1h-1zM8 29h1v1h-1zM9 29h1v1h-1zM11 29h1v1h-1zM13 29h1v1h-1zM17 29h1v1h-1zM18 29h1v1h-1zM20 29h1v1h-1zM22 29h1v1h-1zM23 29h1v1h-1zM28 29h1v1h-1zM30 29h1v1h-1zM31 29h1v1h-1zM33 29h1v1h-1zM35 29h1v1h-1zM36 29h1v1h-1zM38 29h1v1h-1zM41 29h1v1h-1zM42 29h1v1h-1zM43 29h1v1h-1zM4 30h1v1h-1zM5 30h1v1h-1zM6 30h1v1h-1zM8 30h1v1h-1zM10 30h1v1h-1zM12 30h1v1h-1zM13 30h1v1h-1zM15 30h1v1h-1zM17 30h1v1h-1zM18 30h1v1h-1zM19 30h1v1h-1zM21 30h1v1h-1zM22 30h1v1h-1zM23 30h1v1h-1zM24 30h1v1h-1zM25 30h1v1h-1zM26 30h1v1h-1zM28 30h1v1h-1zM34 30h1v1h-1zM35 30h1v1h-1zM36 30h1v1h-1zM38 30h1v1h-1zM39 30h1v1h-1zM41 30h1v1h-1zM43 30h1v1h-1zM44 30h1v1h-1zM6 31h1v1h-1zM7 31h1v1h-1zM9 31h1v1h-1zM11 31h1v1h-1zM12 31h1v1h-1zM13 31h1v1h-1zM15 31h1v1h-1zM16 31h1v1h-1zM17 31h1v1h-1zM23 31h1v1h-1zM24 31h1v1h-1zM25 31h1v1h-1zM26 31h1v1h-1zM27 31h1v1h-1zM30 31h1v1h-1zM31 31h1v1h-1zM35 31h1v1h-1zM36 31h1v1h-1zM38 31h1v1h-1zM39 31h1v1h-1zM40 31h1v1h-1zM41 31h1v1h-1zM4 32h1v1h-1zM7 32h1v1h-1zM10 32h1v1h-1zM13 32h1v1h-1zM15 32h1v1h-1zM16 32h1v1h-1zM18 32h1v1h-1zM20 32h1v1h-1zM22 32h1v1h-1zM23 32h1v1h-1zM25 32h1v1h-1zM26 32h1v1h-1zM27 32h1v1h-1zM28 32h1v1h-1zM29 32h1v1h-1zM30 32h1v1h-1zM31 32h1v1h-1zM32 32h1v1h-1zM34 32h1v1h-1zM35 32h1v1h-1zM36 32h1v1h-1zM37 32h1v1h-1zM39 32h1v1h-1zM40 32h1v1h-1zM41 32h1v1h-1zM43 32h1v1h-1zM44 32h1v1h-1zM5 33h1v1h-1zM7 33h1v1h-1zM8 33h1v1h-1zM9 33h1v1h-1zM14 33h1v1h-1zM16 33h1v1h-1zM18 33h1v1h-1zM19 33h1v1h-1zM20 33h1v1h-1zM22 33h1v1h-1zM23 33h1v1h-1zM26 33h1v1h-1zM28 33h1v1h-1zM29 33h1v1h-1zM30 33h1v1h-1zM31 33h1v1h-1zM33 33h1v1h-1zM34 33h1v1h-1zM39 33h1v1h-1zM43 33h1v1h-1zM4 34h1v1h-1zM8 34h1v1h-1zM10 34h1v1h-1zM11 34h1v1h-1zM13 34h1v1h-1zM18 34h1v1h-1zM19 34h1v1h-1zM20 34h1v1h-1zM24 34h1v1h-1zM28 34h1v1h-1zM29 34h1v1h-1zM31 34h1v1h-1zM32 34h1v1h-1zM33 34h1v1h-1zM36 34h1v1h-1zM37 34h1v1h-1zM38 34h1v1h-1zM39 34h1v1h-1zM41 34h1v1h-1zM7 35h1v1h-1zM8 35h1v1h-1zM9 35h1v1h-1zM14 35h1v1h-1zM16 35h1v1h-1zM20 35h1v1h-1zM21 35h1v1h-1zM24 35h1v1h-1zM27 35h1v1h-1zM30 35h1v1h-1zM32 35h1v1h-1zM33 35h1v1h-1zM38 35h1v1h-1zM40 35h1v1h-1zM42 35h1v1h-1zM43 35h1v1h-1zM44 35h1v1h-1zM5 36h1v1h-1zM6 36h1v1h-1zM8 36h1v1h-1zM9 36h1v1h-1zM10 36h1v1h-1zM11 36h1v1h-1zM12 36h1v1h-1zM17 36h1v1h-1zM18 36h1v1h-1zM19 36h1v1h-1zM20 36h1v1h-1zM21 36h1v1h-1zM22 36h1v1h-1zM23 36h1v1h-1zM24 36h1v1h-1zM25 36h1v1h-1zM30 36h1v1h-1zM33 36h1v1h-1zM34 36h1v1h-1zM35 36h1v1h-1zM36 36h1v1h-1zM37 36h1v1h-1zM38 36h1v1h-1zM39 36h1v1h-1zM40 36h1v1h-1zM41 36h1v1h-1zM42 36h1v1h-1zM44 36h1v1h-1zM12 37h1v1h-1zM14 37h1v1h-1zM16 37h1v1h-1zM18 37h1v1h-1zM22 37h1v1h-1zM23 37h1v1h-1zM24 37h1v1h-1zM27 37h1v1h-1zM29 37h1v1h-1zM32 37h1v1h-1zM35 37h1v1h-1zM36 37h1v1h-1zM40 37h1v1h-1zM41 37h1v1h-1zM43 37h1v1h-1zM44 37h1v1h-1zM4 38h1v1h-1zM5 38h1v1h-1zM6 38h1v1h-1zM7 38h1v1h-1zM8 38h1v1h-1zM9 38h1v1h-1zM10 38h1v1h-1zM12 38h1v1h-1zM13 38h1v1h-1zM17 38h1v1h-1zM18 38h1v1h-1zM21 38h1v1h-1zM25 38h1v1h-1zM26 38h1v1h-1zM27 38h1v1h-1zM28 38h1v1h-1zM29 38h1v1h-1zM33 38h1v1h-1zM34 38h1v1h-1zM35 38h1v1h-1zM36 38h1v1h-1zM38 38h1v1h-1zM40 38h1v1h-1zM41 38h1v1h-1zM43 38h1v1h-1zM4 39h1v1h-1zM10 39h1v1h-1zM12 39h1v1h-1zM14 39h1v1h-1zM15 39h1v1h-1zM19 39h1v1h-1zM22 39h1v1h-1zM23 39h1v1h-1zM24 39h1v1h-1zM25 39h1v1h-1zM26 39h1v1h-1zM28 39h1v1h-1zM29 39h1v1h-1zM30 39h1v1h-1zM36 39h1v1h-1zM40 39h1v1h-1zM44 39h1v1h-1zM4 40h1v1h-1zM6 40h1v1h-1zM7 40h1v1h-1zM8 40h1v1h-1zM10 40h1v1h-1zM13 40h1v1h-1zM14 40h1v1h-1zM16 40h1v1h-1zM17 40h1v1h-1zM18 40h1v1h-1zM19 40h1v1h-1zM20 40h1v1h-1zM22 40h1v1h-1zM25 40h1v1h-1zM26 40h1v1h-1zM28 40h1v1h-1zM29 40h1v1h-1zM30 40h1v1h-1zM31 40h1v1h-1zM33 40h1v1h-1zM36 40h1v1h-1zM37 40h1v1h-1zM38 40h1v1h-1zM39 40h1v1h-1zM40 40h1v1h-1zM42 40h1v1h-1zM4 41h1v1h-1zM6 41h1v1h-1zM7 41h1v1h-1zM8 41h1v1h-1zM10 41h1v1h-1zM12 41h1v1h-1zM18 41h1v1h-1zM19 41h1v1h-1zM22 41h1v1h-1zM23 41h1v1h-1zM28 41h1v1h-1zM29 41h1v1h-1zM31 41h1v1h-1zM32 41h1v1h-1zM33 41h1v1h-1zM40 41h1v1h-1zM41 41h1v1h-1zM44 41h1v1h-1zM4 42h1v1h-1zM6 42h1v1h-1zM7 42h1v1h-1zM8 42h1v1h-1zM10 42h1v1h-1zM12 42h1v1h-1zM13 42h1v1h-1zM15 42h1v1h-1zM17 42h1v1h-1zM19 42h1v1h-1zM22 42h1v1h-1zM23 42h1v1h-1zM24 42h1v1h-1zM25 42h1v1h-1zM26 42h1v1h-1zM28 42h1v1h-1zM30 42h1v1h-1zM32 42h1v1h-1zM36 42h1v1h-1zM39 42h1v1h-1zM42 42h1v1h-1zM43 42h1v1h-1zM44 42h1v1h-1zM4 43h1v1h-1zM10 43h1v1h-1zM13 43h1v1h-1zM16 43h1v1h-1zM17 43h1v1h-1zM21 43h1v1h-1zM22 43h1v1h-1zM23 43h1v1h-1zM24 43h1v1h-1zM25 43h1v1h-1zM26 43h1v1h-1zM27 43h1v1h-1zM30 43h1v1h-1zM31 43h1v1h-1zM32 43h1v1h-1zM35 43h1v1h-1zM36 43h1v1h-1zM37 43h1v1h-1zM40 43h1v1h-1zM41 43h1v1h-1zM43 43h1v1h-1zM4 44h1v1h-1zM5 44h1v1h-1zM6 44h1v1h-1zM7 44h1v1h-1zM8 44h1v1h-1zM9 44h1v1h-1zM10 44h1v1h-1zM12 44h1v1h-1zM15 44h1v1h-1zM19 44h1v1h-1zM20 44h1v1h-1zM21 44h1v1h-1zM22 44h1v1h-1zM23 44h1v1h-1zM24 44h1v1h-1zM25 44h1v1h-1zM26 44h1v1h-1zM29 44h1v1h-1zM32 44h1v1h-1zM34 44h1v1h-1zM35 44h1v1h-1zM36 44h1v1h-1zM41 44h1v1h-1zM43 44h1v1h-1z"/></svg>
+      <p>On Android? Scan to get the app</p>
+    </div></div>
     </div>
   </div>
 
@@ -1616,7 +1684,7 @@ body.kids-on #player-desc-btn{display:none !important;}
               <span>Is NoSuggest available on the App Store or Google Play?</span>
               <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
             </div>
-            <div class="faq-a">NoSuggest is not listed on the App Store or Google Play Store. It is a Progressive Web App (PWA), which means it installs directly from the browser with no app store needed.<br><br><strong>iPhone / iPad:</strong> Open nosuggest.com in Safari → tap the Share button → Add to Home Screen.<br><br><strong>Android:</strong> Open nosuggest.com in Chrome → tap Install App.<br><br>It will appear and behave like a native app on your home screen.</div>
+            <div class="faq-a">Yes, on Google Play for Android. It is not listed on the Apple App Store.<br><br><strong>Android:</strong> Get <a href="https://play.google.com/store/apps/details?id=com.nosuggest.www.twa" target="_blank" rel="noopener" style="color:var(--accent)">NoSuggest on Google Play</a>.<br><br><strong>iPhone / iPad:</strong> Open nosuggest.com in Safari → tap the Share button → Add to Home Screen.<br><br><strong>Computer:</strong> Use nosuggest.com in any browser.</div>
           </div>
 
           <div class="faq-item" onclick="toggleFaq(this)" role="button" tabindex="0">
@@ -1624,7 +1692,7 @@ body.kids-on #player-desc-btn{display:none !important;}
               <span>Is there a free app to watch YouTube without recommendations?</span>
               <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
             </div>
-            <div class="faq-a">Yes. NoSuggest is completely free, with no ads and no premium tier, and works on iPhone, iPad, Android, and desktop through any browser. It's a Progressive Web App rather than an App Store or Play Store download, so there's nothing to install from a store — just add it to your home screen and it behaves like a native app. See "Is NoSuggest available on the App Store or Google Play?" above for exact install steps on each device.</div>
+            <div class="faq-a">Yes. NoSuggest is completely free, with no ads and no premium tier, and works on iPhone, iPad, Android, and desktop. On Android you can get it from Google Play. On iPhone and iPad, add it to your home screen from Safari. On a computer, use it in your browser. See "Is NoSuggest available on the App Store or Google Play?" for the steps.</div>
           </div>
 
           <div class="faq-item" onclick="toggleFaq(this)" role="button" tabindex="0">
@@ -1655,149 +1723,7 @@ body.kids-on #player-desc-btn{display:none !important;}
       </div>
 
       
-      <div id="featured-badges-hidden" style="display:none" aria-hidden="true">
-      <div class="badge-cell">
-        <a href="https://rankcert.com/product/nosuggest" target="_blank" rel="nofollow noopener" aria-label="RankCert">
-          <img src="https://rankcert.com/badge/nosuggest?style=card&amp;theme=dark" alt="Nosuggest on RankCert" width="240" height="64" loading="lazy"/>
-        </a>
-      </div>
-      <div class="badge-cell">
-        <a href="https://startupfa.me/s/nosuggest?utm_source=www.nosuggest.com" target="_blank" rel="noopener noreferrer" aria-label="Startup Fame">
-          <img src="https://startupfa.me/badge?t=classic&amp;theme=dark" alt="NoSuggest - Featured on Startup Fame" width="171" height="54" loading="lazy"/>
-        </a>
-      </div>
-      <div class="badge-cell">
-        <a href="https://launchigniter.com/product/nosuggest?ref=badge-nosuggest" target="_blank" rel="noopener noreferrer" aria-label="LaunchIgniter">
-          <img src="https://launchigniter.com/api/badge/nosuggest?theme=dark" alt="Featured on LaunchIgniter" width="212" height="55" loading="lazy"/>
-        </a>
-      </div>
-      <div class="badge-cell">
-        <a href="https://lovableapp.org/products/nosuggest-com" target="_blank" rel="noopener noreferrer" aria-label="Lovable App">
-          <img src="https://lovableapp.org/lovable-app-badge.svg" alt="Lovable App Badge" width="160" loading="lazy"/>
-        </a>
-      </div>
-      <div class="badge-cell">
-        <span style="display:inline-block;text-align:center;font-family:system-ui,sans-serif;line-height:1;"><a href="https://tools.launchllama.co/products/nosuggest" target="_blank" rel="noopener noreferrer" style="display:block;line-height:0;"> <img src="https://tools.launchllama.co/featured-badge-white.jpg?v=5" alt="Launch Llama Tools" width="200" height="52" style="display:block;border:0;" /> </a><a href="https://launchmcp.co/?utm_source=badge&utm_medium=referral" target="_blank" rel="noopener noreferrer" style="display:block;margin-top:-2px;padding-top:0;font-size:7px;font-weight:600;color:#888;text-decoration:none;line-height:1;letter-spacing:0.02em;">Launch MCP</a></span>
-      </div>
-      <div class="badge-cell">
-        <a href="https://launchsaga.com/p/nosuggest?ref=badge" target="_blank" rel="noopener">
-          <img src="https://launchsaga.com/main/badge/nosuggest" alt="NoSuggest is featured on LaunchSaga" height="72" style="height:72px;width:auto">
-        </a>
-      </div>
-    <div class="badge-cell">
-      <a href="https://www.tinyshelf.co/?ref=nosuggest.com" target="_blank" rel="noopener noreferrer" title="Featured on TinyShelf" aria-label="TinyShelf">
-        <img src="https://www.tinyshelf.co/badge/tinyshelf-badge-dark-f4d1216a.svg" alt="Featured on TinyShelf" width="216" height="64" loading="lazy"/>
-      </a>
-    </div>
-    <div class="badge-cell">
-      <a href="https://nicklaunches.com/products/nosuggest/" target="_blank" rel="noopener noreferrer" title="NoSuggest on Nick Launches" aria-label="Nick Launches">
-        <img src="https://nicklaunches.com/badges/featured-dark.png" alt="NoSuggest on Nick Launches" width="244" height="56" loading="lazy"/>
-      </a>
-    </div>
-    <div class="badge-cell">
-      <a href="https://builtbyindies.com/products/nosuggest?utm_source=badge&amp;utm_medium=embed&amp;utm_campaign=live" target="_blank" rel="noopener noreferrer" title="NoSuggest on BuiltByIndies" aria-label="BuiltByIndies">
-        <img src="https://builtbyindies.com/badge/f64f260a-57e6-41ee-ac1e-63b8d3b1f9cd.svg?theme=dark" alt="NoSuggest on BuiltByIndies" height="60" style="height:60px;width:auto;" loading="lazy"/>
-      </a>
-    </div>
-
-    <div class="badge-cell">
-      <a href="https://saascity.io" target="_blank" rel="noopener noreferrer" aria-label="SaaSCity">
-        <img src="https://saascity.io/badges/featured-dark.svg" alt="Featured on SaaSCity" width="150" height="54" loading="lazy"/>
-      </a>
-    </div>
-    <div class="badge-cell">
-      <a href="https://www.saasbottle.com/products/nosuggest-ae8610" target="_blank" rel="noopener noreferrer" aria-label="SaaSBottle">
-        <img src="https://www.saasbottle.com/badges/featured-light.svg" alt="Featured on SaaSBottle" width="220" height="54" loading="lazy"/>
-      </a>
-    </div>
-    <div class="badge-cell">
-      <a href="https://tinylaunch.com" target="_blank" rel="noopener noreferrer" aria-label="TinyLaunch">
-        <img src="https://tinylaunch.com/tinylaunch_badge_featured_on.svg" alt="TinyLaunch Badge" style="width:202px;height:auto;" loading="lazy"/>
-      </a>
-    </div>
-    <div class="badge-cell">
-      <a href="https://saasearch.io/product/nosuggest?utm_source=badge&amp;utm_medium=referral&amp;utm_campaign=verified_badge&amp;ref=saasearch" target="_blank" rel="noopener noreferrer" aria-label="SaaSearch">
-        <img src="https://saasearch.io/api/badge/nosuggest?theme=light&amp;variant=verified" alt="Verified on SaaSearch" style="height:48px;width:auto;" loading="lazy"/>
-      </a>
-    </div>
-        <div class="badge-cell">
-          <a href="https://twelve.tools" target="_blank" rel="noopener noreferrer" aria-label="Twelve Tools">
-            <img src="https://twelve.tools/badge2-dark.svg" alt="Featured on Twelve Tools" width="148" height="40" loading="lazy"/>
-          </a>
-        </div>
-        <div class="badge-cell">
-          <a href="https://whatisnew.today/p/nosuggest?ref=badge" target="_blank" rel="noopener noreferrer" aria-label="What’s New Today">
-            <img src="https://whatisnew.today/badge/nosuggest.svg?theme=dark" alt="NoSuggest on What’s New Today" width="172" height="40" loading="lazy"/>
-          </a>
-        </div>
-
-          <div class="badge-cell">
-            <a href="https://fazier.com/launches/nosuggest.com" target="_blank" rel="noopener noreferrer" aria-label="Fazier">
-              <img src="https://fazier.com/api/v1//public/badges/launch_badges.svg?badge_type=launched&theme=light" width="120" alt="Fazier badge" loading="lazy"/>
-            </a>
-          </div>
-
-        <div class="badge-cell">
-          <a href="https://smollaunch.com/products/nosuggest" target="_blank" rel="noopener" aria-label="Smol Launch">
-            <img src="https://smollaunch.com/badges/featured-dark.svg" alt="Featured on Smol Launch" loading="lazy"/>
-          </a>
-        </div>
-        <div class="badge-cell">
-          <a href="https://findly.tools/nosuggest" target="_blank" rel="noopener" aria-label="Findly Tools">
-            <img src="https://findly.tools/badges/findly-tools-badge-dark.svg" alt="Featured on Findly Tools" loading="lazy"/>
-          </a>
-        </div>
-        <div class="badge-cell">
-          <a href="https://turbo0.com/item/nosuggest" target="_blank" rel="noopener noreferrer" aria-label="Turbo0">
-            <img src="https://img.turbo0.com/badge-listed-dark.svg" alt="Listed on Turbo0" loading="lazy"/>
-          </a>
-        </div>
-        <div class="badge-cell">
-          <a href="https://launchit.fast" target="_blank" rel="noopener noreferrer" aria-label="LaunchIt">
-            <img src="https://launchit.fast/img/launching.svg" alt="Featured on LaunchIt" loading="lazy"/>
-          </a>
-        </div>
-        <div class="badge-cell">
-          <a href="https://dofollow.tools" target="_blank" rel="noopener noreferrer" aria-label="Dofollow.Tools">
-            <img src="https://dofollow.tools/badge/badge_dark.svg" alt="Featured on Dofollow.Tools" width="200" height="54" loading="lazy"/>
-          </a>
-        </div>
-        <div class="badge-cell">
-          <a href="https://marketingdb.live" target="_blank" rel="noopener noreferrer" aria-label="MarketingDB">
-            <img src="https://marketingdb.live/badge.svg" alt="Launched on MarketingDB" width="190" height="44" loading="lazy"/>
-          </a>
-        </div>
-        <div class="badge-cell">
-          <a href="https://deepbolt.xyz" target="_blank" rel="noopener noreferrer" aria-label="DeepBolt">
-            <img src="https://deepbolt.xyz/deepbolt-badge.svg" width="160" alt="DeepBolt" loading="lazy"/>
-          </a>
-        </div>
-        <div class="badge-cell">
-          <a href="https://tiantianwa.com" target="_blank" rel="noopener noreferrer" aria-label="TianTianWa">
-            <img src="https://tiantianwa.com/tiantianwa-badge.svg" width="160" alt="TianTianWa" loading="lazy"/>
-          </a>
-        </div>
-        <div class="badge-cell">
-          <a href="https://altern.ai/ai/nosuggest" target="_blank" rel="noopener" aria-label="Altern">
-            <img src="https://data.altern.ai/alternbadge.png" alt="Featured on Altern" width="200" height="43" loading="lazy"/>
-          </a>
-        </div>
-        <div class="badge-cell">
-          <a href="https://huobidex.com" target="_blank" rel="noopener noreferrer" aria-label="Huobidex">
-            <img src="https://huobidex.com/huobidex-badge.svg" width="160" alt="Huobidex" loading="lazy"/>
-          </a>
-        </div>
-        <div class="badge-cell">
-          <a href="https://launchaf.com/" target="_blank" rel="noopener" aria-label="LaunchAF" data-launchaf-badge="true">
-            <img src="https://launchaf.com/api/badge/light?v=launchaf-blue-2026-2" alt="Featured on LaunchAF" width="200" height="56" loading="lazy"/>
-          </a>
-        </div>
-        <div class="badge-cell">
-          <a href="https://saaslineup.com/product/nosuggest?ref=badge" target="_blank" rel="dofollow noopener" aria-label="SaaSLineup">
-            <img src="https://saaslineup.com/badge/nosuggest.svg" alt="Featured on SaaSLineup" width="160" height="44" loading="lazy"/>
-          </a>
-        </div>
-      </div>
+      
       
       <div style="padding:0 1.25rem 1.25rem;font-size:11.5px;color:var(--muted);line-height:1.6">NoSuggest intentionally provides a limited, user-curated interface. Recommendations, Shorts, comments, notifications, and YouTube's broader browse experience are not displayed. These are NoSuggest design choices, not restrictions imposed by YouTube. Use links in the official player for the broader YouTube experience.</div><div class="site-footer" id="settings-site-footer">
         <div class="footer-grid">
@@ -1976,7 +1902,7 @@ body.kids-on #player-desc-btn{display:none !important;}
       <span class="more-text"><span class="more-label">Share NoSuggest</span><span class="more-sub">Send it to someone tired of the algorithm</span></span>
       <svg class="more-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
     </button>
-    <a class="more-row" id="more-review" href="https://www.trustpilot.com/evaluate/nosuggest.com" target="_blank" rel="noopener noreferrer" onclick="if(STORE.kidsMode)event.preventDefault();else closeMoreSheet()">
+    <a class="more-row" id="more-review" href="https://www.trustpilot.com/evaluate/nosuggest.com" target="_blank" rel="noopener noreferrer" onclick="onReviewTap(event)">
       <span class="more-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-2.9-5.6 2.9 1.1-6.2L3 9.6l6.2-.9z"/></svg></span>
       <span class="more-text"><span class="more-label">Write a review</span><span class="more-sub">Tell others what you think on Trustpilot</span></span>
       <svg class="more-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
@@ -2621,50 +2547,95 @@ if('serviceWorker' in navigator){
 
 let deferredInstallPrompt = null;
 
-function showInstallUI(){
+/* Install prompts. Android browsers are offered the Play app; everything else keeps the
+   PWA / iOS install. Nothing is offered inside the Play app, in an installed PWA or in
+   Kids Mode. */
+const PLAY_APP_ID = 'com.nosuggest.www.twa';
+const PLAY_URL = 'https://play.google.com/store/apps/details?id=' + PLAY_APP_ID;
+const IS_ANDROID = /Android/i.test(navigator.userAgent);
+const IN_PLAY_APP = (() => {
+  let inApp = document.referrer.startsWith('android-app://' + PLAY_APP_ID);
+  try{
+    if(inApp) sessionStorage.setItem('ns_play_app','1');
+    else inApp = sessionStorage.getItem('ns_play_app') === '1';
+  }catch(e){}
+  return inApp;
+})();
+/* QR to the Play listing on the Get Started screen: computers only. */
+if(!IS_ANDROID && !/iphone|ipad|ipod/i.test(navigator.userAgent) && !(navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)){
+  document.body.classList.add('desktop-device');
+}
+let playAppInstalled = false;
+let playCheckDone = false;      // wait for the check so the prompt never flashes
+let installStripDismissed = false;  // this visit only
+
+(async () => {
+  await null;                   // let the rest of the script (STORE) load first
+  try{
+    if(IS_ANDROID && navigator.getInstalledRelatedApps){
+      const apps = await navigator.getInstalledRelatedApps();
+      playAppInstalled = apps.some(a => a.platform === 'play' && a.id === PLAY_APP_ID);
+    }
+  }catch(e){}
+  playCheckDone = true;
+  refreshInstallUI();
+})();
+
+function installOffer(){
+  if(STORE.kidsMode || IN_PLAY_APP || isInStandaloneMode()) return null;
+  if(IS_ANDROID) return playCheckDone && !playAppInstalled ? 'play' : null;
+  if(deferredInstallPrompt) return 'pwa';
+  return isIos() ? 'ios' : null;
+}
+function refreshInstallUI(){
+  const offer = installOffer();
+  const play = offer === 'play';
   const btn = document.getElementById('android-install-btn');
-  if(btn) btn.style.display = 'flex';
+  if(btn){
+    btn.style.display = offer === 'play' || offer === 'pwa' ? 'flex' : 'none';
+    btn.lastChild.textContent = play ? ' Get the Android app ' : ' Install NoSuggest App ';
+  }
   const row = document.getElementById('settings-install-row');
-  if(row) row.style.display = 'flex';
+  if(row){
+    row.style.display = offer ? 'flex' : 'none';
+    row.querySelector('.settings-row-label').textContent = play ? 'Get the Android app' : 'Install NoSuggest';
+    row.querySelector('.settings-row-sub').textContent = play ? 'Free on Google Play' : 'Add to your home screen for the full app experience';
+    row.querySelector('.settings-row-action').textContent = play ? 'Open ↗' : 'Install ↓';
+  }
   const strip = document.getElementById('nav-install-strip');
   if(strip){
-    strip.classList.add('show');
-    document.body.classList.add('show-install-strip');
+    const show = !!offer && !installStripDismissed;
+    strip.querySelector('span').textContent = play ? 'Tap here to get the Android app' : 'Tap here to install NoSuggest';
+    strip.classList.toggle('show', show);
+    document.body.classList.toggle('show-install-strip', show);
+    strip.onclick = e => { if(!e.target.classList.contains('strip-dismiss')) startInstall(); };
   }
 }
-function hideInstallUI(){
-  const btn = document.getElementById('android-install-btn');
-  if(btn) btn.style.display = 'none';
-  const row = document.getElementById('settings-install-row');
-  if(row) row.style.display = 'none';
-  const strip = document.getElementById('nav-install-strip');
-  if(strip){ strip.classList.remove('show'); document.body.classList.remove('show-install-strip'); }
+function startInstall(){
+  const offer = installOffer();
+  if(offer === 'play') window.open(PLAY_URL, '_blank', 'noopener');
+  else if(offer === 'pwa') triggerInstallPrompt();
+  else if(offer === 'ios') openIosSheet();
 }
 
 window.addEventListener('beforeinstallprompt', e => {
-  e.preventDefault();
+  e.preventDefault();              // also hides Chrome's own PWA banner on Android
   deferredInstallPrompt = e;
-  showInstallUI();
-  document.getElementById('nav-install-strip').onclick = (ev) => {
-    if(ev.target.classList.contains('strip-dismiss')) return;
-    triggerInstallPrompt();
-  };
+  refreshInstallUI();
 });
 
 window.addEventListener('appinstalled', () => {
   deferredInstallPrompt = null;
-  hideInstallUI();
+  refreshInstallUI();
 });
 
 function triggerInstallPrompt(){
+  if(IS_ANDROID){ startInstall(); return; }
   if(!deferredInstallPrompt) return;
   deferredInstallPrompt.prompt();
-  deferredInstallPrompt.userChoice.then(() => { deferredInstallPrompt = null; hideInstallUI(); });
+  deferredInstallPrompt.userChoice.then(() => { deferredInstallPrompt = null; refreshInstallUI(); });
 }
-function triggerInstallFromSettings(){
-  if(deferredInstallPrompt){ triggerInstallPrompt(); return; }
-  if(isIos() && !isInStandaloneMode()) openIosSheet();
-}
+function triggerInstallFromSettings(){ startInstall(); }
 
 const NOSUGGEST_SHARE={title:'NoSuggest',text:"I use NoSuggest to watch YouTube without the algorithm deciding what's next. No recommendations, no Shorts, no rabbit holes — just the channels you choose. Free, no sign-up.",url:'https://www.nosuggest.com/'};
 function isMobileShareDevice(){if(navigator.userAgentData&&typeof navigator.userAgentData.mobile==='boolean')return navigator.userAgentData.mobile;return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)}
@@ -2697,8 +2668,8 @@ function copyShareTextFallback(){copyToClipboard(desktopShareMessage());toast('S
 
 function dismissNavStrip(e){
   e.stopPropagation();
-  document.getElementById('nav-install-strip').classList.remove('show');
-  document.body.classList.remove('show-install-strip');
+  installStripDismissed = true;
+  refreshInstallUI();
 }
 
 function openIosSheet(){
@@ -2721,23 +2692,6 @@ function isIos(){
 function isInStandaloneMode(){
   return window.navigator.standalone === true ||
     window.matchMedia('(display-mode: standalone)').matches;
-}
-
-if(isIos() && !isInStandaloneMode()){
-  setTimeout(() => {
-    if(deferredInstallPrompt) return;
-    const strip = document.getElementById('nav-install-strip');
-    if(strip){
-      strip.classList.add('show');
-      document.body.classList.add('show-install-strip');
-      strip.onclick = (e) => {
-        if(e.target.classList.contains('strip-dismiss')) return;
-        openIosSheet();
-      };
-    }
-    const row = document.getElementById('settings-install-row');
-    if(row){ row.style.display = 'flex'; row.onclick = openIosSheet; }
-  }, 1000);
 }
 
 const POLICY_ACCEPTANCE_VERSION = '2026-10-youtube-1';
@@ -3604,23 +3558,45 @@ function navigateMain(name){
 
 /* "More" opens a small panel above the nav with Settings and Help. */
 function isMoreSheetOpen(){ return document.getElementById('more-sheet').classList.contains('show'); }
-function openMoreSheet(highlightReview = false){
+/* Play review from inside the app (or a browser that has it); Trustpilot everywhere else. */
+function reviewOnPlay(){ return IN_PLAY_APP || (IS_ANDROID && !isInStandaloneMode() && playAppInstalled); }
+function reviewTapKey(){ return reviewOnPlay() ? 'ns_review_tapped_play' : 'ns_review_tapped_trustpilot'; }
+function updateReviewRow(){
+  const row = document.getElementById('more-review');
+  const play = reviewOnPlay();
+  row.href = play ? PLAY_URL : 'https://www.trustpilot.com/evaluate/nosuggest.com';
+  row.querySelector('.more-label').textContent = play ? 'Rate on Google Play' : 'Write a review';
+  row.querySelector('.more-sub').textContent = play ? 'Leave a star rating and review' : 'Tell others what you think on Trustpilot';
+}
+function onReviewTap(e){
+  if(STORE.kidsMode){ e.preventDefault(); return; }
+  try{ localStorage.setItem(reviewTapKey(), '1'); }catch(err){}
+  closeMoreSheet();
+}
+function openMoreSheet(nudge = false){
   if(isMoreSheetOpen()){ closeMoreSheet(); return; }
   document.getElementById('more-settings').classList.toggle('current', currentScreen === 'settings');
   document.getElementById('more-help').classList.toggle('current', currentScreen === 'help');
   document.getElementById('more-backdrop').classList.add('show');
   const sheet = document.getElementById('more-sheet');
-  const review = highlightReview && !STORE.kidsMode ? document.getElementById('more-review') : null;
-  sheet.classList.toggle('review-highlight', !!review);
+  updateReviewRow();
+  let target = null;
+  if(nudge && !STORE.kidsMode){
+    let tapped = false;
+    try{ tapped = localStorage.getItem(reviewTapKey()) === '1'; }catch(e){}
+    target = document.getElementById(tapped ? 'more-share' : 'more-review');
+  }
+  sheet.classList.toggle('review-highlight', !!target && target.id === 'more-review');
+  sheet.classList.toggle('share-highlight', !!target && target.id === 'more-share');
   sheet.classList.add('show');
   sheet.scrollTop = 0;
   document.getElementById('nav-more').setAttribute('aria-expanded', 'true');
-  a11yOpenModal(sheet, () => closeMoreSheet(), review);
+  a11yOpenModal(sheet, () => closeMoreSheet(), target);
 }
 function closeMoreSheet(silent){
   if(!isMoreSheetOpen()) return;
   document.getElementById('more-backdrop').classList.remove('show');
-  document.getElementById('more-sheet').classList.remove('show', 'review-highlight');
+  document.getElementById('more-sheet').classList.remove('show', 'review-highlight', 'share-highlight');
   document.getElementById('nav-more').setAttribute('aria-expanded', 'false');
   if(silent){ _a11yModalEl = null; _a11yCloseFn = null; _a11yLastFocused = null; }
   else {
@@ -4221,6 +4197,7 @@ function applyKidsMode(){
   if(on) cancelPlaylistStart();
   document.body.classList.toggle('kids-on', on);
   document.getElementById('kids-banner').classList.toggle('show', on);
+  refreshInstallUI();
   
   const kidsHide = ['settings-vpc-row','settings-site-footer','more-contact','more-share','more-review','desktop-share-backdrop'];
   kidsHide.forEach(id => {
@@ -6294,15 +6271,7 @@ function removeChannel(id){
 
 function initSettings(){
   updateThemeControl();
-  const row = document.getElementById('settings-install-row');
-  if(row){
-    
-    const showRow = !!deferredInstallPrompt || (isIos() && !isInStandaloneMode());
-    row.style.display = showRow ? 'flex' : 'none';
-    if(isIos() && !isInStandaloneMode() && !deferredInstallPrompt){
-      row.onclick = openIosSheet;
-    }
-  }
+  refreshInstallUI();
   const statusEl = document.getElementById('kids-mode-status');
   if(statusEl){ statusEl.textContent = STORE.kidsMode ? 'On' : 'Off'; statusEl.style.color = STORE.kidsMode ? 'var(--accent)' : 'var(--muted)'; }
   kidsTimerSync();
@@ -8698,6 +8667,27 @@ document.addEventListener('visibilitychange', () => {
     setTimeout(() => { runForegroundMaintenance(true).catch(() => {}); }, 800);
   }
 });
+</script>
+<script>
+/* Second copy of the badges makes the scroll loop without a gap; it is hidden from
+   screen readers and the keyboard. A badge whose image fails is dropped. */
+(() => {
+  const track = document.querySelector('.badge-track');
+  if(!track) return;
+  const setup = document.getElementById('screen-setup');
+  const load = () => {
+    if(!setup.classList.contains('active')) return;
+    track.querySelectorAll('img[data-src]').forEach(i => { i.src = i.dataset.src; i.removeAttribute('data-src'); });
+  };
+  new MutationObserver(load).observe(setup, {attributes:true, attributeFilter:['class']});
+  const first = track.firstElementChild;
+  const copy = first.cloneNode(true);
+  copy.setAttribute('aria-hidden','true');
+  copy.querySelectorAll('a').forEach(a => a.tabIndex = -1);
+  track.appendChild(copy);
+  track.addEventListener('error', e => { if(e.target.tagName === 'IMG') e.target.closest('a').remove(); }, true);
+  load();
+})();
 </script>
 </body>
 </html>
